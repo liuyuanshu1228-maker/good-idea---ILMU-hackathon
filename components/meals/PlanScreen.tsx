@@ -195,7 +195,16 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
         </p>
       )}
       {translating && <p className={s.note}>🌐 {t("meals.translating")}</p>}
-      {plan && <p className={s.note}>{plan.source === "ilmu" ? `✨ ${t("meals.sourceIlmu")}` : `🧰 ${t("meals.sourceMock")}`}</p>}
+      {plan && (
+        <p className={s.note}>
+          {plan.source === "ilmu"
+            ? `✨ ${t("meals.sourceIlmu")}`
+            : plan.removed.length > 0
+              ? `🛡️ ${t("meals.sourceFiltered")}`
+              : `🧰 ${t("meals.sourceMock")}`}
+        </p>
+      )}
+      {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
 
       {plan &&
         SLOTS.map((slot) => (

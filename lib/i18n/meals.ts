@@ -33,6 +33,8 @@ export const meals: Strings = {
     sourceIlmu: "Planned by ILMU AI",
     sourceMock: "Backup planner (AI unavailable just now)",
     translating: "Translating your meals…",
+    sourceFiltered: "The AI's dishes didn't pass your allergy or diet check, so these come from the backup planner",
+    noSafeDish: "No safe dish found for one meal with your allergies and diet. Tap ➕ to try, or check your profile.",
   },
   ms: {
     title: "Hidangan hari ini",
@@ -65,6 +67,8 @@ export const meals: Strings = {
     sourceIlmu: "Dirancang oleh ILMU AI",
     sourceMock: "Perancang sandaran (AI tidak dapat digunakan sebentar tadi)",
     translating: "Sedang menterjemah hidangan anda…",
+    sourceFiltered: "Hidangan AI tidak lulus semakan alahan atau diet anda, jadi ini daripada perancang sandaran",
+    noSafeDish: "Tiada hidangan selamat untuk satu waktu makan dengan alahan dan diet anda. Tekan ➕ untuk cuba, atau semak profil anda.",
   },
   zh: {
     title: "今日餐单",
@@ -97,5 +101,7 @@ export const meals: Strings = {
     sourceIlmu: "由 ILMU AI 安排",
     sourceMock: "备用方案（AI 暂时无法使用）",
     translating: "正在翻译你的餐单…",
+    sourceFiltered: "AI 推荐的菜没通过你的过敏或饮食检查，所以这些来自备用方案",
+    noSafeDish: "按你的过敏和饮食设置，有一餐找不到安全的菜。点 ➕ 试试，或检查个人资料。",
   },
 };
