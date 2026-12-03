@@ -260,10 +260,20 @@ export type MealPlan = {
   source: "ilmu" | "mock"; // "mock" = no API key or ILMU failed
 };
 
-// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile }   returns: MealPlan
+export type Lang = "en" | "ms" | "zh"; // English, Bahasa Melayu, 中文 (same as lib/i18n)
+
+// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile; lang: Lang }   returns: MealPlan
+// Meal names, `why` and step text come back in `lang`. JSON keys and `slot` values stay in English.
 ```
 
-**P0 storage:** browser `localStorage` only (keys `lettuce.pantry` and `lettuce.profile`). No login, no Supabase yet. This keeps P0 simple and reliable. Supabase comes in P1/P2 when we need photos and history.
+**Languages (whole app): English, Bahasa Melayu, 中文.**
+- Never type user-facing text straight into a component. Put it in **your own** file in `lib/i18n/` (Member 1 `pantry.ts`, Member 2 `profile.ts`, Member 4 `meals.ts`), with all three languages side by side, and use `const t = useT(); t("pantry.title")`.
+- `lib/i18n/index.ts`, `useLang.ts`, `common.ts` and `components/i18n/LanguageSwitcher.tsx` are shared and already on `main`. Isaac keeps them.
+- Member 3: send `lang` into the prompt ("Answer in Bahasa Melayu") and keep `mockPlan.ts` in all three languages, so the fallback matches too.
+- Member 4: put `<LanguageSwitcher />` in the header in `app/layout.tsx`.
+- Missing translations fall back to English, so nothing breaks while text is half-done.
+
+**P0 storage:** browser `localStorage` only (keys `lettuce.pantry`, `lettuce.profile` and `lettuce.lang`). No login, no Supabase yet. This keeps P0 simple and reliable. Supabase comes in P1/P2 when we need photos and history.
 
 ### Who owns what in P0
 
