@@ -151,6 +151,33 @@ const WHY: Record<Lang, { expiring: string; uses: string; simple: string }> = {
   zh: { expiring: "趁{item}还新鲜赶快用掉", uses: "用了你家里已有的 {n} 样食材", simple: "简单又健康" },
 };
 
+// A pantry item can stand in for a recipe ingredient: chicken breast works for "chicken".
+const COUNTS_AS: Record<string, string> = {
+  "chicken breast": "chicken",
+  "chicken thigh": "chicken",
+  salmon: "fish",
+  mackerel: "fish",
+  "choy sum": "choy sum",
+};
+const BASICS = new Set(["rice", "garlic", "onion", "ginger", "spring onion", "soy sauce"]);
+
+/** Recipe ingredient key → the pantry item that covers it (expired items don't count). */
+function pantryMap(pantry: PantryItem[], today: string): Map<string, PantryItem> {
+  const m = new Map<string, PantryItem>();
+  for (const p of pantry) {
+    const left = daysLeft(p.expiresOn, today);
+    if (left !== null && left < 0) continue;
+    const k = foodKey(p.name);
+    for (const key of [k, COUNTS_AS[k]]) {
+      if (!key) continue;
+      const cur = m.get(key);
+      // keep the batch that expires first
+      if (!cur || (daysLeft(p.expiresOn, today) ?? 999) < (daysLeft(cur.expiresOn, today) ?? 999)) m.set(key, p);
+    }
+  }
+  return m;
+}
+
 /** The dish as an English Meal, used only for the allergy check (word lists are most complete in English). */
 function englishMeal(d: Dish): Meal {
   return {
@@ -160,13 +187,14 @@ function englishMeal(d: Dish): Meal {
 }
 
 function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal {
-  const have = new Map(pantry.filter((p) => (daysLeft(p.expiresOn, today) ?? 0) >= 0).map((p) => [foodKey(p.name), p]));
+  const have = pantryMap(pantry, today);
   const uses = d.ingredients.filter((k) => have.has(k));
   const missing = d.ingredients.filter((k) => !have.has(k));
-  const expiring = uses.find((k) => {
-    const left = daysLeft(have.get(k)!.expiresOn, today);
-    return left !== null && left <= 2;
-  });
+  // The most urgent item this dish rescues, for the "why" line
+  const expiring = uses
+    .map((k) => ({ k, left: daysLeft(have.get(k)!.expiresOn, today) }))
+    .filter((x): x is { k: string; left: number } => x.left !== null && x.left <= 2)
+    .sort((a, b) => a.left - b.left)[0]?.k;
   const w = WHY[lang];
   const why = expiring
     ? w.expiring.replace("{item}", foodName(expiring, lang))
@@ -180,21 +208,25 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
     why,
     minutes: d.minutes,
     ingredients: d.ingredients.map((k) => foodName(k, lang)),
-    uses: uses.map((k) => foodName(k, lang)),
+    uses: uses.map((k) => foodName(have.get(k)!.name, lang)),
     missing: missing.map((k) => foodName(k, lang)),
     steps: d.steps.map((s) => ({ emoji: s.emoji, text: s[lang] })),
   };
 }
 
-/** Points for how well a dish fits the pantry: +1 per item you have, +2 more if it expires within 2 days. */
-function score(d: Dish, pantry: PantryItem[], today: string): number {
+/**
+ * Points for how well a dish fits: +1 per pantry item it uses, +2 more if that item expires within 2 days,
+ * and -1 for each main ingredient already used by an earlier meal today (so you don't eat tofu 3 times).
+ */
+function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>): number {
   let s = 0;
   for (const k of d.ingredients) {
-    const p = pantry.find((x) => foodKey(x.name) === k);
-    if (!p) continue;
-    const left = daysLeft(p.expiresOn, today);
-    if (left !== null && left < 0) continue; // expired: don't count it
-    s += 1 + (left !== null && left <= 2 ? 2 : 0);
+    const p = have.get(k);
+    if (p) {
+      const left = daysLeft(p.expiresOn, today);
+      s += 1 + (left !== null && left <= 2 ? 2 : 0);
+    }
+    if (usedToday.has(k) && !BASICS.has(k)) s -= 1;
   }
   return s;
 }
@@ -207,10 +239,13 @@ export function mockMeals(
   slots: Slot[] = ["breakfast", "lunch", "dinner"],
   today: string = todayISO(),
 ): Meal[] {
+  const have = pantryMap(pantry, today);
+  const usedToday = new Set<string>();
   return slots.flatMap((slot) => {
     const options = DISHES.filter((d) => d.slot === slot && !whyUnsafe(englishMeal(d), profile));
     if (options.length === 0) return [];
-    const best = options.reduce((a, b) => (score(b, pantry, today) > score(a, pantry, today) ? b : a));
+    const best = options.reduce((a, b) => (score(b, have, today, usedToday) > score(a, have, today, usedToday) ? b : a));
+    best.ingredients.forEach((k) => usedToday.add(k));
     return [toMeal(best, pantry, lang, today)];
   });
 }
