@@ -21,7 +21,7 @@ type Rule = { words: string[]; notThis?: string[] };
 
 export const ALLERGENS: Record<string, Rule> = {
   peanut: {
-    words: ["peanut", "peanuts", "groundnut", "satay sauce", "kuah kacang", "kacang tanah", "花生"],
+    words: ["peanut", "peanuts", "peanut butter", "groundnut", "satay sauce", "kuah kacang", "sos kacang", "kacang tanah", "mentega kacang", "花生", "花生酱"],
   },
   treenut: {
     words: [
