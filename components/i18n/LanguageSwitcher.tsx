@@ -1,5 +1,6 @@
 "use client";
 // Shared: EN / BM / 中文 buttons. Member 4 can place it in the app header (app/layout.tsx).
+import { useEffect } from "react";
 import { LANGS } from "@/lib/i18n";
 import { setLang, useLang } from "@/lib/i18n/useLang";
 
@@ -7,6 +8,10 @@ const SHORT = { en: "EN", ms: "BM", zh: "中文" } as const;
 
 export default function LanguageSwitcher() {
   const lang = useLang();
+  // Keep <html lang> right after a reload too, so screen readers and Chinese fonts behave.
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+  }, [lang]);
   return (
     <div role="group" aria-label="Language / Bahasa / 语言" style={{ display: "flex", gap: 4 }}>
       {LANGS.map((l) => (
