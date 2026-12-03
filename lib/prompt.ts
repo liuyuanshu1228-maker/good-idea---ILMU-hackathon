@@ -55,11 +55,13 @@ Hard rules:
 1. NEVER include any allergen listed below, in any form or language, including sauces and pastes. This is a safety rule.
 2. Follow the diet rule exactly.
 3. Prefer ingredients marked "USE FIRST". Never use items marked EXPIRED.
-4. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed. Anything else goes in "missing".
-5. Write meal names, "why", ingredient names and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.
-6. Steps: 3 to 6 short, cute steps, each starting with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ✨ 🍽️).
-7. Answer with JSON only, no markdown, in exactly this shape:
-{"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}]}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
+4. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
+5. Season properly, like a real Malaysian home cook. List every seasoning (salt, oil, soy sauce, curry powder, etc.) in "seasonings",
+   and give amounts in the steps ("1 tbsp soy sauce", "½ tsp salt"). Healthy: go easy on salt and sugar; MSG only if the user has it.
+6. Write meal names, "why", ingredient names, seasonings and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.
+7. Steps: 3 to 6 short, cute steps, each starting with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ✨ 🍽️).
+8. Answer with JSON only, no markdown, in exactly this shape:
+{"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}]}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
 Exactly 3 meals: breakfast, lunch, dinner.`;
 
   const user = `Today is ${today}.

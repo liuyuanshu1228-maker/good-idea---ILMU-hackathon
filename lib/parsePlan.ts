@@ -57,6 +57,7 @@ export function parseMeals(raw: unknown): Meal[] {
       why: str(o.why, 200),
       minutes: Number.isFinite(minutes) && minutes > 0 ? Math.min(Math.round(minutes), 240) : 20,
       ingredients: strList(o.ingredients),
+      seasonings: strList(o.seasonings),
       uses: strList(o.uses),
       missing: strList(o.missing),
       steps: st,
