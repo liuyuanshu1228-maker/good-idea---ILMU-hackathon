@@ -86,6 +86,7 @@ const FOODS: string[][] = [
   ["curry powder", "serbuk kari", "咖喱粉"],
   ["msg", "ajinomoto", "味精", "monosodium glutamate"],
   ["chicken stock powder", "serbuk stok ayam", "鸡精"],
+  ["cinnamon", "kayu manis", "肉桂"],
   ["salt", "garam", "盐"],
   ["cooking oil", "minyak masak", "食用油", "oil"],
   ["soy sauce", "kicap", "酱油"],
