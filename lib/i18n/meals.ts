@@ -32,7 +32,7 @@ export const meals: Strings = {
     error: "Couldn't reach the planner. Check your connection and try again.",
     sourceIlmu: "Planned by ILMU AI",
     sourceMock: "Backup planner (AI not connected)",
-    langChanged: "You changed the language. Plan again to see the meals in it.",
+    translating: "Translating your meals…",
   },
   ms: {
     title: "Hidangan hari ini",
@@ -64,7 +64,7 @@ export const meals: Strings = {
     error: "Tidak dapat menghubungi perancang. Semak sambungan dan cuba lagi.",
     sourceIlmu: "Dirancang oleh ILMU AI",
     sourceMock: "Perancang sandaran (AI tidak bersambung)",
-    langChanged: "Anda tukar bahasa. Rancang semula untuk lihat hidangan dalam bahasa itu.",
+    translating: "Sedang menterjemah hidangan anda…",
   },
   zh: {
     title: "今日餐单",
@@ -96,6 +96,6 @@ export const meals: Strings = {
     error: "连不上餐单服务，请检查网络后再试。",
     sourceIlmu: "由 ILMU AI 安排",
     sourceMock: "备用方案（AI 未连接）",
-    langChanged: "你换了语言，重新安排后会显示该语言的餐单。",
+    translating: "正在翻译你的餐单…",
   },
 };

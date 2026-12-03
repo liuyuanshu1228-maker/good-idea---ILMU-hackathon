@@ -352,3 +352,19 @@ export function mockAlternative(
     ranked[0];
   return toMeal(pick, pantry, lang, today);
 }
+
+/**
+ * 🌐 Translate a meal the backup planner made into another language, exactly (no AI needed).
+ * Works for the fixed recipes and for dishes built from the pantry. Returns null for an AI-made meal.
+ */
+export function translateMockMeal(meal: Meal, pantry: PantryItem[], lang: Lang, today: string = todayISO()): Meal | null {
+  const n = meal.name.trim().toLowerCase();
+  const same = (d: Dish) => [d.name.en, d.name.ms, d.name.zh].some((x) => x.toLowerCase() === n);
+  const fixed = DISHES.find((d) => d.slot === meal.slot && same(d));
+  if (fixed) return toMeal(fixed, pantry, lang, today);
+  // A pantry dish: rebuild it from its own ingredients only, which gives the same dish
+  const keys = meal.ingredients.map((x) => foodKey(x));
+  const only = keys.map((k, i) => ({ id: String(i), name: k, qty: "", addedOn: today, expiresOn: null }));
+  const rebuilt = buildPantryDish(meal.slot, only, { allergies: [], diet: "none" }, new Set(), today);
+  return rebuilt && same(rebuilt) ? toMeal(rebuilt, pantry, lang, today) : null;
+}

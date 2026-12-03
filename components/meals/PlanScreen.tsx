@@ -22,6 +22,7 @@ type Saved = {
   removed: MealPlan["removed"];
   bySlot: Record<Slot, Meal[]>;
   seen: Record<Slot, string[]>; // every dish name shown today, so 🎲 doesn't bring one back
+  other?: Partial<Record<Lang, Record<Slot, Meal[]>>>; // the same plan already translated, so switching back is instant
 };
 
 const emptySlots = <T,>(f: () => T): Record<Slot, T> => ({ breakfast: f(), lunch: f(), dinner: f() });
@@ -43,7 +44,10 @@ function save(x: Saved) {
   }
 }
 
-async function callPlan(lang: Lang, extra?: { slot: Slot; exclude: string[]; avoid: string[] }): Promise<MealPlan> {
+async function callPlan(
+  lang: Lang,
+  extra?: { slot: Slot; exclude: string[]; avoid: string[] } | { translate: Meal[] },
+): Promise<MealPlan> {
   const res = await fetch("/api/plan", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -82,6 +86,33 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     setPlan(next);
     save(next);
   };
+  const [translating, setTranslating] = useState(false);
+
+  // 🌐 The user switched language: translate the plan on screen (keeps swapped and added dishes)
+  useEffect(() => {
+    if (!plan || plan.lang === lang || translating || loading || busy) return;
+    const cached = plan.other?.[lang];
+    const keep = { ...plan.other, [plan.lang]: plan.bySlot };
+    if (cached) {
+      update({ ...plan, lang, bySlot: cached, other: keep });
+      return;
+    }
+    const flat = SLOTS.flatMap((sl) => plan.bySlot[sl]);
+    setTranslating(true);
+    setError(false);
+    callPlan(lang, { translate: flat })
+      .then((p) => {
+        if (p.meals.length !== flat.length) throw new Error("count mismatch");
+        const bySlot = emptySlots<Meal[]>(() => []);
+        p.meals.forEach((m, i) => bySlot[flat[i].slot].push({ ...m, slot: flat[i].slot }));
+        const seen = { ...plan.seen };
+        for (const sl of SLOTS) seen[sl] = [...seen[sl], ...bySlot[sl].map((m) => m.name)];
+        update({ ...plan, lang, bySlot, seen, other: keep });
+      })
+      .catch(() => setError(true))
+      .finally(() => setTranslating(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, plan]);
 
   async function planDay() {
     setLoading(true);
@@ -123,6 +154,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
         source: p.source === "ilmu" ? "ilmu" : plan.source,
         removed: [...plan.removed, ...p.removed],
         bySlot: { ...plan.bySlot, [slot]: list },
+        other: undefined,
         seen: { ...plan.seen, [slot]: [...plan.seen[slot], meal.name] },
       });
     } catch {
@@ -135,7 +167,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
   function removeDish(slot: Slot, index: number) {
     if (!plan) return;
     setOpen(null);
-    update({ ...plan, bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) } });
+    update({ ...plan, other: undefined, bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) } });
   }
 
   const all = plan ? SLOTS.flatMap((sl) => plan.bySlot[sl]) : [];
@@ -162,7 +194,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
           {t("meals.noProfile")} {go("/profile", t("meals.goProfile"))}
         </p>
       )}
-      {plan && plan.lang !== lang && <p className={s.warn}>{t("meals.langChanged")}</p>}
+      {translating && <p className={s.note}>🌐 {t("meals.translating")}</p>}
       {plan && <p className={s.note}>{plan.source === "ilmu" ? `✨ ${t("meals.sourceIlmu")}` : `🧰 ${t("meals.sourceMock")}`}</p>}
 
       {plan &&
@@ -186,7 +218,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                     <button
                       className={`${s.dice} ${rolling ? s.rolling : ""}`}
                       onClick={() => oneMore(slot, i)}
-                      disabled={busy !== null}
+                      disabled={busy !== null || translating}
                       title={t("meals.rerollHint")}
                       aria-label={`${t("meals.reroll")}: ${m.name}`}
                     >
@@ -220,7 +252,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                 </article>
               );
             })}
-            <button className={`${s.ghost} ${s.addBtn}`} onClick={() => oneMore(slot, null)} disabled={busy !== null}>
+            <button className={`${s.ghost} ${s.addBtn}`} onClick={() => oneMore(slot, null)} disabled={busy !== null || translating}>
               {busy === `${slot}:add` ? "…" : t("meals.add")}
             </button>
           </section>

@@ -1,5 +1,6 @@
 // Member 3 (AI brain): POST /api/plan
 // body: { pantry: PantryItem[]; profile: Profile; lang: Lang }  →  MealPlan
+// 🌐 switch language: send { translate: Meal[] } → the same meals, in `lang`, same order.
 // 🎲 reroll / ➕ add one more: also send { slot, exclude: [names on screen], avoid: [their ingredients] }
 //   → a MealPlan with exactly ONE meal for that slot.
 //
@@ -9,14 +10,14 @@
 // It always answers 200 with a valid MealPlan, so the app never shows a broken screen.
 
 import { NextResponse } from "next/server";
-import { filterUnsafe } from "@/lib/allergy";
+import { filterUnsafe, whyUnsafe } from "@/lib/allergy";
 import { todayISO } from "@/lib/expiry";
 import { isLang } from "@/lib/i18n";
 import { askIlmuJson, hasIlmuKey } from "@/lib/ilmu";
-import { mockAlternative, mockMeals, mockPlan } from "@/lib/mockPlan";
+import { mockAlternative, mockMeals, mockPlan, translateMockMeal } from "@/lib/mockPlan";
 import { extractJson, parseMeals } from "@/lib/parsePlan";
 import { cleanProfile } from "@/lib/profile";
-import { buildMessages } from "@/lib/prompt";
+import { buildMessages, buildTranslateMessages } from "@/lib/prompt";
 import { reconcileMeals } from "@/lib/reconcile";
 import type { Lang, Meal, MealPlan, PantryItem, Slot } from "@/lib/types";
 
@@ -67,6 +68,35 @@ async function oneMore(
   }
 }
 
+/** 🌐 Same meals in another language. Backup-planner meals translate exactly; AI meals go to ILMU. */
+async function translate(
+  raw: unknown[], pantry: PantryItem[], profile: ReturnType<typeof cleanProfile>, lang: Lang, today: string,
+): Promise<MealPlan> {
+  // Check each meal the browser sent, one by one, keeping the order (several dishes can share a slot)
+  const meals = raw.slice(0, 15).map((m) => parseMeals([m])[0]).filter((m): m is Meal => Boolean(m));
+  const out: Meal[] = meals.map((m) => translateMockMeal(m, pantry, lang, today) ?? m);
+  const needAi = meals.map((m, i) => (out[i] === m ? i : -1)).filter((i) => i >= 0);
+  let source: MealPlan["source"] = "mock";
+  if (needAi.length && hasIlmuKey()) {
+    try {
+      const reply = await askIlmuJson(buildTranslateMessages(needAi.map((i) => meals[i]), lang));
+      const list = (extractJson(reply) as { meals?: unknown[] }).meals;
+      if (Array.isArray(list) && list.length === needAi.length) {
+        list.forEach((x, j) => {
+          const orig = meals[needAi[j]];
+          const tr = parseMeals([{ ...(x as object), slot: orig.slot }])[0];
+          // keep the original if the translation is broken, or somehow became unsafe
+          if (tr && !whyUnsafe(tr, profile)) out[needAi[j]] = reconcileMeals([{ ...tr, slot: orig.slot }], pantry, lang)[0];
+        });
+        source = "ilmu";
+      }
+    } catch (e) {
+      console.error("[api/plan] ILMU translate failed, keeping the old language:", e instanceof Error ? e.message : e);
+    }
+  }
+  return { date: today, meals: out, removed: [], source };
+}
+
 export async function POST(req: Request) {
   let body: Record<string, unknown> = {};
   try {
@@ -79,6 +109,10 @@ export async function POST(req: Request) {
   const lang: Lang = isLang(body.lang) ? body.lang : "en";
   // The browser sends its own date, so "expires tomorrow" matches the user's time zone, not the server's.
   const today = typeof body.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.today) ? body.today : todayISO();
+
+  if (Array.isArray(body.translate)) {
+    return NextResponse.json(await translate(body.translate, pantry, profile, lang, today));
+  }
 
   if (typeof body.slot === "string" && (SLOTS as string[]).includes(body.slot)) {
     const plan = await oneMore(body.slot as Slot, pantry, profile, lang, today, strings(body.exclude, 30), strings(body.avoid, 60));

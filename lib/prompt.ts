@@ -104,3 +104,18 @@ Answer with {"meals":[ one meal with "slot":"${oneMore.slot}" ]}.`
     { role: "user" as const, content: user },
   ];
 }
+
+/** 🌐 Ask ILMU to translate meals the user already has on screen, keeping everything else the same. */
+export function buildTranslateMessages(meals: unknown[], lang: Lang) {
+  return [
+    {
+      role: "system" as const,
+      content: `You translate recipe JSON for a Malaysian cooking app into ${LANGUAGE_NAME[lang]}.
+Translate every text value: "name", "why", "ingredients", "seasonings", "uses", "missing" and each step's "text".
+Keep JSON keys, "slot", "emoji", "minutes", numbers, amounts and the order of meals and steps exactly the same.
+Use natural home-cooking words a Malaysian would use. No English in brackets.
+Answer with JSON only: {"meals":[ ...same number of meals... ]}`,
+    },
+    { role: "user" as const, content: JSON.stringify({ meals }) },
+  ];
+}
