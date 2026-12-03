@@ -1,7 +1,7 @@
 // Member 3 (AI brain): builds the messages we send to ILMU.
 import { ALLERGENS } from "./allergy";
 import { daysLeft, sortByExpiry, todayISO } from "./expiry";
-import type { Lang, PantryItem, Profile } from "./types";
+import type { Lang, PantryItem, Profile, Slot } from "./types";
 
 const LANGUAGE_NAME: Record<Lang, string> = {
   en: "English",
@@ -47,7 +47,16 @@ function allergyLines(profile: Profile): string {
     .join("\n");
 }
 
-export function buildMessages(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO()) {
+/** For 🎲 reroll / ➕ add: ask for ONE more dish for a slot, different from the ones on screen. */
+export type OneMore = { slot: Slot; exclude: string[] };
+
+export function buildMessages(
+  pantry: PantryItem[],
+  profile: Profile,
+  lang: Lang,
+  today: string = todayISO(),
+  oneMore?: OneMore,
+) {
   const system = `You are Lettuce Eat, a friendly Malaysian home-cooking coach for students and young workers.
 You plan one day of healthy, simple, cheap meals from what is already in the user's kitchen.
 
@@ -55,7 +64,8 @@ Hard rules:
 1. NEVER include any allergen listed below, in any form or language, including sauces and pastes. This is a safety rule.
 2. Follow the diet rule exactly.
 3. Prefer ingredients marked "USE FIRST". Never use items marked EXPIRED.
-4. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
+4. Use AS MANY pantry items as possible across the day, and spread them out (don't put one item in every meal).
+   Each meal should need at most 2 things to buy. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
 5. Season properly, like a real Malaysian home cook. List every seasoning (salt, oil, soy sauce, curry powder, etc.) in "seasonings",
    and give amounts in the steps ("1 tbsp soy sauce", "½ tsp salt"). Healthy: go easy on salt and sugar; MSG only if the user has it.
 6. Write meal names, "why", ingredient names, seasonings and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.
@@ -65,7 +75,7 @@ Hard rules:
    Start each step with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ⏱️ ✨ 🍽️). Keep each step to 1 or 2 sentences.
 8. Answer with JSON only, no markdown, in exactly this shape:
 {"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}]}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
-Exactly 3 meals: breakfast, lunch, dinner.`;
+${oneMore ? "Exactly 1 meal, as the user asks below." : "Exactly 3 meals: breakfast, lunch, dinner."}`;
 
   const user = `Today is ${today}.
 
@@ -78,7 +88,12 @@ ${allergyLines(profile)}
 Diet: ${DIET_RULE[profile.diet] ?? DIET_RULE.none}
 Goal: ${GOAL_TEXT[profile.goal] ?? profile.goal}
 
-Plan my breakfast, lunch and dinner for today.`;
+${
+  oneMore
+    ? `Give me ONE different ${oneMore.slot} dish.${oneMore.exclude.length ? ` Not any of these: ${oneMore.exclude.join("; ")}.` : ""}
+Answer with {"meals":[ one meal with "slot":"${oneMore.slot}" ]}.`
+    : "Plan my breakfast, lunch and dinner for today."
+}`;
 
   return [
     { role: "system" as const, content: system },

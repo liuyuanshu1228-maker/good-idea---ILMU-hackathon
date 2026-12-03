@@ -6,10 +6,11 @@
 import { whyUnsafe } from "./allergy";
 import { daysLeft, todayISO } from "./expiry";
 import { foodKey, foodName } from "./foods";
+import { buildPantryDish } from "./pantryDish";
 import type { Lang, Meal, MealPlan, PantryItem, Profile, Slot } from "./types";
 
 type T3 = { en: string; ms: string; zh: string };
-type Dish = {
+export type Dish = {
   slot: Slot;
   emoji: string;
   minutes: number;
@@ -281,7 +282,9 @@ function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday:
       s += 1 + (left !== null && left <= 2 ? 2 : 0);
     }
   }
-  return s;
+  // Tie-break: fewer things to buy (a quarter point each, so using your food still matters most)
+  const toBuy = [...d.ingredients, ...d.season].filter((k) => !have.has(k) && !STAPLES.has(k)).length;
+  return s - toBuy / 4;
 }
 
 /** Best safe mock meal for each requested slot. A slot with no safe dish is left out. */
@@ -295,7 +298,13 @@ export function mockMeals(
   const have = pantryMap(pantry, today);
   const usedToday = new Set<string>();
   return slots.flatMap((slot) => {
-    const options = DISHES.filter((d) => d.slot === slot && !whyUnsafe(englishMeal(d), profile));
+    // Fixed recipes, plus one dish built from whatever is in your pantry
+    const own = buildPantryDish(slot, pantry, profile, usedToday, today);
+    // On a tie the hand-written recipe wins (steamed ginger fish beats "stir-fried fish");
+    // the pantry dish wins when it uses MORE of what you have.
+    const options = [...DISHES.filter((d) => d.slot === slot), ...(own ? [own] : [])].filter(
+      (d) => !whyUnsafe(englishMeal(d), profile),
+    );
     if (options.length === 0) return [];
     const best = options.reduce((a, b) => (score(b, have, today, usedToday) > score(a, have, today, usedToday) ? b : a));
     best.ingredients.forEach((k) => usedToday.add(k));
@@ -306,4 +315,40 @@ export function mockMeals(
 /** A whole MealPlan from the mock dishes. */
 export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO()): MealPlan {
   return { date: today, meals: mockMeals(pantry, profile, lang, undefined, today), removed: [], source: "mock" };
+}
+
+/**
+ * 🎲 / ➕: one more dish for a slot that isn't already on screen.
+ * `exclude` = names already shown (any language). `avoid` = ingredient keys those dishes use,
+ * so the next pantry dish picks a different protein or vegetable.
+ * When every option has been shown, it starts again from the best one that isn't the last shown.
+ */
+export function mockAlternative(
+  slot: Slot,
+  pantry: PantryItem[],
+  profile: Pick<Profile, "allergies" | "diet">,
+  lang: Lang,
+  exclude: string[] = [],
+  avoid: string[] = [],
+  today: string = todayISO(),
+): Meal | null {
+  const have = pantryMap(pantry, today);
+  const used = new Set(avoid);
+  const shown = new Set(exclude.map((n) => n.trim().toLowerCase()));
+  const isShown = (d: Dish) => [d.name.en, d.name.ms, d.name.zh].some((n) => shown.has(n.toLowerCase()));
+  const own = buildPantryDish(slot, pantry, profile, used, today);
+  const safe = [...(own ? [own] : []), ...DISHES.filter((d) => d.slot === slot)].filter(
+    (d) => !whyUnsafe(englishMeal(d), profile),
+  );
+  if (safe.length === 0) return null;
+  const ranked = safe
+    .map((d, i) => ({ d, s: score(d, have, today, new Set<string>()), i }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .map((x) => x.d);
+  const last = exclude[exclude.length - 1]?.trim().toLowerCase();
+  const pick =
+    ranked.find((d) => !isShown(d)) ??
+    ranked.find((d) => ![d.name.en, d.name.ms, d.name.zh].some((n) => n.toLowerCase() === last)) ??
+    ranked[0];
+  return toMeal(pick, pantry, lang, today);
 }
