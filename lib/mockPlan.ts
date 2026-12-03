@@ -216,17 +216,20 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
 
 /**
  * Points for how well a dish fits: +1 per pantry item it uses, +2 more if that item expires within 2 days,
- * and -1 for each main ingredient already used by an earlier meal today (so you don't eat tofu 3 times).
+ * and -1 (instead of any points) for a main ingredient an earlier meal today already used.
  */
 function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>): number {
   let s = 0;
   for (const k of d.ingredients) {
+    if (usedToday.has(k) && !BASICS.has(k)) {
+      s -= 1; // one block of tofu can't feed breakfast and dinner
+      continue;
+    }
     const p = have.get(k);
     if (p) {
       const left = daysLeft(p.expiresOn, today);
       s += 1 + (left !== null && left <= 2 ? 2 : 0);
     }
-    if (usedToday.has(k) && !BASICS.has(k)) s -= 1;
   }
   return s;
 }
