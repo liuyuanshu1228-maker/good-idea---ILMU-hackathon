@@ -123,8 +123,8 @@ We considered five funny English names:
 |---|---|---|
 | Frontend | **Next.js** (React) + Tailwind, mobile-first, PWA | One codebase, works on any phone browser, camera via `<input type="file" capture>` |
 | Backend | Next.js API routes on **Vercel** | Free, deploys on every push, live link for judges |
-| Database + auth + photos | **Supabase** (Postgres, Auth, Storage) | Free tier, login in minutes |
-| AI | **ILMU API** (meal planning, cute steps, chat) + vision model if needed | Malaysia's own AI, fits "AI Untuk Rakyat" |
+| Database + auth + photos | **Supabase** (Postgres, Auth, Storage), from P1. P0 uses browser `localStorage` | Free tier, login in minutes |
+| AI | **ILMU API** (meal planning, cute steps, chat) + vision model if needed | Malaysia's own AI, fits "AI Untuk Rakyat". OpenAI-compatible: `POST https://api.ilmu.ai/v1/chat/completions`, header `Authorization: Bearer sk-...`, model `ilmu-mini-v3.3` (pay-as-you-go, supports images and JSON mode). [Docs](https://docs.ilmu.ai/docs/getting-started/overview) |
 | Recipes / nutrition | TheMealDB / Spoonacular / Edamam (after checking terms) | Legal, structured data |
 | Stretch APIs | YouTube Data API v3, Google Places / Maps | Videos, dine-out, shops |
 
@@ -205,7 +205,122 @@ We considered five funny English names:
 
 ---
 
-## 10. Team
+## 10. Who builds what (4 people)
+
+**Rule:** each person **owns** some folders. You only edit your own folders. If you need a change in someone else's folder, ask them. Then 4 people can work at the same time without merge conflicts.
+
+> Think of a kitchen with 4 cooks: one does rice, one does sambal, one fries the chicken, one plates and serves. Everyone agrees on the plate size first (the **contract** below), then works at their own station.
+
+### Day 1 (Thu 4 Dec, morning): shared setup, ~1 hour, before anyone splits
+
+Member 4 does this, everyone else waits or reviews:
+
+1. Create the Next.js app (App Router, TypeScript) in the repo root, push to `main`.
+2. Add `lib/types.ts` with the contract below, **exactly** as written.
+3. Connect the repo to Vercel so every push to `main` makes a live link.
+4. Add `.env.example` (never commit `.env.local`):
+   ```
+   ILMU_API_KEY=        # from console.ilmu.ai, starts with sk-
+   ILMU_MODEL=ilmu-mini-v3.3
+   ```
+
+After that, everyone works on their own branch (`m1-pantry`, `m2-profile`, `m3-ai`, `m4-meals`) and opens a pull request to `main`. Someone else reviews it. Merge small and often.
+
+### The contract (`lib/types.ts`), agreed before anyone codes
+
+This is the "plate size". Everyone codes against these types. **Changing this file needs a message to the whole team first.**
+
+```ts
+export type PantryItem = {
+  id: string;            // crypto.randomUUID()
+  name: string;          // "spinach"
+  qty: string;           // free text: "1 bunch", "3"
+  addedOn: string;       // "2026-12-04"
+  expiresOn: string | null; // "2026-12-06", or null if unknown
+};
+
+export type Diet = "none" | "halal" | "vegetarian" | "vegan";
+
+export type Profile = {
+  allergies: string[];   // lowercase: ["peanut", "shellfish"]
+  diet: Diet;
+  goal: string;          // "eat healthier", "lose weight", ...
+};
+
+export type Step = { emoji: string; text: string }; // { "🔪", "Dice the onion" }
+
+export type Meal = {
+  slot: "breakfast" | "lunch" | "dinner";
+  name: string;          // "Spinach omelette"
+  emoji: string;         // "🍳"
+  why: string;           // "Uses your spinach before it expires"
+  minutes: number;
+  ingredients: string[]; // everything the dish needs (used by the allergy filter)
+  uses: string[];        // pantry items it uses
+  missing: string[];     // items the user must buy
+  steps: Step[];
+};
+
+export type MealPlan = {
+  date: string;
+  meals: Meal[];
+  removed: { name: string; reason: string }[]; // dishes the allergy filter blocked
+  source: "ilmu" | "mock"; // "mock" = no API key or ILMU failed
+};
+
+// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile }   returns: MealPlan
+```
+
+**P0 storage:** browser `localStorage` only (keys `lettuce.pantry` and `lettuce.profile`). No login, no Supabase yet. This keeps P0 simple and reliable. Supabase comes in P1/P2 when we need photos and history.
+
+### Who owns what in P0
+
+| Member | Job | Owns these files | Done when |
+|---|---|---|---|
+| **Member 1: Pantry** 🥕 | Pantry list screen: add, edit, delete items; "use soon" sort with 🔴 ≤2 days, 🟡 ≤5 days, 🟢 later | `app/pantry/`, `components/pantry/`, `lib/storage.ts`, `lib/expiry.ts` | Items survive a page refresh and are sorted by expiry |
+| **Member 2: Profile + allergy safety** 🚫🥜 | Onboarding screen (allergies, diet, goal) **and** the code filter that removes unsafe dishes | `app/profile/`, `components/profile/`, `lib/allergy.ts`, `lib/allergy.test.ts` | `filterUnsafe(meals, profile)` returns `{ safe, removed }`, with tests (e.g. "peanut" blocks "satay with peanut sauce", "halal" blocks pork) |
+| **Member 3: AI brain** 🤖 | `POST /api/plan`: builds the prompt (expiring items first), calls ILMU with JSON mode, checks the answer has the right shape, runs `filterUnsafe`, falls back to a mock plan if anything fails | `app/api/plan/`, `lib/ilmu.ts`, `lib/prompt.ts`, `lib/mockPlan.ts` | Works **with and without** an API key; never crashes, always returns a valid `MealPlan` |
+| **Member 4: Meals screen + look + deploy** 🍱 | Home screen with "Plan my day" button, breakfast/lunch/dinner cream cards, "How to cook" emoji steps; app style (colours, fonts, nav); Day-1 setup and Vercel | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `components/meals/`, `components/ui/`, `lib/types.ts` (keeper) | On the live link, a phone user can go pantry → plan → steps |
+
+**How the pieces fit:**
+
+```
+ Member 1 (pantry) ─┐                                   ┌─ Member 2: filterUnsafe() runs here
+                    ├─▶ Member 4 "Plan my day" ─▶ POST /api/plan (Member 3) ─▶ ILMU
+ Member 2 (profile)─┘         ▲                                   │
+                              └────────── MealPlan JSON ──────────┘
+```
+
+**To work without waiting for each other:**
+- Member 4 builds the meal cards with `lib/mockPlan.ts` data before the API is ready.
+- Member 3 tests the API with curl and a hard-coded pantry before the pantry screen is ready.
+- Member 2 writes `filterUnsafe` and its tests with no UI at all.
+- Member 1 only needs `PantryItem` from the contract.
+
+**P0 is done when** (Thu 4 Dec night) all four PRs are merged and this works on the live link on a phone: add 5 items → set "peanut" allergy → "Plan my day" → 3 meals, none with peanut → tap one → emoji steps.
+
+### Who owns what later (same owners, so nobody learns a new area mid-week)
+
+| Tier | Member 1 🥕 | Member 2 🚫🥜 | Member 3 🤖 | Member 4 🍱 |
+|---|---|---|---|---|
+| **P1** (Fri 5) | Photo upload + "check the scanned list" screen | Supabase setup: tables, login, move `localStorage` to the database | `POST /api/scan` (photo → `PantryItem[]` with estimated expiry); nutrition in the plan prompt | Nutrition panel on meal cards; shopping list screen from `missing` |
+| **P2** (Sat 6) | "I ate this" button + log | Mood tabs (lazy / light / craving) passed to the API | Fix what confuses the real user in the AI output | Weekly dashboard chart |
+| **P3** (Sun 7) | Google Places: shops + dine-out | Monthly view | YouTube video per dish | Demo video + submission checklist |
+
+**Real user and proof** (everyone, but Member 4 tracks it): get them using the live link by Fri 5 Dec, save screenshots and a quote.
+
+### Names
+
+| Member | Name | GitHub |
+|---|---|---|
+| Member 1: Pantry | `[name]` | `@...` |
+| Member 2: Profile + allergy safety | `[name]` | `@...` |
+| Member 3: AI brain | `[name]` | `@...` |
+| Member 4: Meals screen + look + deploy | `[name]` | `@...` |
+
+---
+
+## 11. Team
 
 - Isaac (`@isaacgit1234`)
 - `[teammate name]` (`@liuyuanshu1228-maker`)
