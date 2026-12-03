@@ -98,9 +98,7 @@ We considered five funny English names:
 | P2 | + daily log, moods, weekly chart | ✅ Shows real-user habit data |
 | P3 | + videos, maps, shops | ✅ Bonus scenes |
 
-**Design reference:** the "今天吃什么" (What to eat today) meal-planner screenshots: mood tabs, breakfast / main / drink / dessert cards, "how to cook" button, and a "not at home" shopping chip list. We copy the *flow*, not the code or art.
-
-**Also reused (as an idea, not code):** the food recommendation logic from Isaac's [Restaurant Simulator](https://github.com/isaacgit1234/Restaurant_Simulator) (AI-based menu recommendations).
+**Design reference:** the food recommendation logic from Isaac's [Restaurant Simulator](https://github.com/isaacgit1234/Restaurant_Simulator) (AI-based menu recommendations).
 
 ---
 
