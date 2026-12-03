@@ -2,7 +2,18 @@
 
 > **Snap your fridge, get healthy meals from what you already have, and stop throwing food away.**
 
-*ILMUcode "Jom Bina" 2026 · Project proposal · Status: planning (3 Dec 2026)*
+*ILMUcode "Jom Bina" 2026 · Status: **P0 done and live** (3 Dec 2026)*
+
+**🌐 Live app: https://lettuce-eat-eta.vercel.app**
+
+### Status
+
+| Tier | State | What works |
+|---|---|---|
+| **P0** | ✅ Done 3 Dec, live | Profile (allergies, diet, goal, favourite cuisines) → Pantry (expiry colours, EN/BM/中文 names) → **Plan my day** with ILMU AI: breakfast, lunch, dinner from your pantry, allergy filter in code, detailed emoji steps, 🎲 swap dish, ➕ add dish, shopping list, switch language without losing the plan. Backup planner (14 recipes + one built from your pantry) if ILMU is down. |
+| P1 | Next (Fri 5 Dec) | Fridge photo scan, nutrition panel |
+
+**Run it yourself:** `npm install`, copy `.env.example` to `.env.local` and add `ILMU_API_KEY`, then `npm run dev`. Check the key with `npm run check:ilmu`. Tests: `npm test`.
 
 ---
 
