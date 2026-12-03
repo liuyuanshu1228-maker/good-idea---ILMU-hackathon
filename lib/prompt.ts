@@ -1,5 +1,5 @@
 // Member 3 (AI brain): builds the messages we send to ILMU.
-import { ALLERGENS } from "./allergy";
+import { ALLERGENS, whyUnsafe } from "./allergy";
 import { daysLeft, sortByExpiry, todayISO } from "./expiry";
 import type { Lang, PantryItem, Profile, Slot } from "./types";
 
@@ -24,10 +24,13 @@ const GOAL_TEXT: Record<string, string> = {
 };
 
 /** One line per pantry item, soonest expiry first, so the AI sees what to use first. */
-export function pantryLines(pantry: PantryItem[], today: string = todayISO()): string {
+export function pantryLines(pantry: PantryItem[], today: string = todayISO(), profile?: Pick<Profile, "allergies" | "diet">): string {
   if (pantry.length === 0) return "(empty: suggest simple meals and list everything under missing)";
   return sortByExpiry(pantry, today)
     .map((p) => {
+      // A vegan with chicken in the fridge: tell the AI up front, instead of throwing its dish away later
+      const bad = profile ? whyUnsafe({ name: p.name }, profile) : null;
+      if (bad) return `- ${p.name}: NOT ALLOWED for this user (${bad.kind === "diet" ? `not ${bad.group}` : `${bad.group} allergy`}), never use it`;
       const d = daysLeft(p.expiresOn, today);
       const when =
         d === null ? "no expiry date" : d < 0 ? `EXPIRED ${-d} day(s) ago, do not use` : d <= 2 ? `USE FIRST, expires in ${d} day(s)` : `expires in ${d} day(s)`;
@@ -57,8 +60,9 @@ export function buildMessages(
   today: string = todayISO(),
   oneMore?: OneMore,
 ) {
-  const system = `You are Lettuce Eat, a friendly Malaysian home-cooking coach for students and young workers.
+  const system = `You are Lettuce Eat, a friendly home-cooking coach for students and young workers in Malaysia.
 You plan one day of healthy, simple, cheap meals from what is already in the user's kitchen.
+You can cook any cuisine (Malaysian, Chinese, Indian, Western, Italian, Japanese, Korean, Thai...) with ingredients sold in Malaysia.
 
 Hard rules:
 1. NEVER include any allergen listed below, in any form or language, including sauces and pastes. This is a safety rule.
@@ -84,13 +88,14 @@ ${oneMore ? "Exactly 1 meal, as the user asks below." : "Exactly 3 meals: breakf
   const user = `Today is ${today}.
 
 My pantry (soonest expiry first):
-${pantryLines(pantry, today)}
+${pantryLines(pantry, today, profile)}
 
 My allergies (never use):
 ${allergyLines(profile)}
 
 Diet: ${DIET_RULE[profile.diet] ?? DIET_RULE.none}
 Goal: ${GOAL_TEXT[profile.goal] ?? profile.goal}
+Favourite cuisines: ${profile.cuisines?.length ? `${profile.cuisines.join(", ")}. Plan the day from these, mixing them across meals.` : "any. Mix different cuisines across the day, not only Asian food."}
 
 ${
   oneMore

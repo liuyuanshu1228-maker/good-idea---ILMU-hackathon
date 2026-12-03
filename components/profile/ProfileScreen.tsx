@@ -2,7 +2,7 @@
 // Member 2: onboarding screen. Allergies, diet and goal. Saves after every tap.
 import { useEffect, useState, type FormEvent } from "react";
 import { useT } from "@/lib/i18n/useLang";
-import { EMPTY_PROFILE, loadProfile, saveProfile, type Diet, type Profile } from "@/lib/profile";
+import { CUISINES, EMPTY_PROFILE, loadProfile, saveProfile, type Diet, type Profile } from "@/lib/profile";
 import styles from "./profile.module.css";
 
 const ALLERGY_CHIPS: { key: string; emoji: string }[] = [
@@ -24,6 +24,10 @@ const DIET_OPTIONS: { key: Diet; emoji: string }[] = [
   { key: "vegetarian", emoji: "🥕" },
   { key: "vegan", emoji: "🌱" },
 ];
+
+const CUISINE_EMOJI: Record<(typeof CUISINES)[number], string> = {
+  malaysian: "🇲🇾", chinese: "🥢", indian: "🍛", western: "🥩", italian: "🍝", japanese: "🍣", korean: "🥘", thai: "🌶️",
+};
 
 const GOALS: { key: string; emoji: string }[] = [
   { key: "healthier", emoji: "💚" },
@@ -158,6 +162,28 @@ export default function ProfileScreen() {
                     onClick={() => change({ ...profile, goal: g.key })}
                   >
                     {g.emoji} {t(`profile.goal_${g.key}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className={styles.card} aria-labelledby="cuisine-title">
+            <h2 id="cuisine-title" className={styles.h2}>🌏 {t("profile.cuisineTitle")}</h2>
+            <p className={styles.hint}>{t("profile.cuisineHint")}</p>
+            <div className={styles.chips}>
+              {CUISINES.map((c) => {
+                const list = profile.cuisines ?? [];
+                const on = list.includes(c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={on}
+                    className={`${styles.chip} ${on ? styles.chipOnGreen : ""}`}
+                    onClick={() => change({ ...profile, cuisines: on ? list.filter((x) => x !== c) : [...list, c] })}
+                  >
+                    {CUISINE_EMOJI[c]} {t(`profile.cuisine_${c}`)}
                   </button>
                 );
               })}

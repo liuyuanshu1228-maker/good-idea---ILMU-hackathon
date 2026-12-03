@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 // The whole pantry screen. It owns the list in React state and saves every change to localStorage.
 import { useEffect, useState } from "react";
 import { addToPantry } from "@/lib/foods";
@@ -42,6 +43,13 @@ export default function PantryScreen() {
       )}
       <AddItemForm onAdd={add} />
       {loaded && <PantryList items={items} onSave={update} onDelete={remove} onLoadDemo={() => setItems(demoItems(lang))} />}
+      {loaded && items.length > 0 && (
+        <div className={styles.footer}>
+          <Link className={styles.next} href="/">
+            {t("pantry.next")}
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

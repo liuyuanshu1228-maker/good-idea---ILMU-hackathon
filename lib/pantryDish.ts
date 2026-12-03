@@ -125,7 +125,7 @@ export function buildPantryDish(
       ...(has("bread") ? [step("🍞", fill(T.serveBread, { c: names(["bread"]) }))] : []),
     ];
     return {
-      slot, emoji: "🍳", minutes: 10,
+      slot, emoji: "🍳", minutes: 10, cuisine: "western",
       name: { en: `${cap(v.en)} egg scramble`, ms: `Telur hancur ${v.ms}`, zh: `${v.zh}炒蛋` },
       ingredients: ["egg", ...vegs, ...(has("bread") ? ["bread"] : [])],
       season: ["salt", "black pepper", "cooking oil"],
@@ -163,6 +163,7 @@ export function buildPantryDish(
     : { en: `Stir-fried ${v.en}`, ms: `Tumis ${v.ms}`, zh: `清炒${v.zh}` };
   return {
     slot,
+    cuisine: "chinese",
     emoji: protein ? (EMOJI[protein] ?? "🥘") : "🥬",
     minutes: kind === "meat" ? 20 : 15,
     name,
