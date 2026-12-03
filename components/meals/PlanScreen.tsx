@@ -171,10 +171,11 @@ export default function PlanScreen() {
                       className={`${s.dice} ${rolling ? s.rolling : ""}`}
                       onClick={() => oneMore(slot, i)}
                       disabled={busy !== null}
-                      title={t("meals.reroll")}
+                      title={t("meals.rerollHint")}
                       aria-label={`${t("meals.reroll")}: ${m.name}`}
                     >
-                      🎲
+                      <span className={s.dieFace} aria-hidden="true">🎲</span>
+                      {t("meals.reroll")}
                     </button>
                   </div>
                   {m.why && <p className={s.why}>{m.why}</p>}

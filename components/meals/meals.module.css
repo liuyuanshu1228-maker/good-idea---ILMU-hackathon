@@ -33,11 +33,13 @@
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
 .dice {
-  flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid #e6d5b5; background: #fff;
-  font-size: 1.4rem; cursor: pointer; line-height: 1;
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+  border-radius: 12px; border: 1px solid #e6d5b5; background: #fff; color: var(--ink);
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; line-height: 1.1; white-space: nowrap;
 }
 .dice:disabled { cursor: wait; }
-.dice.rolling { animation: roll 0.6s linear infinite; }
+.dieFace { font-size: 1.3rem; display: inline-block; }
+.dice.rolling .dieFace { animation: roll 0.6s linear infinite; }
 @keyframes roll { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dice.rolling { animation: none; } }
 
