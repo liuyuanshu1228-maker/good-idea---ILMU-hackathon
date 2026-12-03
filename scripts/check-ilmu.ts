@@ -33,7 +33,7 @@ async function main() {
     const t0 = Date.now();
     try {
       const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today));
-      const meals = reconcileMeals(parseMeals(extractJson(reply)), pantry);
+      const meals = reconcileMeals(parseMeals(extractJson(reply)), pantry, lang);
       const { safe, removed } = filterUnsafe(meals, profile);
       const secs = ((Date.now() - t0) / 1000).toFixed(1);
       console.log(`\n✅ ${lang}: ILMU answered in ${secs}s, ${meals.length} meals, ${safe.length} safe`);
