@@ -237,6 +237,7 @@ export type Profile = {
   allergies: string[];   // lowercase: ["peanut", "shellfish"]
   diet: Diet;
   goal: string;          // "eat healthier", "lose weight", ...
+  cuisines?: string[];   // favourite cuisines: ["western", "italian"]; empty = any
 };
 
 export type Step = { emoji: string; text: string }; // { "🔪", "Dice the onion" }

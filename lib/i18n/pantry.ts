@@ -3,6 +3,7 @@ import type { Strings } from "./index";
 
 export const pantry: Strings = {
   en: {
+    next: "Next: my meals →",
     title: "🧺 My pantry",
     subtitle: "What's in your fridge? We'll cook the 🔴 ones first.",
     item: "Item",
@@ -37,6 +38,7 @@ export const pantry: Strings = {
     demoQtys: "1 bunch|6|1 block|3|300 g|1 kg|1 bulb",
   },
   ms: {
+    next: "Seterusnya: hidangan saya →",
     title: "🧺 Pantri saya",
     subtitle: "Apa ada dalam peti sejuk? Kita masak yang 🔴 dahulu.",
     item: "Bahan",
@@ -71,6 +73,7 @@ export const pantry: Strings = {
     demoQtys: "1 ikat|6 biji|1 keping|3 biji|300 g|1 kg|1 ulas besar",
   },
   zh: {
+    next: "下一步：我的餐单 →",
     title: "🧺 我的食材",
     subtitle: "冰箱里有什么？我们先煮 🔴 的。",
     item: "食材",

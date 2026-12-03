@@ -1,5 +1,5 @@
 // Member 3 (AI brain): builds the messages we send to ILMU.
-import { ALLERGENS } from "./allergy";
+import { ALLERGENS, whyUnsafe } from "./allergy";
 import { daysLeft, sortByExpiry, todayISO } from "./expiry";
 import type { Lang, PantryItem, Profile, Slot } from "./types";
 
@@ -24,10 +24,13 @@ const GOAL_TEXT: Record<string, string> = {
 };
 
 /** One line per pantry item, soonest expiry first, so the AI sees what to use first. */
-export function pantryLines(pantry: PantryItem[], today: string = todayISO()): string {
+export function pantryLines(pantry: PantryItem[], today: string = todayISO(), profile?: Pick<Profile, "allergies" | "diet">): string {
   if (pantry.length === 0) return "(empty: suggest simple meals and list everything under missing)";
   return sortByExpiry(pantry, today)
     .map((p) => {
+      // A vegan with chicken in the fridge: tell the AI up front, instead of throwing its dish away later
+      const bad = profile ? whyUnsafe({ name: p.name }, profile) : null;
+      if (bad) return `- ${p.name}: NOT ALLOWED for this user (${bad.kind === "diet" ? `not ${bad.group}` : `${bad.group} allergy`}), never use it`;
       const d = daysLeft(p.expiresOn, today);
       const when =
         d === null ? "no expiry date" : d < 0 ? `EXPIRED ${-d} day(s) ago, do not use` : d <= 2 ? `USE FIRST, expires in ${d} day(s)` : `expires in ${d} day(s)`;
@@ -57,20 +60,25 @@ export function buildMessages(
   today: string = todayISO(),
   oneMore?: OneMore,
 ) {
-  const system = `You are Lettuce Eat, a friendly Malaysian home-cooking coach for students and young workers.
+  const system = `You are Lettuce Eat, a friendly home-cooking coach for students and young workers in Malaysia.
 You plan one day of healthy, simple, cheap meals from what is already in the user's kitchen.
+You can cook any cuisine (Malaysian, Chinese, Indian, Western, Italian, Japanese, Korean, Thai...) with ingredients sold in Malaysia.
 
 Hard rules:
 1. NEVER include any allergen listed below, in any form or language, including sauces and pastes. This is a safety rule.
 2. Follow the diet rule exactly.
 3. Prefer ingredients marked "USE FIRST". Never use items marked EXPIRED.
 4. Use AS MANY pantry items as possible across the day, and spread them out (don't put one item in every meal).
-   Each meal should need at most 2 things to buy. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
+   Each main ingredient (a meat, fish, tofu, eggs, or a vegetable) goes in only ONE meal of the day,
+   unless the pantry has nothing else for that meal. Rice, garlic, onion and ginger can repeat.
+   Each meal should need at most 2 things to buy. Use mostly pantry items.
+   "uses" lists ONLY items from the pantry list below. Never put salt, pepper, oil, sugar or water in "uses" or "missing". Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
 5. Season properly, like a real Malaysian home cook. List every seasoning (salt, oil, soy sauce, curry powder, etc.) in "seasonings",
    and give amounts in the steps ("1 tbsp soy sauce", "½ tsp salt"). Healthy: go easy on salt and sugar; MSG only if the user has it.
-6. Write meal names, "why", ingredient names, seasonings and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.
+6. Write meal names, "why", ingredient names, "uses", "missing", seasonings and step text in ${LANGUAGE_NAME[lang]} only.
+   No English translation in brackets after a name. Keep JSON keys and "slot" values in English.
 7. Steps are a tutorial for a beginner who has never cooked this dish. Recipes are for 1 person.
-   Write 5 to 8 steps. Each step says HOW MUCH (grams, cups, tbsp/tsp, cm), HOW HOT (low/medium/high heat),
+   Write 5 to 8 steps, NEVER fewer than 5, in every language. Each step says HOW MUCH (grams, cups, tbsp/tsp, cm), HOW HOT (low/medium/high heat),
    HOW LONG (seconds/minutes) and HOW TO TELL IT'S DONE ("until golden", "until no pink inside").
    Start each step with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ⏱️ ✨ 🍽️). Keep each step to 1 or 2 sentences.
 8. Answer with JSON only, no markdown, in exactly this shape:
@@ -80,13 +88,14 @@ ${oneMore ? "Exactly 1 meal, as the user asks below." : "Exactly 3 meals: breakf
   const user = `Today is ${today}.
 
 My pantry (soonest expiry first):
-${pantryLines(pantry, today)}
+${pantryLines(pantry, today, profile)}
 
 My allergies (never use):
 ${allergyLines(profile)}
 
 Diet: ${DIET_RULE[profile.diet] ?? DIET_RULE.none}
 Goal: ${GOAL_TEXT[profile.goal] ?? profile.goal}
+Favourite cuisines: ${profile.cuisines?.length ? `${profile.cuisines.join(", ")}. Plan the day from these, mixing them across meals.` : "any. Mix different cuisines across the day, not only Asian food."}
 
 ${
   oneMore
@@ -98,5 +107,20 @@ Answer with {"meals":[ one meal with "slot":"${oneMore.slot}" ]}.`
   return [
     { role: "system" as const, content: system },
     { role: "user" as const, content: user },
+  ];
+}
+
+/** 🌐 Ask ILMU to translate meals the user already has on screen, keeping everything else the same. */
+export function buildTranslateMessages(meals: unknown[], lang: Lang) {
+  return [
+    {
+      role: "system" as const,
+      content: `You translate recipe JSON for a Malaysian cooking app into ${LANGUAGE_NAME[lang]}.
+Translate every text value: "name", "why", "ingredients", "seasonings", "uses", "missing" and each step's "text".
+Keep JSON keys, "slot", "emoji", "minutes", numbers, amounts and the order of meals and steps exactly the same.
+Use natural home-cooking words a Malaysian would use. No English in brackets.
+Answer with JSON only: {"meals":[ ...same number of meals... ]}`,
+    },
+    { role: "user" as const, content: JSON.stringify({ meals }) },
   ];
 }

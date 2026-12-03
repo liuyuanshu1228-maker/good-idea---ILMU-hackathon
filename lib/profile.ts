@@ -8,11 +8,15 @@ export type Profile = {
   allergies: string[]; // lowercase: ["peanut", "shellfish"], or the user's own words
   diet: Diet;
   goal: string; // "healthier" | "lose_weight" | "muscle" | "save_money", or free text
+  cuisines?: string[]; // favourite cuisines (keys from CUISINES); empty = any
 };
+
+/** Cuisines the user can pick. The AI can cook any of them; the backup planner has a few of each. */
+export const CUISINES = ["malaysian", "chinese", "indian", "western", "italian", "japanese", "korean", "thai"] as const;
 
 export const PROFILE_KEY = "lettuce.profile";
 
-export const EMPTY_PROFILE: Profile = { allergies: [], diet: "none", goal: "healthier" };
+export const EMPTY_PROFILE: Profile = { allergies: [], diet: "none", goal: "healthier", cuisines: [] };
 
 const DIETS: Diet[] = ["none", "halal", "vegetarian", "vegan"];
 
@@ -25,7 +29,10 @@ export function cleanProfile(x: unknown): Profile {
     : [];
   const diet = DIETS.includes(o.diet as Diet) ? (o.diet as Diet) : "none";
   const goal = typeof o.goal === "string" && o.goal.trim() ? o.goal.trim() : EMPTY_PROFILE.goal;
-  return { allergies, diet, goal };
+  const cuisines = Array.isArray(o.cuisines)
+    ? [...new Set(o.cuisines.filter((c): c is string => (CUISINES as readonly unknown[]).includes(c)))]
+    : [];
+  return { allergies, diet, goal, cuisines };
 }
 
 function inBrowser(): boolean {

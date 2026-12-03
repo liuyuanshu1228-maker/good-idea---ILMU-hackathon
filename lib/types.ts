@@ -15,6 +15,7 @@ export type Profile = {
   allergies: string[]; // lowercase: ["peanut", "shellfish"]
   diet: Diet;
   goal: string; // "healthier", "lose_weight", "muscle", "save_money", or free text
+  cuisines?: string[]; // favourite cuisines, e.g. ["western", "italian"]; empty or missing = any
 };
 
 export type Step = { emoji: string; text: string }; // { "🔪", "Dice the onion" }

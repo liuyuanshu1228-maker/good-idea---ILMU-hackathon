@@ -31,7 +31,7 @@ export async function askIlmuJson(messages: ChatMessage[]): Promise<string> {
       response_format: { type: "json_object" },
       reasoning_effort: "low", // faster answers; meal planning doesn't need deep reasoning
       temperature: 0.7,
-      max_tokens: 4000,
+      max_tokens: 8000, // 3 detailed recipes in Chinese or Malay can pass 4000
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
@@ -44,8 +44,9 @@ export async function askIlmuJson(messages: ChatMessage[]): Promise<string> {
     const body = await res.text().catch(() => "");
     throw new IlmuError(`ILMU HTTP ${res.status}: ${body.slice(0, 200)}`, res.status);
   }
-  const data = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
+  const data = (await res.json()) as { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
   const content = data.choices?.[0]?.message?.content;
+  if (data.choices?.[0]?.finish_reason === "length") throw new IlmuError("ILMU's answer was cut off (too long)");
   if (!content || !content.trim()) throw new IlmuError("ILMU returned an empty answer");
   return content;
 }

@@ -1,0 +1,292 @@
+"use client";
+// Member 4 (Meals UI): "Plan my day". Calls POST /api/plan and shows breakfast, lunch and dinner.
+// 🎲 on a dish swaps it for a different one. ➕ under a meal adds another dish to it.
+// The plan is kept in localStorage for today, so switching tabs doesn't lose it.
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { todayISO } from "@/lib/expiry";
+import { useLang, useT } from "@/lib/i18n/useLang";
+import { hasProfile, loadProfile } from "@/lib/profile";
+import { loadPantry } from "@/lib/storage";
+import type { Lang, Meal, MealPlan, Slot } from "@/lib/types";
+import s from "./meals.module.css";
+
+const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
+const PLAN_KEY = "lettuce.plan";
+
+type Saved = {
+  date: string;
+  lang: Lang;
+  source: MealPlan["source"];
+  removed: MealPlan["removed"];
+  bySlot: Record<Slot, Meal[]>;
+  seen: Record<Slot, string[]>; // every dish name shown today, so 🎲 doesn't bring one back
+  other?: Partial<Record<Lang, Record<Slot, Meal[]>>>; // the same plan already translated, so switching back is instant
+};
+
+const emptySlots = <T,>(f: () => T): Record<Slot, T> => ({ breakfast: f(), lunch: f(), dinner: f() });
+
+function load(): Saved | null {
+  try {
+    const raw = window.localStorage.getItem(PLAN_KEY);
+    const x = raw ? (JSON.parse(raw) as Saved) : null;
+    return x && x.date === todayISO() && x.bySlot ? x : null;
+  } catch {
+    return null;
+  }
+}
+function save(x: Saved) {
+  try {
+    window.localStorage.setItem(PLAN_KEY, JSON.stringify(x));
+  } catch {
+    // storage full or blocked: the plan still works until the page closes
+  }
+}
+
+async function callPlan(
+  lang: Lang,
+  extra?: { slot: Slot; exclude: string[]; avoid: string[] } | { translate: Meal[] },
+): Promise<MealPlan> {
+  const res = await fetch("/api/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pantry: loadPantry(), profile: loadProfile(), lang, today: todayISO(), ...extra }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as MealPlan;
+}
+
+/** `onGo` is for the single-page preview, which has no router. The real app uses links. */
+export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } = {}) {
+  const lang = useLang();
+  const t = useT();
+  const [plan, setPlan] = useState<Saved | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null); // "lunch:0" rerolling, "lunch:add" adding
+  const [open, setOpen] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [pantryEmpty, setPantryEmpty] = useState(false);
+  const [noProfile, setNoProfile] = useState(false);
+
+  const go = (href: string, label: string) =>
+    onGo ? (
+      <button type="button" className={s.linkBtn} onClick={() => onGo(href)}>{label}</button>
+    ) : (
+      <Link href={href} className={s.linkBtn}>{label}</Link>
+    );
+
+  useEffect(() => {
+    setPlan(load());
+    setPantryEmpty(loadPantry().length === 0);
+    setNoProfile(!hasProfile());
+  }, []);
+
+  const update = (next: Saved) => {
+    setPlan(next);
+    save(next);
+  };
+  const [translating, setTranslating] = useState(false);
+
+  // 🌐 The user switched language: translate the plan on screen (keeps swapped and added dishes)
+  useEffect(() => {
+    if (!plan || plan.lang === lang || translating || loading || busy) return;
+    const cached = plan.other?.[lang];
+    const keep = { ...plan.other, [plan.lang]: plan.bySlot };
+    if (cached) {
+      update({ ...plan, lang, bySlot: cached, other: keep });
+      return;
+    }
+    const flat = SLOTS.flatMap((sl) => plan.bySlot[sl]);
+    setTranslating(true);
+    setError(false);
+    callPlan(lang, { translate: flat })
+      .then((p) => {
+        if (p.meals.length !== flat.length) throw new Error("count mismatch");
+        const bySlot = emptySlots<Meal[]>(() => []);
+        p.meals.forEach((m, i) => bySlot[flat[i].slot].push({ ...m, slot: flat[i].slot }));
+        const seen = { ...plan.seen };
+        for (const sl of SLOTS) seen[sl] = [...seen[sl], ...bySlot[sl].map((m) => m.name)];
+        update({ ...plan, lang, bySlot, seen, other: keep });
+      })
+      .catch(() => setError(true))
+      .finally(() => setTranslating(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, plan]);
+
+  async function planDay() {
+    setLoading(true);
+    setError(false);
+    setOpen(null);
+    setPantryEmpty(loadPantry().length === 0);
+    try {
+      const p = await callPlan(lang);
+      const bySlot = emptySlots<Meal[]>(() => []);
+      for (const m of p.meals) bySlot[m.slot]?.push(m);
+      const seen = emptySlots(() => [] as string[]);
+      for (const slot of SLOTS) seen[slot] = bySlot[slot].map((m) => m.name);
+      update({ date: todayISO(), lang, source: p.source, removed: p.removed, bySlot, seen });
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /** index = which dish to swap (🎲), or null to add one more (➕). */
+  async function oneMore(slot: Slot, index: number | null) {
+    if (!plan) return;
+    const key = `${slot}:${index ?? "add"}`;
+    setBusy(key);
+    setError(false);
+    try {
+      // Don't reuse the main ingredient of other dishes today; for 🎲, also move away from the one being swapped.
+      const avoid = SLOTS.flatMap((sl) => plan.bySlot[sl].flatMap((m) => m.ingredients));
+      const p = await callPlan(plan.lang, { slot, exclude: plan.seen[slot], avoid });
+      const meal = p.meals[0];
+      if (!meal) return;
+      const list = [...plan.bySlot[slot]];
+      if (index === null) list.push(meal);
+      else list[index] = meal;
+      if (index !== null && open === `${slot}:${index}`) setOpen(null);
+      update({
+        ...plan,
+        source: p.source === "ilmu" ? "ilmu" : plan.source,
+        removed: [...plan.removed, ...p.removed],
+        bySlot: { ...plan.bySlot, [slot]: list },
+        other: undefined,
+        seen: { ...plan.seen, [slot]: [...plan.seen[slot], meal.name] },
+      });
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function removeDish(slot: Slot, index: number) {
+    if (!plan) return;
+    setOpen(null);
+    update({ ...plan, other: undefined, bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) } });
+  }
+
+  const all = plan ? SLOTS.flatMap((sl) => plan.bySlot[sl]) : [];
+  const shopping = [...new Set(all.flatMap((m) => m.missing))];
+  const removedNames = plan ? [...new Map(plan.removed.map((r) => [r.name, r])).values()] : [];
+
+  return (
+    <main className={s.wrap}>
+      <h1 className={s.title}>{t("meals.title")}</h1>
+      <p className={s.subtitle}>{t("meals.subtitle")}</p>
+
+      <button className={s.primary} onClick={planDay} disabled={loading}>
+        {loading ? t("meals.planning") : plan ? t("meals.replan") : t("meals.planMyDay")}
+      </button>
+
+      {error && <p className={s.error}>{t("meals.error")}</p>}
+      {pantryEmpty && (
+        <p className={s.warn}>
+          {t("meals.emptyPantry")} {go("/pantry", t("meals.goPantry"))}
+        </p>
+      )}
+      {noProfile && (
+        <p className={s.warn}>
+          {t("meals.noProfile")} {go("/profile", t("meals.goProfile"))}
+        </p>
+      )}
+      {translating && <p className={s.note}>🌐 {t("meals.translating")}</p>}
+      {plan && (
+        <p className={s.note}>
+          {plan.source === "ilmu"
+            ? `✨ ${t("meals.sourceIlmu")}`
+            : plan.removed.length > 0
+              ? `🛡️ ${t("meals.sourceFiltered")}`
+              : `🧰 ${t("meals.sourceMock")}`}
+        </p>
+      )}
+      {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
+
+      {plan &&
+        SLOTS.map((slot) => (
+          <section key={slot} className={s.slot}>
+            <h2 className={s.slotTitle}>{t(`meals.${slot}`)}</h2>
+            {plan.bySlot[slot].map((m, i) => {
+              const id = `${slot}:${i}`;
+              const rolling = busy === id;
+              return (
+                <article key={id} className={`${s.card} ${rolling ? s.busy : ""}`}>
+                  <div className={s.head}>
+                    <div className={s.headText}>
+                      <h3 className={s.dishName}>
+                        {m.emoji} {m.name}
+                      </h3>
+                      <span className={s.meta}>
+                        ⏱️ {m.minutes} {t("meals.min")}
+                      </span>
+                    </div>
+                    <button
+                      className={`${s.dice} ${rolling ? s.rolling : ""}`}
+                      onClick={() => oneMore(slot, i)}
+                      disabled={busy !== null || translating}
+                      title={t("meals.rerollHint")}
+                      aria-label={`${t("meals.reroll")}: ${m.name}`}
+                    >
+                      <span className={s.dieFace} aria-hidden="true">🎲</span>
+                      {t("meals.reroll")}
+                    </button>
+                  </div>
+                  {m.why && <p className={s.why}>{m.why}</p>}
+                  <p className={s.line}>✅ {t("meals.uses")}: {m.uses.join(", ") || t("meals.none")}</p>
+                  <p className={s.line}>🧂 {t("meals.seasonings")}: {(m.seasonings ?? []).join(", ") || t("meals.none")}</p>
+                  <p className={s.line}>🛒 {t("meals.buy")}: {m.missing.join(", ") || t("meals.none")}</p>
+                  <div className={s.actions}>
+                    <button className={s.ghost} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
+                      {open === id ? t("meals.hide") : t("meals.howToCook")}
+                    </button>
+                    {plan.bySlot[slot].length > 1 && (
+                      <button className={s.ghost} onClick={() => removeDish(slot, i)} disabled={busy !== null}>
+                        ✕ {t("meals.remove")}
+                      </button>
+                    )}
+                  </div>
+                  {open === id && (
+                    <ol className={s.steps}>
+                      {m.steps.map((st, j) => (
+                        <li key={j}>
+                          {st.emoji} {st.text}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </article>
+              );
+            })}
+            <button className={`${s.ghost} ${s.addBtn}`} onClick={() => oneMore(slot, null)} disabled={busy !== null || translating}>
+              {busy === `${slot}:add` ? "…" : t("meals.add")}
+            </button>
+          </section>
+        ))}
+
+      {plan && (
+        <section className={`${s.card} ${s.shop}`}>
+          <strong>{t("meals.shopping")}</strong>
+          {shopping.length ? (
+            <ul>
+              {shopping.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.line}>{t("meals.nothingToBuy")}</p>
+          )}
+        </section>
+      )}
+
+      {removedNames.length > 0 && (
+        <p className={s.note}>
+          🛡️ {t("meals.removed")}: {removedNames.map((r) => r.name).join(", ")}
+        </p>
+      )}
+    </main>
+  );
+}

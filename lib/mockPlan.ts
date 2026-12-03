@@ -18,6 +18,7 @@ export type Dish = {
   ingredients: string[]; // English keys from lib/foods.ts, so they translate
   season: string[]; // seasonings, also English keys; amounts are in the steps
   steps: (T3 & { emoji: string })[];
+  cuisine?: string; // "western", "chinese"... matched against the profile's favourite cuisines
 };
 
 const st = (emoji: string, en: string, ms: string, zh: string) => ({ emoji, en, ms, zh });
@@ -27,6 +28,7 @@ const DISHES: Dish[] = [
   // ---------- breakfast ----------
   {
     slot: "breakfast", emoji: "🍳", minutes: 10,
+    cuisine: "western",
     name: { en: "Spinach omelette", ms: "Telur dadar bayam", zh: "菠菜煎蛋" },
     ingredients: ["egg", "spinach", "onion"],
     season: ["salt", "black pepper", "cooking oil"],
@@ -43,6 +45,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "breakfast", emoji: "🥣", minutes: 8,
+    cuisine: "western",
     name: { en: "Banana oats", ms: "Oat pisang", zh: "香蕉燕麦粥" },
     ingredients: ["oats", "banana", "milk", "honey"],
     season: ["cinnamon"],
@@ -57,6 +60,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "breakfast", emoji: "🍞", minutes: 10,
+    cuisine: "western",
     name: { en: "Tomato egg toast", ms: "Roti bakar telur tomato", zh: "番茄鸡蛋吐司" },
     ingredients: ["bread", "egg", "tomato"],
     season: ["salt", "black pepper", "cooking oil"],
@@ -71,6 +75,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "breakfast", emoji: "🌱", minutes: 12,
+    cuisine: "western",
     name: { en: "Tofu scramble with spinach", ms: "Tauhu hancur dengan bayam", zh: "菠菜炒豆腐碎" },
     ingredients: ["tofu", "spinach", "onion", "garlic"],
     season: ["salt", "turmeric powder", "cooking oil"],
@@ -87,6 +92,7 @@ const DISHES: Dish[] = [
   // ---------- lunch ----------
   {
     slot: "lunch", emoji: "🍛", minutes: 20,
+    cuisine: "chinese",
     name: { en: "Chicken fried rice", ms: "Nasi goreng ayam", zh: "鸡肉炒饭" },
     ingredients: ["rice", "chicken", "egg", "carrot", "garlic"],
     season: ["soy sauce", "salt", "white pepper", "cooking oil"],
@@ -103,6 +109,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "lunch", emoji: "🍅", minutes: 15,
+    cuisine: "chinese",
     name: { en: "Tomato egg with rice", ms: "Telur masak tomato dengan nasi", zh: "番茄炒蛋盖饭" },
     ingredients: ["tomato", "egg", "rice", "spring onion"],
     season: ["salt", "sugar", "cooking oil"],
@@ -118,6 +125,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "lunch", emoji: "🍜", minutes: 20,
+    cuisine: "malaysian",
     name: { en: "Vegetable bihun", ms: "Bihun goreng sayur", zh: "什锦炒米粉" },
     ingredients: ["rice vermicelli", "cabbage", "carrot", "bean sprouts", "garlic"],
     season: ["salt", "white pepper", "cooking oil"],
@@ -134,6 +142,7 @@ const DISHES: Dish[] = [
   // ---------- dinner ----------
   {
     slot: "dinner", emoji: "🍗", minutes: 25,
+    cuisine: "chinese",
     name: { en: "Ginger chicken with choy sum", ms: "Ayam halia dengan sawi", zh: "姜丝鸡配菜心" },
     ingredients: ["chicken", "ginger", "garlic", "choy sum", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
@@ -149,6 +158,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "dinner", emoji: "🐟", minutes: 20,
+    cuisine: "chinese",
     name: { en: "Steamed ginger fish", ms: "Ikan kukus halia", zh: "姜葱蒸鱼" },
     ingredients: ["fish", "ginger", "spring onion", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
@@ -163,6 +173,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "dinner", emoji: "🥦", minutes: 15,
+    cuisine: "chinese",
     name: { en: "Tofu and broccoli stir-fry", ms: "Tauhu goreng brokoli", zh: "西兰花炒豆腐" },
     ingredients: ["tofu", "broccoli", "carrot", "garlic", "rice"],
     season: ["salt", "black pepper", "cooking oil"],
@@ -177,6 +188,7 @@ const DISHES: Dish[] = [
   },
   {
     slot: "dinner", emoji: "🍛", minutes: 30,
+    cuisine: "indian",
     name: { en: "Potato tomato curry", ms: "Kari kentang tomato", zh: "番茄土豆咖喱" },
     ingredients: ["potato", "tomato", "onion", "coconut milk", "rice"],
     season: ["curry powder", "salt", "cooking oil"],
@@ -188,6 +200,51 @@ const DISHES: Dish[] = [
       st("⏱️", "Turn to low, cover and simmer 15 minutes. Stir halfway so nothing sticks. A fork should slide into the potato easily.", "Kecilkan api, tutup dan reneh 15 minit. Kacau di pertengahan supaya tidak melekat. Garpu sepatutnya mudah masuk ke dalam kentang.", "转小火盖上锅盖煮 15 分钟，中途搅一下防粘锅。叉子能轻松插进土豆就好了。"),
       st("🥥", "Stir in ½ cup coconut milk and 1 tsp salt. Simmer 2 more minutes without boiling hard, so the santan doesn't split.", "Masukkan ½ cawan santan dan 1 sudu kecil garam. Reneh 2 minit lagi tanpa mendidih kuat supaya santan tidak pecah minyak.", "加入 ½ 杯椰浆和 1 茶匙盐，再小火煮 2 分钟，别大滚，免得椰浆油水分离。"),
       st("🍚", "Taste, adjust the salt, and serve over rice.", "Rasa, tambah garam jika perlu, dan hidang atas nasi.", "尝味道，调整咸淡，浇在米饭上。"),
+    ],
+  },
+  // ---------- more cuisines (vegan breakfast, Italian, Western) ----------
+  {
+    slot: "breakfast", emoji: "🥣", minutes: 10, cuisine: "western",
+    name: { en: "Banana oat porridge", ms: "Bubur oat pisang", zh: "香蕉燕麦粥（纯素）" },
+    ingredients: ["oats", "banana"],
+    season: ["cinnamon", "salt"],
+    steps: [
+      st("💧", "Pour 1 cup (250 ml) of water into a small pot and add a tiny pinch of salt.", "Tuang 1 cawan (250 ml) air ke dalam periuk kecil dan tambah secubit kecil garam.", "1 杯（250 毫升）水倒进小锅，加一点点盐。"),
+      st("🔥", "Bring to a boil on medium-high heat, about 2 minutes.", "Didihkan dengan api sederhana besar, kira-kira 2 minit.", "中大火煮开，约 2 分钟。"),
+      st("🥣", "Stir in ½ cup (40 g) of rolled oats and turn to low heat.", "Masukkan ½ cawan (40 g) oat dan kacau, kemudian kecilkan api.", "加入 ½ 杯（40 克）燕麦片搅匀，转小火。"),
+      st("🍌", "Mash half a banana with a fork and stir it in. It makes the porridge sweet without sugar.", "Lenyek separuh biji pisang dengan garpu dan kacau masuk. Ia memaniskan bubur tanpa gula.", "半根香蕉用叉子压成泥拌进去，不加糖也会甜。"),
+      st("⏱️", "Cook 3 to 4 minutes, stirring every 30 seconds, until thick and creamy.", "Masak 3 hingga 4 minit, kacau setiap 30 saat, sehingga pekat dan berkrim.", "煮 3 到 4 分钟，每 30 秒搅一下，直到浓稠顺滑。"),
+      st("✨", "Pour into a bowl, slice the other half banana on top and add a pinch of cinnamon.", "Tuang ke dalam mangkuk, hiris separuh lagi pisang di atas dan tabur secubit kayu manis.", "盛进碗里，另外半根香蕉切片铺上，撒一点肉桂粉。"),
+    ],
+  },
+  {
+    slot: "lunch", emoji: "🍝", minutes: 20, cuisine: "italian",
+    name: { en: "Garlic spaghetti with spinach (aglio olio)", ms: "Spageti bawang putih dengan bayam (aglio olio)", zh: "蒜香菠菜意大利面" },
+    ingredients: ["pasta", "garlic", "spinach", "chilli"],
+    season: ["salt", "black pepper", "cooking oil"],
+    steps: [
+      st("💧", "Boil 1.5 litres of water in a big pot with 1 tbsp salt. It should taste a little salty, like the sea.", "Didihkan 1.5 liter air dalam periuk besar dengan 1 sudu besar garam. Ia patut rasa sedikit masin.", "大锅里烧 1.5 升水，加 1 汤匙盐，水要有一点咸味。"),
+      st("🍝", "Add 100 g spaghetti and cook 1 minute less than the packet says (usually 8 to 9 minutes), stirring now and then so it doesn't stick.", "Masukkan 100 g spageti dan masak 1 minit kurang daripada arahan paket (biasanya 8 hingga 9 minit), kacau sekali-sekala supaya tidak melekat.", "放入 100 克意大利面，煮的时间比包装说明少 1 分钟（一般 8 到 9 分钟），偶尔搅一下防粘。"),
+      st("🔪", "Meanwhile slice 4 cloves of garlic thinly, cut 1 chilli into rings and wash a handful of spinach (50 g).", "Sementara itu, hiris nipis 4 ulas bawang putih, potong 1 biji cili bulat-bulat dan basuh segenggam bayam (50 g).", "同时把 4 瓣蒜切薄片，1 个辣椒切圈，洗一把菠菜（50 克）。"),
+      st("🔥", "In a pan on LOW heat, warm 3 tbsp oil with the garlic and chilli for 2 to 3 minutes until the garlic is pale gold. Brown garlic tastes bitter, so don't rush.", "Dalam kuali dengan api KECIL, panaskan 3 sudu besar minyak bersama bawang putih dan cili 2 hingga 3 minit sehingga bawang putih keemasan cair. Bawang putih yang perang rasa pahit, jadi jangan tergesa.", "平底锅开小火，3 汤匙油和蒜片、辣椒一起慢慢加热 2 到 3 分钟，蒜片变浅金色即可。蒜炒焦会苦，别急。"),
+      st("🥄", "Before draining, save ½ cup of the pasta water. Then drain the spaghetti.", "Sebelum menoskan, simpan ½ cawan air rebusan pasta. Kemudian toskan spageti.", "沥水前先舀出 ½ 杯煮面水留着，再把面捞出沥干。"),
+      st("🥬", "Put the spaghetti, spinach and 3 tbsp pasta water into the pan. Toss on medium heat for 1 minute until glossy and the spinach wilts.", "Masukkan spageti, bayam dan 3 sudu besar air pasta ke dalam kuali. Gaul dengan api sederhana 1 minit sehingga berkilat dan bayam layu.", "把面、菠菜和 3 汤匙煮面水放进锅里，中火翻拌 1 分钟，面条油亮、菠菜变软。"),
+      st("🧂", "Taste, add a pinch of salt and black pepper if needed, and eat straight away.", "Rasa, tambah secubit garam dan lada hitam jika perlu, dan makan segera.", "尝一下，需要的话加一点盐和黑胡椒，马上吃。"),
+    ],
+  },
+  {
+    slot: "dinner", emoji: "🍗", minutes: 30, cuisine: "western",
+    name: { en: "Pan-fried chicken with mashed potato", ms: "Ayam goreng kuali dengan kentang lenyek", zh: "香煎鸡肉配土豆泥" },
+    ingredients: ["chicken", "potato", "broccoli", "garlic"],
+    season: ["salt", "black pepper", "cooking oil"],
+    steps: [
+      st("🥔", "Peel 1 large potato, cut into 3 cm cubes and boil in salted water for 12 to 15 minutes, until a fork slides in easily.", "Kupas 1 biji kentang besar, potong kiub 3 cm dan rebus dalam air bergaram 12 hingga 15 minit, sehingga garpu mudah masuk.", "1 个大土豆去皮切 3 厘米块，放盐水里煮 12 到 15 分钟，叉子能轻松插进去。"),
+      st("🔪", "Meanwhile pat 150 g chicken dry with kitchen paper and season both sides with ½ tsp salt and black pepper.", "Sementara itu, keringkan 150 g ayam dengan tisu dapur dan perasakan kedua-dua belah dengan ½ sudu kecil garam dan lada hitam.", "同时把 150 克鸡肉用厨房纸擦干，两面抹 ½ 茶匙盐和黑胡椒。"),
+      st("🔥", "Heat 1 tbsp oil in a pan on medium-high. Lay the chicken in and DON'T move it for 5 minutes, until the bottom is deep golden.", "Panaskan 1 sudu besar minyak dalam kuali, api sederhana besar. Letak ayam dan JANGAN alihkan selama 5 minit, sehingga bahagian bawah keemasan.", "平底锅中大火热 1 汤匙油，放入鸡肉，5 分钟内别动它，底面煎到金黄。"),
+      st("⏱️", "Flip, turn to medium and cook 5 to 6 minutes more. Cut the thickest part: no pink and clear juices means it's done. Rest it 3 minutes.", "Terbalikkan, perlahankan ke api sederhana dan masak 5 hingga 6 minit lagi. Potong bahagian paling tebal: tiada warna merah jambu dan jus jernih bermakna sudah masak. Biar 3 minit.", "翻面转中火再煎 5 到 6 分钟。切开最厚的地方，不粉红、汁是清的就熟了，静置 3 分钟。"),
+      st("🥦", "In the same pan, fry 1 chopped garlic clove and a handful of broccoli with 3 tbsp water, covered, for 3 minutes.", "Dalam kuali yang sama, goreng 1 ulas bawang putih cincang dan segenggam brokoli dengan 3 sudu besar air, bertutup, selama 3 minit.", "用同一个锅，炒 1 瓣蒜末和一把西兰花，加 3 汤匙水盖上焖 3 分钟。"),
+      st("🥄", "Drain the potato, keep 3 tbsp of its water, and mash with 1 tbsp oil, the potato water, salt and pepper until smooth.", "Toskan kentang, simpan 3 sudu besar airnya, dan lenyek bersama 1 sudu besar minyak, air kentang, garam dan lada sehingga licin.", "土豆沥干，留 3 汤匙煮土豆的水，加 1 汤匙油、这些水、盐和胡椒压成顺滑的泥。"),
+      st("🍽️", "Slice the chicken and serve with the mash and broccoli.", "Hiris ayam dan hidang bersama kentang lenyek dan brokoli.", "鸡肉切片，配土豆泥和西兰花上桌。"),
     ],
   },
 ];
@@ -269,8 +326,8 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
  * Points for how well a dish fits: +1 per pantry item it uses, +2 more if that item expires within 2 days,
  * and -1 (instead of any points) for a main ingredient an earlier meal today already used.
  */
-function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>): number {
-  let s = 0;
+function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>, likes: string[] = []): number {
+  let s = likes.length && d.cuisine && likes.includes(d.cuisine) ? 1.5 : 0; // a favourite cuisine
   for (const k of d.ingredients) {
     if (usedToday.has(k) && !BASICS.has(k)) {
       s -= 1; // one block of tofu can't feed breakfast and dinner
@@ -290,7 +347,7 @@ function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday:
 /** Best safe mock meal for each requested slot. A slot with no safe dish is left out. */
 export function mockMeals(
   pantry: PantryItem[],
-  profile: Pick<Profile, "allergies" | "diet">,
+  profile: Pick<Profile, "allergies" | "diet" | "cuisines">,
   lang: Lang,
   slots: Slot[] = ["breakfast", "lunch", "dinner"],
   today: string = todayISO(),
@@ -306,7 +363,8 @@ export function mockMeals(
       (d) => !whyUnsafe(englishMeal(d), profile),
     );
     if (options.length === 0) return [];
-    const best = options.reduce((a, b) => (score(b, have, today, usedToday) > score(a, have, today, usedToday) ? b : a));
+    const likes = profile.cuisines ?? [];
+    const best = options.reduce((a, b) => (score(b, have, today, usedToday, likes) > score(a, have, today, usedToday, likes) ? b : a));
     best.ingredients.forEach((k) => usedToday.add(k));
     return [toMeal(best, pantry, lang, today)];
   });
@@ -326,7 +384,7 @@ export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, tod
 export function mockAlternative(
   slot: Slot,
   pantry: PantryItem[],
-  profile: Pick<Profile, "allergies" | "diet">,
+  profile: Pick<Profile, "allergies" | "diet" | "cuisines">,
   lang: Lang,
   exclude: string[] = [],
   avoid: string[] = [],
@@ -342,7 +400,7 @@ export function mockAlternative(
   );
   if (safe.length === 0) return null;
   const ranked = safe
-    .map((d, i) => ({ d, s: score(d, have, today, used), i }))
+    .map((d, i) => ({ d, s: score(d, have, today, used, profile.cuisines ?? []), i }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.d);
   const last = exclude[exclude.length - 1]?.trim().toLowerCase();
@@ -351,4 +409,20 @@ export function mockAlternative(
     ranked.find((d) => ![d.name.en, d.name.ms, d.name.zh].some((n) => n.toLowerCase() === last)) ??
     ranked[0];
   return toMeal(pick, pantry, lang, today);
+}
+
+/**
+ * 🌐 Translate a meal the backup planner made into another language, exactly (no AI needed).
+ * Works for the fixed recipes and for dishes built from the pantry. Returns null for an AI-made meal.
+ */
+export function translateMockMeal(meal: Meal, pantry: PantryItem[], lang: Lang, today: string = todayISO()): Meal | null {
+  const n = meal.name.trim().toLowerCase();
+  const same = (d: Dish) => [d.name.en, d.name.ms, d.name.zh].some((x) => x.toLowerCase() === n);
+  const fixed = DISHES.find((d) => d.slot === meal.slot && same(d));
+  if (fixed) return toMeal(fixed, pantry, lang, today);
+  // A pantry dish: rebuild it from its own ingredients only, which gives the same dish
+  const keys = meal.ingredients.map((x) => foodKey(x));
+  const only = keys.map((k, i) => ({ id: String(i), name: k, qty: "", addedOn: today, expiresOn: null }));
+  const rebuilt = buildPantryDish(meal.slot, only, { allergies: [], diet: "none" }, new Set(), today);
+  return rebuilt && same(rebuilt) ? toMeal(rebuilt, pantry, lang, today) : null;
 }
