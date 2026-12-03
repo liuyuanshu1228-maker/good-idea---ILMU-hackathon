@@ -155,3 +155,50 @@ export function foodQty(qty: string, lang: L): string {
 export function foodSuggestions(lang: L): string[] {
   return FOODS.map((row) => row[IDX[lang]]);
 }
+
+// ---------- merging duplicates ----------
+
+/** Same food in any language → same key: "菠菜", "Bayam" and "spinach" all give "spinach". */
+export function foodKey(name: string): string {
+  const n = name.trim().toLowerCase();
+  return FOOD_INDEX.get(n)?.[0] ?? n;
+}
+
+function parseQty(qty: string): { num: number; unitKey: string; unitWord: string } | null {
+  const q = qty.trim();
+  if (!q) return { num: 1, unitKey: "", unitWord: "" }; // "spinach" with no amount counts as 1
+  const m = q.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!m) return null; // "a handful": can't do maths on it
+  const unitWord = m[2].trim();
+  const unitKey = unitWord ? (UNIT_INDEX.get(unitWord.toLowerCase())?.[0] ?? unitWord.toLowerCase()) : "";
+  return { num: Number(m[1].replace(",", ".")), unitKey, unitWord };
+}
+
+/**
+ * Add two amounts. Same unit (in any language) → add the numbers: "1 bunch" + "1 把" = "2 bunch".
+ * Different or unknown units → keep both: "1 bunch" + "200 g" = "1 bunch + 200 g".
+ */
+export function mergeQty(a: string, b: string): string {
+  const pa = parseQty(a);
+  const pb = parseQty(b);
+  if (pa && pb && pa.unitKey === pb.unitKey) {
+    const sum = Math.round((pa.num + pb.num) * 100) / 100;
+    return pa.unitWord ? `${sum} ${pa.unitWord}` : String(sum);
+  }
+  return [a.trim(), b.trim()].filter(Boolean).join(" + ");
+}
+
+type Mergeable = { id: string; name: string; qty: string; expiresOn: string | null };
+
+/**
+ * Add an item to the list. If the same food with the same expiry date is already there,
+ * merge into that row (amounts added) instead of making a second row.
+ * Same food with a *different* date stays a separate row, because the two batches go bad on different days.
+ */
+export function addToPantry<T extends Mergeable>(items: T[], item: T): T[] {
+  const key = foodKey(item.name);
+  const i = items.findIndex((x) => x.id !== item.id && foodKey(x.name) === key && x.expiresOn === item.expiresOn);
+  if (i === -1) return [...items, item];
+  const merged = { ...items[i], qty: mergeQty(items[i].qty, item.qty) };
+  return items.map((x, j) => (j === i ? merged : x));
+}
