@@ -38,10 +38,6 @@ We considered five funny English names:
 
 ## 3. Features, in priority order
 
-**Rule:** we build one tier at a time, top to bottom, and only start the next tier when the current one works on the live link. So wherever we stop before the deadline, what is live is a **complete, usable product**, not a half-built one.
-
-> Think of it like a nasi lemak: P0 is rice + sambal (already a meal). Each tier adds egg, ikan bilis, ayam. If we run out of time, we still serve a full plate, just a simpler one.
-
 ### 🥇 P0: Core loop (target: Thu 4 Dec night)
 
 | Feature | What the user does | What the app does |
@@ -82,7 +78,7 @@ We considered five funny English names:
 | **Dine-out mode** 🍽️ | Google Places: healthy places nearby when the user doesn't want to cook |
 | **Monthly view** 📅 | Same dashboard, month range |
 
-### 🔮 P4: Future (after the hackathon, not in this build)
+### 🔮 P4: Future (Sun 7 Dec）
 
 - 🏋️ **Workout suggestions** from a goal the user picks (e.g. "stronger triceps", "lose 3 kg"), plus calories burned in the dashboard.
 - 🏃 **Body-shape camera** (see the risks below before building this).
@@ -206,10 +202,6 @@ We considered five funny English names:
 ---
 
 ## 10. Who builds what (4 people)
-
-**Rule:** each person **owns** some folders. You only edit your own folders. If you need a change in someone else's folder, ask them. Then 4 people can work at the same time without merge conflicts.
-
-> Think of a kitchen with 4 cooks: one does rice, one does sambal, one fries the chicken, one plates and serves. Everyone agrees on the plate size first (the **contract** below), then works at their own station.
 
 ### Day 1 (Thu 4 Dec, morning): shared setup, ~1 hour, before anyone splits
 
