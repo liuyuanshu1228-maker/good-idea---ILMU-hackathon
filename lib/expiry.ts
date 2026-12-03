@@ -48,15 +48,23 @@ export const URGENCY_EMOJI: Record<Urgency, string> = {
   unknown: "⚪",
 };
 
-/** Human label: "expired 2 days ago", "today", "tomorrow", "in 4 days", "no date". */
-export function expiryLabel(expiresOn: string | null, today: string = todayISO()): string {
+export type ExpiryKind =
+  | { kind: "noDate" }
+  | { kind: "expired"; n: number } // n days ago, n >= 2
+  | { kind: "expiredYesterday" }
+  | { kind: "today" }
+  | { kind: "tomorrow" }
+  | { kind: "inDays"; n: number }; // n >= 2
+
+/** Which label to show. The words themselves live in lib/i18n/pantry.ts (EN / BM / 中文). */
+export function expiryKind(expiresOn: string | null, today: string = todayISO()): ExpiryKind {
   const d = daysLeft(expiresOn, today);
-  if (d === null) return "no date";
-  if (d < -1) return `expired ${-d} days ago`;
-  if (d === -1) return "expired yesterday";
-  if (d === 0) return "expires today";
-  if (d === 1) return "expires tomorrow";
-  return `in ${d} days`;
+  if (d === null) return { kind: "noDate" };
+  if (d < -1) return { kind: "expired", n: -d };
+  if (d === -1) return { kind: "expiredYesterday" };
+  if (d === 0) return { kind: "today" };
+  if (d === 1) return { kind: "tomorrow" };
+  return { kind: "inDays", n: d };
 }
 
 /**
