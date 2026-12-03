@@ -1,0 +1,14 @@
+/* Member 4 (look): shared colours. Every screen's CSS reads these, with fallbacks. */
+:root {
+  --bg: #fdf6ea;
+  --card: #fff8ec;
+  --line: #f0e2c8;
+  --ink: #3b2f22;
+  --muted: #8a7a66;
+  --accent: #6aa84f;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); }
+button { -webkit-tap-highlight-color: transparent; }
