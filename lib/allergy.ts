@@ -11,6 +11,7 @@ import type { Diet, Profile } from "./profile";
 export type CheckableMeal = {
   name: string;
   ingredients?: string[];
+  seasonings?: string[];
   uses?: string[];
   missing?: string[];
   steps?: { emoji?: string; text: string }[];
@@ -158,7 +159,7 @@ function findWord(text: string, rule: Rule): string | null {
 }
 
 function mealText(m: CheckableMeal): string {
-  return [m.name, ...(m.ingredients ?? []), ...(m.uses ?? []), ...(m.missing ?? []), ...(m.steps ?? []).map((s) => s.text)]
+  return [m.name, ...(m.ingredients ?? []), ...(m.seasonings ?? []), ...(m.uses ?? []), ...(m.missing ?? []), ...(m.steps ?? []).map((s) => s.text)]
     .join(" \n ")
     .toLowerCase();
 }
