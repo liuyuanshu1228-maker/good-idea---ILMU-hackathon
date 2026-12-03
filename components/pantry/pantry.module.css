@@ -7,6 +7,7 @@
   font-family: var(--font, system-ui, -apple-system, "Segoe UI", sans-serif);
   color: var(--ink, #3b2f22);
 }
+.topbar { display: flex; justify-content: flex-end; }
 .title { font-size: 1.5rem; margin: 8px 0 4px; }
 .subtitle { margin: 0 0 16px; color: var(--muted, #8a7a66); font-size: 0.95rem; }
 
@@ -32,6 +33,7 @@
   color: inherit;
   min-width: 0;
 }
+.input::placeholder { color: #c4b8a6; font-style: italic; opacity: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   font: inherit;
