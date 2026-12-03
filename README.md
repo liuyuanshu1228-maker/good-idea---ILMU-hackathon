@@ -305,7 +305,7 @@ export type MealPlan = {
 
 | Member | Name | GitHub |
 |---|---|---|
-| Member 1: Pantry | `[name]` | `@...` |
+| Member 1: Pantry | Isaac | @isaacgit1234 |
 | Member 2: Profile + allergy safety | `[name]` | `@...` |
 | Member 3: AI brain | `[name]` | `@...` |
 | Member 4: Meals screen + look + deploy | `[name]` | `@...` |
