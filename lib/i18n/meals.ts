@@ -31,7 +31,7 @@ export const meals: Strings = {
     nothingToBuy: "Nothing to buy. You have everything!",
     error: "Couldn't reach the planner. Check your connection and try again.",
     sourceIlmu: "Planned by ILMU AI",
-    sourceMock: "Backup planner (AI not connected)",
+    sourceMock: "Backup planner (AI unavailable just now)",
     translating: "Translating your meals…",
   },
   ms: {
@@ -63,7 +63,7 @@ export const meals: Strings = {
     nothingToBuy: "Tiada apa perlu dibeli. Semua ada!",
     error: "Tidak dapat menghubungi perancang. Semak sambungan dan cuba lagi.",
     sourceIlmu: "Dirancang oleh ILMU AI",
-    sourceMock: "Perancang sandaran (AI tidak bersambung)",
+    sourceMock: "Perancang sandaran (AI tidak dapat digunakan sebentar tadi)",
     translating: "Sedang menterjemah hidangan anda…",
   },
   zh: {
@@ -95,7 +95,7 @@ export const meals: Strings = {
     nothingToBuy: "什么都不用买，材料齐全！",
     error: "连不上餐单服务，请检查网络后再试。",
     sourceIlmu: "由 ILMU AI 安排",
-    sourceMock: "备用方案（AI 未连接）",
+    sourceMock: "备用方案（AI 暂时无法使用）",
     translating: "正在翻译你的餐单…",
   },
 };
