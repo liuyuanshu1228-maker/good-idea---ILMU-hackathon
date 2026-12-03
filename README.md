@@ -314,5 +314,5 @@ export type MealPlan = {
 
 ## 11. Team
 
-- Isaac (`@isaacgit1234`)
+- Isaac (`@isaacgit1234`): Member 1, Pantry
 - `[teammate name]` (`@liuyuanshu1228-maker`)
