@@ -193,7 +193,7 @@ const DISHES: Dish[] = [
 ];
 
 const WHY: Record<Lang, { expiring: string; uses: string; simple: string }> = {
-  en: { expiring: "Uses your {item} before it goes bad", uses: "Uses {n} things you already have", simple: "Simple and healthy" },
+  en: { expiring: "Uses your {item} before it goes bad", uses: "Uses {n} of your pantry items", simple: "Simple and healthy" },
   ms: { expiring: "Guna {item} anda sebelum rosak", uses: "Guna {n} bahan yang anda sudah ada", simple: "Ringkas dan sihat" },
   zh: { expiring: "趁{item}还新鲜赶快用掉", uses: "用了你家里已有的 {n} 样食材", simple: "简单又健康" },
 };
@@ -333,7 +333,7 @@ export function mockAlternative(
   today: string = todayISO(),
 ): Meal | null {
   const have = pantryMap(pantry, today);
-  const used = new Set(avoid);
+  const used = new Set(avoid.map((a) => foodKey(a))); // names arrive in the screen language
   const shown = new Set(exclude.map((n) => n.trim().toLowerCase()));
   const isShown = (d: Dish) => [d.name.en, d.name.ms, d.name.zh].some((n) => shown.has(n.toLowerCase()));
   const own = buildPantryDish(slot, pantry, profile, used, today);
@@ -342,7 +342,7 @@ export function mockAlternative(
   );
   if (safe.length === 0) return null;
   const ranked = safe
-    .map((d, i) => ({ d, s: score(d, have, today, new Set<string>()), i }))
+    .map((d, i) => ({ d, s: score(d, have, today, used), i }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.d);
   const last = exclude[exclude.length - 1]?.trim().toLowerCase();
