@@ -80,6 +80,12 @@ const FOODS: string[][] = [
   ["instant noodles", "mi segera", "快熟面", "maggi"],
   // pantry
   ["sugar", "gula", "糖"],
+  ["black pepper", "lada hitam", "黑胡椒", "pepper"],
+  ["white pepper", "lada putih", "白胡椒"],
+  ["turmeric powder", "serbuk kunyit", "黄姜粉", "turmeric", "kunyit"],
+  ["curry powder", "serbuk kari", "咖喱粉"],
+  ["msg", "ajinomoto", "味精", "monosodium glutamate"],
+  ["chicken stock powder", "serbuk stok ayam", "鸡精"],
   ["salt", "garam", "盐"],
   ["cooking oil", "minyak masak", "食用油", "oil"],
   ["soy sauce", "kicap", "酱油"],
