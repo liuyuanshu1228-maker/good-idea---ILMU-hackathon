@@ -1,4 +1,4 @@
-# SihatSikit 🥗📸
+# Lettuce Eat 🥬📸
 
 > **Snap your fridge, get healthy meals from what you already have, and stop throwing food away.**
 
@@ -8,17 +8,17 @@
 
 ## 1. The name
 
-We considered five names:
+We considered five funny English names:
 
-| Name | Meaning | Verdict |
+| Name | The joke | Verdict |
 |---|---|---|
-| **SihatSikit** | Malay for "a little bit healthy". Honest, funny, Malaysian | ✅ **Picked** |
-| MakanMate | "Your eating buddy" | Clear, but many apps use "Mate" |
-| Peti Pal | *Peti ais* = fridge, so "fridge friend" | Cute, but only fridge, not lifestyle |
-| Fridgie Smalls | A pun for people who know the rapper | Too niche |
-| Nasi Lemak Brain | "What do I eat today?" in one phrase | Funny, but sounds like a food stall |
+| **Lettuce Eat** 🥬 | "Let us eat", but with lettuce | ✅ **Picked** |
+| Kale Me Maybe | A pun on the pop song "Call Me Maybe" | Funny, but long and the joke is about a song, not the app |
+| The Fridge Whisperer | The app "talks" to your fridge | Good, but sounds like a fridge repair service |
+| Expiry Date Night | Dinner from food that's about to expire | Clever, but sounds like a dating app |
+| Use It Or Lose It | Use the food before it goes bad | Clear, but it's a saying, not a name |
 
-**Why SihatSikit:** nobody becomes 100% healthy in one week. The app promises small steps ("sikit-sikit"), which is honest and easy to remember for Malaysian judges.
+**Why Lettuce Eat:** it's short, easy to say, the pun is obvious in one second, and it says exactly what the app does: help you eat (healthy). Tagline: *"Lettuce eat what's in your fridge."*
 
 ---
 
@@ -183,7 +183,7 @@ We considered five names:
 
 *(Weights from the T&Cs as quoted elsewhere, to be confirmed.)*
 
-| Criterion | Weight | How SihatSikit scores |
+| Criterion | Weight | How Lettuce Eat scores |
 |---|---|---|
 | **Works, live** | 40% | Priority tiers mean the live link is always a complete product. MVP (P1) by Fri, two days of fixing before submit. Live on Vercel until 14 Dec. |
 | **Real-user usefulness** | 30% | A real student scans their real fridge. We measure: meals cooked at home, items used before expiry. |
@@ -201,9 +201,9 @@ We considered five names:
 | 0:40–1:15 | "Plan my day" → breakfast, lunch, dinner from what's there, expiring spinach used first, peanut dish blocked (allergy) |
 | 1:15–1:35 | 👩‍🍳 Cute emoji cooking steps + nutrition panel (+ "I ate this" → today's calories, if P2 is built) |
 | 1:35–1:50 | 🛒 Missing ingredients list (+ YouTube video / nearest shop if built) |
-| 1:50–2:00 | Real user's one-line quote + "SihatSikit: healthy, sikit-sikit." + live link |
+| 1:50–2:00 | Real user's one-line quote + "Lettuce Eat: lettuce eat what's in your fridge." + live link |
 
-**One-liner (draft):** *SihatSikit turns a photo of your fridge into a healthy breakfast, lunch and dinner plan that uses your food before it expires.*
+**One-liner (draft):** *Lettuce Eat turns a photo of your fridge into a healthy breakfast, lunch and dinner plan that uses your food before it expires.*
 
 ---
 
