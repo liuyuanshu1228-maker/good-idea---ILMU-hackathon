@@ -159,7 +159,7 @@ export function buildPantryDish(
   const name: T3 = p
     ? vegs.length
       ? { en: `${cap(p.en)} and ${foodName(vegs[0], "en")} stir-fry`, ms: `Tumis ${foodName(vegs[0], "ms")} dengan ${p.ms}`, zh: `${foodName(vegs[0], "zh")}炒${p.zh}` }
-      : { en: `Stir-fried ${p.en}`, ms: `${cap(p.ms)} goreng`, zh: `小炒${p.zh}` }
+      : { en: `Stir-fried ${p.en}`, ms: `Tumis ${p.ms}`, zh: `小炒${p.zh}` }
     : { en: `Stir-fried ${v.en}`, ms: `Tumis ${v.ms}`, zh: `清炒${v.zh}` };
   return {
     slot,

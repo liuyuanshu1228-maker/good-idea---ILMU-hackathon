@@ -1,7 +1,6 @@
 "use client";
 // Member 2: onboarding screen. Allergies, diet and goal. Saves after every tap.
 import { useEffect, useState, type FormEvent } from "react";
-import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { useT } from "@/lib/i18n/useLang";
 import { EMPTY_PROFILE, loadProfile, saveProfile, type Diet, type Profile } from "@/lib/profile";
 import styles from "./profile.module.css";
@@ -67,10 +66,6 @@ export default function ProfileScreen() {
 
   return (
     <main className={styles.wrap}>
-      {/* TODO: remove once Member 4 puts the switcher in the app header */}
-      <div className={styles.topbar}>
-        <LanguageSwitcher />
-      </div>
       <h1 className={styles.title}>{t("profile.title")}</h1>
       <p className={styles.subtitle}>{t("profile.subtitle")}</p>
 

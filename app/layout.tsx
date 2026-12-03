@@ -1,6 +1,6 @@
-// Member 4: the app shell. Tabs on top, each screen below.
+// Member 4: the app shell. Header (name, language, tabs) on top, each screen below.
 import type { Metadata, Viewport } from "next";
-import NavTabs from "@/components/nav/NavTabs";
+import AppHeader from "@/components/ui/AppHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <NavTabs />
+        <AppHeader />
         {children}
       </body>
     </html>

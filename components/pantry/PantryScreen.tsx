@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { addToPantry } from "@/lib/foods";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { loadPantry, savePantry, type PantryItem } from "@/lib/storage";
-import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import AddItemForm from "./AddItemForm";
 import PantryList from "./PantryList";
 import { demoItems } from "./demoItems";
@@ -36,10 +35,6 @@ export default function PantryScreen() {
 
   return (
     <main className={styles.wrap}>
-      {/* TODO: remove once Member 4 puts the switcher in the app header */}
-      <div className={styles.topbar}>
-        <LanguageSwitcher />
-      </div>
       <h1 className={styles.title}>{t("pantry.title")}</h1>
       <p className={styles.subtitle}>{t("pantry.subtitle")}</p>
       {saveFailed && (

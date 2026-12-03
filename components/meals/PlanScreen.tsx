@@ -3,11 +3,11 @@
 // 🎲 on a dish swaps it for a different one. ➕ under a meal adds another dish to it.
 // The plan is kept in localStorage for today, so switching tabs doesn't lose it.
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { todayISO } from "@/lib/expiry";
 import { useLang, useT } from "@/lib/i18n/useLang";
-import { loadProfile } from "@/lib/profile";
+import { hasProfile, loadProfile } from "@/lib/profile";
 import { loadPantry } from "@/lib/storage";
 import type { Lang, Meal, MealPlan, Slot } from "@/lib/types";
 import s from "./meals.module.css";
@@ -53,7 +53,8 @@ async function callPlan(lang: Lang, extra?: { slot: Slot; exclude: string[]; avo
   return (await res.json()) as MealPlan;
 }
 
-export default function PlanScreen() {
+/** `onGo` is for the single-page preview, which has no router. The real app uses links. */
+export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } = {}) {
   const lang = useLang();
   const t = useT();
   const [plan, setPlan] = useState<Saved | null>(null);
@@ -62,10 +63,19 @@ export default function PlanScreen() {
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [pantryEmpty, setPantryEmpty] = useState(false);
+  const [noProfile, setNoProfile] = useState(false);
+
+  const go = (href: string, label: string) =>
+    onGo ? (
+      <button type="button" className={s.linkBtn} onClick={() => onGo(href)}>{label}</button>
+    ) : (
+      <Link href={href} className={s.linkBtn}>{label}</Link>
+    );
 
   useEffect(() => {
     setPlan(load());
     setPantryEmpty(loadPantry().length === 0);
+    setNoProfile(!hasProfile());
   }, []);
 
   const update = (next: Saved) => {
@@ -134,9 +144,6 @@ export default function PlanScreen() {
 
   return (
     <main className={s.wrap}>
-      <div className={s.topbar}>
-        <LanguageSwitcher />
-      </div>
       <h1 className={s.title}>{t("meals.title")}</h1>
       <p className={s.subtitle}>{t("meals.subtitle")}</p>
 
@@ -145,7 +152,16 @@ export default function PlanScreen() {
       </button>
 
       {error && <p className={s.error}>{t("meals.error")}</p>}
-      {pantryEmpty && <p className={s.warn}>{t("meals.emptyPantry")}</p>}
+      {pantryEmpty && (
+        <p className={s.warn}>
+          {t("meals.emptyPantry")} {go("/pantry", t("meals.goPantry"))}
+        </p>
+      )}
+      {noProfile && (
+        <p className={s.warn}>
+          {t("meals.noProfile")} {go("/profile", t("meals.goProfile"))}
+        </p>
+      )}
       {plan && plan.lang !== lang && <p className={s.warn}>{t("meals.langChanged")}</p>}
       {plan && <p className={s.note}>{plan.source === "ilmu" ? `✨ ${t("meals.sourceIlmu")}` : `🧰 ${t("meals.sourceMock")}`}</p>}
 
@@ -159,7 +175,7 @@ export default function PlanScreen() {
               return (
                 <article key={id} className={`${s.card} ${rolling ? s.busy : ""}`}>
                   <div className={s.head}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className={s.headText}>
                       <h3 className={s.dishName}>
                         {m.emoji} {m.name}
                       </h3>
