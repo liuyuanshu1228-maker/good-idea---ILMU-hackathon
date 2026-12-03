@@ -2,7 +2,8 @@
 // Form to add a new pantry item. Only the name is required.
 import { useState, type FormEvent } from "react";
 import { todayISO } from "@/lib/expiry";
-import { useT } from "@/lib/i18n/useLang";
+import { foodSuggestions } from "@/lib/foods";
+import { useLang, useT } from "@/lib/i18n/useLang";
 import { newId, type PantryItem } from "@/lib/storage";
 import ExpiryPicker from "./ExpiryPicker";
 import styles from "./pantry.module.css";
@@ -13,6 +14,7 @@ type Props = {
 
 export default function AddItemForm({ onAdd }: Props) {
   const t = useT();
+  const lang = useLang();
   const [name, setName] = useState("");
   const [qty, setQty] = useState("");
   const [expiresOn, setExpiresOn] = useState<string | null>(null);
@@ -51,6 +53,7 @@ export default function AddItemForm({ onAdd }: Props) {
               if (error) setError(false);
             }}
             aria-invalid={error}
+            list="pantry-food-suggestions"
             placeholder={t("pantry.itemHint")}
             maxLength={60}
             autoComplete="off"
@@ -68,6 +71,12 @@ export default function AddItemForm({ onAdd }: Props) {
           />
         </label>
       </div>
+      {/* Typing "spi" suggests "spinach"; picking a known food means it can be translated later */}
+      <datalist id="pantry-food-suggestions">
+        {foodSuggestions(lang).map((f) => (
+          <option key={f} value={f} />
+        ))}
+      </datalist>
       <ExpiryPicker value={expiresOn} onChange={setExpiresOn} />
       {error && <p className={styles.error}>{t("pantry.nameMissing")}</p>}
       <button className={styles.btn} type="submit">

@@ -2,7 +2,8 @@
 // One pantry item. Shows its colour dot, or an edit form when ✏️ is tapped.
 import { useState } from "react";
 import { expiryKind, URGENCY_EMOJI, urgency, type ExpiryKind } from "@/lib/expiry";
-import { useT } from "@/lib/i18n/useLang";
+import { foodName, foodQty } from "@/lib/foods";
+import { useLang, useT } from "@/lib/i18n/useLang";
 import type { PantryItem } from "@/lib/storage";
 import ExpiryPicker from "./ExpiryPicker";
 import styles from "./pantry.module.css";
@@ -24,6 +25,7 @@ const LABEL_KEY: Record<ExpiryKind["kind"], string> = {
 
 export default function PantryItemRow({ item, onSave, onDelete }: Props) {
   const t = useT();
+  const lang = useLang();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item);
 
@@ -88,9 +90,9 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
         {URGENCY_EMOJI[u]}
       </span>
       <div>
-        <div className={styles.name}>{item.name}</div>
+        <div className={styles.name}>{foodName(item.name, lang)}</div>
         <div className={styles.meta}>
-          {item.qty ? `${item.qty} · ` : ""}
+          {item.qty ? `${foodQty(item.qty, lang)} · ` : ""}
           {label}
         </div>
       </div>
@@ -98,7 +100,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
         <button
           type="button"
           className={styles.iconBtn}
-          aria-label={t("pantry.edit", { name: item.name })}
+          aria-label={t("pantry.edit", { name: foodName(item.name, lang) })}
           onClick={() => {
             setDraft(item);
             setEditing(true);
@@ -109,7 +111,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
         <button
           type="button"
           className={styles.iconBtn}
-          aria-label={t("pantry.delete", { name: item.name })}
+          aria-label={t("pantry.delete", { name: foodName(item.name, lang) })}
           onClick={() => onDelete(item.id)}
         >
           🗑️
