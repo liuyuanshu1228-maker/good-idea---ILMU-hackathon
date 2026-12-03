@@ -1,23 +1,22 @@
-// Sample pantry for first-time users and the demo video.
+// Sample pantry for first-time users and the demo video, in the user's language.
 import { addDays, todayISO } from "@/lib/expiry";
+import { t, type Lang } from "@/lib/i18n";
 import { newId, type PantryItem } from "@/lib/storage";
 
-export function demoItems(): PantryItem[] {
+const DAYS = [1, 10, 2, 4, 3, null, 20]; // same order as pantry.demoNames
+
+export function demoItems(lang: Lang): PantryItem[] {
   const today = todayISO();
-  const make = (name: string, qty: string, days: number | null): PantryItem => ({
-    id: newId(),
-    name,
-    qty,
-    addedOn: today,
-    expiresOn: days === null ? null : addDays(today, days),
+  const names = t(lang, "pantry.demoNames").split("|");
+  const qtys = t(lang, "pantry.demoQtys").split("|");
+  return names.map((name, i) => {
+    const days = DAYS[i] ?? null;
+    return {
+      id: newId(),
+      name,
+      qty: qtys[i] ?? "",
+      addedOn: today,
+      expiresOn: days === null ? null : addDays(today, days),
+    };
   });
-  return [
-    make("spinach", "1 bunch", 1),
-    make("eggs", "6", 10),
-    make("tofu", "1 block", 2),
-    make("tomato", "3", 4),
-    make("chicken breast", "300 g", 3),
-    make("rice", "1 kg", null),
-    make("garlic", "1 bulb", 20),
-  ];
 }

@@ -1,7 +1,8 @@
 "use client";
 // One pantry item. Shows its colour dot, or an edit form when ✏️ is tapped.
 import { useState } from "react";
-import { expiryLabel, URGENCY_EMOJI, urgency } from "@/lib/expiry";
+import { expiryKind, URGENCY_EMOJI, urgency, type ExpiryKind } from "@/lib/expiry";
+import { useT } from "@/lib/i18n/useLang";
 import type { PantryItem } from "@/lib/storage";
 import ExpiryPicker from "./ExpiryPicker";
 import styles from "./pantry.module.css";
@@ -12,7 +13,17 @@ type Props = {
   onDelete: (id: string) => void;
 };
 
+const LABEL_KEY: Record<ExpiryKind["kind"], string> = {
+  noDate: "pantry.noDate",
+  expired: "pantry.expired",
+  expiredYesterday: "pantry.expiredYesterday",
+  today: "pantry.expiresToday",
+  tomorrow: "pantry.expiresTomorrow",
+  inDays: "pantry.inDays",
+};
+
 export default function PantryItemRow({ item, onSave, onDelete }: Props) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item);
 
@@ -21,7 +32,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
       <li className={`${styles.card} ${styles.form}`}>
         <div className={styles.row2}>
           <label className={styles.label}>
-            <span>Item</span>
+            <span>{t("pantry.item")}</span>
             <input
               className={styles.input}
               value={draft.name}
@@ -30,7 +41,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
             />
           </label>
           <label className={styles.label}>
-            <span>Amount</span>
+            <span>{t("pantry.amount")}</span>
             <input
               className={styles.input}
               value={draft.qty}
@@ -51,7 +62,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
               setEditing(false);
             }}
           >
-            Save
+            {t("common.save")}
           </button>
           <button
             type="button"
@@ -61,7 +72,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
               setEditing(false);
             }}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </div>
       </li>
@@ -69,6 +80,8 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
   }
 
   const u = urgency(item);
+  const k = expiryKind(item.expiresOn);
+  const label = t(LABEL_KEY[k.kind], "n" in k ? { n: k.n } : undefined);
   return (
     <li className={`${styles.item} ${styles[u]}`}>
       <span className={styles.dot} aria-hidden>
@@ -78,14 +91,14 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
         <div className={styles.name}>{item.name}</div>
         <div className={styles.meta}>
           {item.qty ? `${item.qty} · ` : ""}
-          {expiryLabel(item.expiresOn)}
+          {label}
         </div>
       </div>
       <div className={styles.actions}>
         <button
           type="button"
           className={styles.iconBtn}
-          aria-label={`Edit ${item.name}`}
+          aria-label={t("pantry.edit", { name: item.name })}
           onClick={() => {
             setDraft(item);
             setEditing(true);
@@ -96,7 +109,7 @@ export default function PantryItemRow({ item, onSave, onDelete }: Props) {
         <button
           type="button"
           className={styles.iconBtn}
-          aria-label={`Delete ${item.name}`}
+          aria-label={t("pantry.delete", { name: item.name })}
           onClick={() => onDelete(item.id)}
         >
           🗑️

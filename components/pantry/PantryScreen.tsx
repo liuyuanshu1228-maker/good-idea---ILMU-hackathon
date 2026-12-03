@@ -1,13 +1,17 @@
 "use client";
 // The whole pantry screen. It owns the list in React state and saves every change to localStorage.
 import { useEffect, useState } from "react";
+import { useLang, useT } from "@/lib/i18n/useLang";
 import { loadPantry, savePantry, type PantryItem } from "@/lib/storage";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import AddItemForm from "./AddItemForm";
 import PantryList from "./PantryList";
 import { demoItems } from "./demoItems";
 import styles from "./pantry.module.css";
 
 export default function PantryScreen() {
+  const t = useT();
+  const lang = useLang();
   const [items, setItems] = useState<PantryItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -29,13 +33,17 @@ export default function PantryScreen() {
 
   return (
     <main className={styles.wrap}>
-      <h1 className={styles.title}>🧺 My pantry</h1>
-      <p className={styles.subtitle}>What's in your fridge? We'll cook the 🔴 ones first.</p>
+      {/* TODO: remove once Member 4 puts the switcher in the app header */}
+      <div className={styles.topbar}>
+        <LanguageSwitcher />
+      </div>
+      <h1 className={styles.title}>{t("pantry.title")}</h1>
+      <p className={styles.subtitle}>{t("pantry.subtitle")}</p>
       {saveFailed && (
-        <p className={styles.warn}>⚠️ This browser won't save your list (private mode?). It will reset when you close the tab.</p>
+        <p className={styles.warn}>{t("pantry.saveFailed")}</p>
       )}
       <AddItemForm onAdd={add} />
-      {loaded && <PantryList items={items} onSave={update} onDelete={remove} onLoadDemo={() => setItems(demoItems())} />}
+      {loaded && <PantryList items={items} onSave={update} onDelete={remove} onLoadDemo={() => setItems(demoItems(lang))} />}
     </main>
   );
 }

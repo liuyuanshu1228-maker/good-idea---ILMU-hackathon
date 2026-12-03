@@ -1,14 +1,15 @@
 "use client";
 // Date input plus quick chips, because typing a date on a phone is slow.
 import { addDays, todayISO } from "@/lib/expiry";
+import { useT } from "@/lib/i18n/useLang";
 import styles from "./pantry.module.css";
 
 const QUICK = [
-  { label: "Today", days: 0 },
-  { label: "+2 days", days: 2 },
-  { label: "+5 days", days: 5 },
-  { label: "+1 week", days: 7 },
-  { label: "+1 month", days: 30 },
+  { key: "pantry.today", days: 0 },
+  { key: "pantry.plus2", days: 2 },
+  { key: "pantry.plus5", days: 5 },
+  { key: "pantry.plusWeek", days: 7 },
+  { key: "pantry.plusMonth", days: 30 },
 ];
 
 type Props = {
@@ -17,10 +18,11 @@ type Props = {
 };
 
 export default function ExpiryPicker({ value, onChange }: Props) {
+  const t = useT();
   const today = todayISO();
   return (
     <div className={styles.label}>
-      <span>Expires on (optional)</span>
+      <span>{t("pantry.expiresOn")}</span>
       <input
         className={styles.input}
         type="date"
@@ -32,12 +34,12 @@ export default function ExpiryPicker({ value, onChange }: Props) {
           const date = addDays(today, q.days);
           return (
             <button
-              key={q.label}
+              key={q.key}
               type="button"
               className={`${styles.chip} ${value === date ? styles.chipOn : ""}`}
               onClick={() => onChange(date)}
             >
-              {q.label}
+              {t(q.key)}
             </button>
           );
         })}
@@ -46,7 +48,7 @@ export default function ExpiryPicker({ value, onChange }: Props) {
           className={`${styles.chip} ${value === null ? styles.chipOn : ""}`}
           onClick={() => onChange(null)}
         >
-          No date
+          {t("pantry.noDateChip")}
         </button>
       </div>
     </div>
