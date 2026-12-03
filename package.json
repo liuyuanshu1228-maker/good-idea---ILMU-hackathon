@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test lib/*.test.mjs"
+    "test": "tsx --test lib/*.test.mjs",
+    "check:ilmu": "tsx --env-file-if-exists=.env.local scripts/check-ilmu.ts"
   },
   "dependencies": {
     "next": "16.5.0",
