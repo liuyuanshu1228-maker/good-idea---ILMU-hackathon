@@ -5,6 +5,7 @@ import { todayISO } from "../lib/expiry";
 import { askIlmuJson, hasIlmuKey, IlmuError } from "../lib/ilmu";
 import { extractJson, parseMeals } from "../lib/parsePlan";
 import { buildMessages } from "../lib/prompt";
+import { reconcileMeals } from "../lib/reconcile";
 import type { PantryItem, Profile } from "../lib/types";
 
 const today = todayISO();
@@ -32,7 +33,7 @@ async function main() {
     const t0 = Date.now();
     try {
       const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today));
-      const meals = parseMeals(extractJson(reply));
+      const meals = reconcileMeals(parseMeals(extractJson(reply)), pantry);
       const { safe, removed } = filterUnsafe(meals, profile);
       const secs = ((Date.now() - t0) / 1000).toFixed(1);
       console.log(`\n✅ ${lang}: ILMU answered in ${secs}s, ${meals.length} meals, ${safe.length} safe`);

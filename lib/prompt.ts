@@ -65,7 +65,8 @@ Hard rules:
 2. Follow the diet rule exactly.
 3. Prefer ingredients marked "USE FIRST". Never use items marked EXPIRED.
 4. Use AS MANY pantry items as possible across the day, and spread them out (don't put one item in every meal).
-   Each meal should need at most 2 things to buy. Use mostly pantry items. Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
+   Each meal should need at most 2 things to buy. Use mostly pantry items.
+   "uses" lists ONLY items from the pantry list below. Never put salt, pepper, oil, sugar or water in "uses" or "missing". Salt, pepper, oil, water and sugar can be assumed at home. Anything else not in the pantry goes in "missing".
 5. Season properly, like a real Malaysian home cook. List every seasoning (salt, oil, soy sauce, curry powder, etc.) in "seasonings",
    and give amounts in the steps ("1 tbsp soy sauce", "½ tsp salt"). Healthy: go easy on salt and sugar; MSG only if the user has it.
 6. Write meal names, "why", ingredient names, seasonings and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.

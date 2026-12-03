@@ -17,6 +17,7 @@ import { mockAlternative, mockMeals, mockPlan } from "@/lib/mockPlan";
 import { extractJson, parseMeals } from "@/lib/parsePlan";
 import { cleanProfile } from "@/lib/profile";
 import { buildMessages } from "@/lib/prompt";
+import { reconcileMeals } from "@/lib/reconcile";
 import type { Lang, Meal, MealPlan, PantryItem, Slot } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -56,7 +57,7 @@ async function oneMore(
   try {
     const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }));
     const shown = new Set(exclude.map((n) => n.toLowerCase()));
-    const { safe, removed } = filterUnsafe(parseMeals(extractJson(reply)), profile);
+    const { safe, removed } = filterUnsafe(reconcileMeals(parseMeals(extractJson(reply)), pantry), profile);
     const pick = safe.find((m) => !shown.has(m.name.toLowerCase()));
     if (!pick) return { ...mock(), removed };
     return { date: today, meals: [{ ...pick, slot }], removed, source: "ilmu" };
@@ -88,7 +89,7 @@ export async function POST(req: Request) {
 
   try {
     const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today));
-    const aiMeals = parseMeals(extractJson(reply));
+    const aiMeals = reconcileMeals(parseMeals(extractJson(reply)), pantry);
     const { safe, removed } = filterUnsafe(aiMeals, profile);
 
     // Any slot the AI missed, or whose dish we removed, gets a safe mock dish instead.
