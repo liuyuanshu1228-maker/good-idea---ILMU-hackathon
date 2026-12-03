@@ -248,6 +248,7 @@ export type Meal = {
   why: string;           // "Uses your spinach before it expires"
   minutes: number;
   ingredients: string[]; // everything the dish needs (used by the allergy filter)
+  seasonings?: string[]; // salt, oil, soy sauce, curry powder... (amounts go in the steps)
   uses: string[];        // pantry items it uses
   missing: string[];     // items the user must buy
   steps: Step[];
