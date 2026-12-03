@@ -19,6 +19,9 @@ type Dish = {
   steps: (T3 & { emoji: string })[];
 };
 
+const st = (emoji: string, en: string, ms: string, zh: string) => ({ emoji, en, ms, zh });
+
+// Recipes are for 1 person. Each step says how much, how hot, how long, and how to tell it's done.
 const DISHES: Dish[] = [
   // ---------- breakfast ----------
   {
@@ -27,10 +30,14 @@ const DISHES: Dish[] = [
     ingredients: ["egg", "spinach", "onion"],
     season: ["salt", "black pepper", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Wash the spinach and chop the onion.", ms: "Basuh bayam dan potong bawang.", zh: "菠菜洗净，洋葱切碎。" },
-      { emoji: "🥚", en: "Beat 2 eggs with a pinch of salt and pepper.", ms: "Pukul 2 biji telur dengan secubit garam dan lada hitam.", zh: "2 个鸡蛋加一小撮盐和黑胡椒打散。" },
-      { emoji: "🍳", en: "Heat 1 tsp oil. Fry the onion and spinach for 1 minute, then pour in the eggs.", ms: "Panaskan 1 sudu kecil minyak. Tumis bawang dan bayam 1 minit, kemudian tuang telur.", zh: "热 1 茶匙油，先炒洋葱和菠菜 1 分钟，再倒入蛋液。" },
-      { emoji: "✨", en: "Fold when the bottom is golden. Enjoy!", ms: "Lipat bila bahagian bawah keemasan. Selamat menikmati!", zh: "底部金黄后对折，开吃！" },
+      st("🥬", "Wash a big handful of spinach (about 50 g) under running water. Shake dry and cut into 3 cm pieces.", "Basuh segenggam besar bayam (kira-kira 50 g) di bawah air paip. Kibas sampai kering dan potong 3 cm.", "一大把菠菜（约 50 克）用流水洗净，甩干，切成 3 厘米段。"),
+      st("🔪", "Peel ¼ onion and chop it finely.", "Kupas ¼ biji bawang besar dan cincang halus.", "¼ 个洋葱去皮切碎。"),
+      st("🥚", "Crack 2 eggs into a bowl. Add a pinch of salt and pepper. Beat with a fork for 30 seconds until no streaks of white are left.", "Pecahkan 2 biji telur ke dalam mangkuk. Tambah secubit garam dan lada hitam. Pukul dengan garpu 30 saat sehingga tiada lagi jalur putih.", "2 个鸡蛋打入碗中，加一小撮盐和黑胡椒，用叉子搅 30 秒，直到看不到蛋白条纹。"),
+      st("🔥", "Heat 1 tsp oil in a non-stick pan on medium heat for 1 minute.", "Panaskan 1 sudu kecil minyak dalam kuali tidak melekat, api sederhana, selama 1 minit.", "不粘锅中火加热 1 茶匙油 1 分钟。"),
+      st("🧅", "Fry the onion for 1 minute until soft, then add the spinach and stir for 30 seconds until it just wilts.", "Tumis bawang 1 minit sehingga lembut, kemudian masukkan bayam dan kacau 30 saat sehingga baru layu.", "洋葱炒 1 分钟至变软，再放菠菜翻炒 30 秒，刚变软即可。"),
+      st("🍳", "Spread the vegetables out and pour the eggs over them. Turn the heat to low. Don't stir.", "Ratakan sayur dan tuang telur di atasnya. Kecilkan api. Jangan kacau.", "把蔬菜铺平，倒入蛋液，转小火，不要搅动。"),
+      st("⏱️", "Cook 2 to 3 minutes until the edges are set and the top is almost dry.", "Masak 2 hingga 3 minit sehingga tepinya masak dan bahagian atas hampir kering.", "煎 2 到 3 分钟，边缘凝固、表面快干时就好了。"),
+      st("✨", "Fold it in half with a spatula and slide onto a plate. Eat while warm!", "Lipat dua dengan sudip dan pindahkan ke pinggan. Makan selagi panas!", "用锅铲对折，滑到盘里，趁热吃！"),
     ],
   },
   {
@@ -39,10 +46,12 @@ const DISHES: Dish[] = [
     ingredients: ["oats", "banana", "milk", "honey"],
     season: ["cinnamon"],
     steps: [
-      { emoji: "🥛", en: "Warm the milk in a small pot.", ms: "Panaskan susu dalam periuk kecil.", zh: "小锅里把牛奶加热。" },
-      { emoji: "🥣", en: "Stir in the oats and cook for 3 minutes.", ms: "Masukkan oat dan masak 3 minit sambil kacau.", zh: "加入燕麦，边搅边煮 3 分钟。" },
-      { emoji: "🍌", en: "Slice the banana on top.", ms: "Hiris pisang di atasnya.", zh: "香蕉切片铺在上面。" },
-      { emoji: "🍯", en: "Add 1 tsp honey and a pinch of cinnamon. Done!", ms: "Tambah 1 sudu kecil madu dan secubit kayu manis. Siap!", zh: "淋 1 茶匙蜂蜜，撒一点肉桂粉，完成！" },
+      st("🥛", "Pour 1 cup (250 ml) of milk into a small pot.", "Tuang 1 cawan (250 ml) susu ke dalam periuk kecil.", "1 杯（250 毫升）牛奶倒进小锅。"),
+      st("🔥", "Heat on medium until small bubbles appear at the edge, about 2 minutes. Don't let it boil over.", "Panaskan dengan api sederhana sehingga buih kecil muncul di tepi, kira-kira 2 minit. Jangan biar melimpah.", "中火加热约 2 分钟，锅边冒小泡即可，别让它溢出。"),
+      st("🥣", "Stir in ½ cup (40 g) of rolled oats. Turn to low heat.", "Masukkan ½ cawan (40 g) oat dan kacau. Kecilkan api.", "加入 ½ 杯（40 克）燕麦片搅匀，转小火。"),
+      st("⏱️", "Cook 3 to 4 minutes, stirring every 30 seconds, until thick and creamy.", "Masak 3 hingga 4 minit, kacau setiap 30 saat, sehingga pekat dan berkrim.", "煮 3 到 4 分钟，每 30 秒搅一下，直到浓稠顺滑。"),
+      st("🍌", "Slice 1 banana into coins. Mash a few slices into the oats for natural sweetness.", "Hiris 1 biji pisang bulat-bulat. Lenyekkan beberapa hirisan ke dalam oat untuk rasa manis semula jadi.", "1 根香蕉切圆片，压碎几片拌进燕麦里，天然的甜。"),
+      st("🍯", "Pour into a bowl, top with the rest of the banana, 1 tsp honey and a pinch of cinnamon.", "Tuang ke dalam mangkuk, letak baki pisang, 1 sudu kecil madu dan secubit kayu manis di atas.", "盛进碗里，铺上剩下的香蕉，淋 1 茶匙蜂蜜，撒一点肉桂粉。"),
     ],
   },
   {
@@ -51,10 +60,12 @@ const DISHES: Dish[] = [
     ingredients: ["bread", "egg", "tomato"],
     season: ["salt", "black pepper", "cooking oil"],
     steps: [
-      { emoji: "🍞", en: "Toast the bread until crisp.", ms: "Bakar roti sehingga rangup.", zh: "面包烤到酥脆。" },
-      { emoji: "🔪", en: "Slice the tomato.", ms: "Hiris tomato.", zh: "番茄切片。" },
-      { emoji: "🍳", en: "Fry an egg in 1 tsp oil, sunny side up, with a pinch of salt.", ms: "Goreng telur mata dengan 1 sudu kecil minyak dan secubit garam.", zh: "1 茶匙油煎一个太阳蛋，撒一小撮盐。" },
-      { emoji: "✨", en: "Stack tomato and egg on the toast. Add black pepper.", ms: "Susun tomato dan telur atas roti. Tabur lada hitam.", zh: "把番茄和蛋叠在吐司上，撒点黑胡椒。" },
+      st("🍞", "Toast 2 slices of bread in a toaster or a dry pan on medium heat, 1 to 2 minutes per side, until golden and crisp.", "Bakar 2 keping roti dalam pembakar roti atau kuali kering, api sederhana, 1 hingga 2 minit setiap belah, sehingga keemasan dan rangup.", "2 片面包用烤面包机或干锅中火烤，每面 1 到 2 分钟，至金黄酥脆。"),
+      st("🍅", "Wash 1 tomato and cut into 4 thin round slices.", "Basuh 1 biji tomato dan hiris 4 keping bulat nipis.", "1 个番茄洗净，切 4 片薄圆片。"),
+      st("🔥", "Heat 1 tsp oil in the pan on medium heat.", "Panaskan 1 sudu kecil minyak dalam kuali, api sederhana.", "锅里中火热 1 茶匙油。"),
+      st("🍳", "Crack in 1 egg. Sprinkle a pinch of salt. Fry 2 to 3 minutes until the white is fully set but the yolk still wobbles.", "Pecahkan 1 biji telur. Tabur secubit garam. Goreng 2 hingga 3 minit sehingga putih telur masak tetapi kuning masih bergoyang.", "打入 1 个鸡蛋，撒一小撮盐，煎 2 到 3 分钟，蛋白全熟、蛋黄还会晃动即可。"),
+      st("🍅", "Put the tomato slices in the pan for 30 seconds per side to warm them.", "Letak hirisan tomato dalam kuali 30 saat setiap belah untuk panaskan.", "番茄片放进锅里每面煎 30 秒加热。"),
+      st("✨", "Layer tomato, then egg on the toast. Finish with black pepper.", "Susun tomato, kemudian telur di atas roti. Tabur lada hitam.", "吐司上先铺番茄，再放鸡蛋，最后撒黑胡椒。"),
     ],
   },
   {
@@ -63,10 +74,13 @@ const DISHES: Dish[] = [
     ingredients: ["tofu", "spinach", "onion", "garlic"],
     season: ["salt", "turmeric powder", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Chop the onion and garlic. Crumble the tofu with your hands.", ms: "Potong bawang dan bawang putih. Hancurkan tauhu dengan tangan.", zh: "洋葱、大蒜切碎，豆腐用手捏碎。" },
-      { emoji: "🔥", en: "Heat 1 tsp oil and fry the onion and garlic until fragrant.", ms: "Panaskan 1 sudu kecil minyak, tumis bawang hingga wangi.", zh: "热 1 茶匙油，爆香洋葱和蒜。" },
-      { emoji: "🍳", en: "Add the tofu, ¼ tsp turmeric and ½ tsp salt. Cook 4 minutes.", ms: "Masukkan tauhu, ¼ sudu kecil serbuk kunyit dan ½ sudu kecil garam. Masak 4 minit.", zh: "加入豆腐、¼ 茶匙黄姜粉和 ½ 茶匙盐，炒 4 分钟。" },
-      { emoji: "🥬", en: "Stir in the spinach until it wilts.", ms: "Masukkan bayam sehingga layu.", zh: "放入菠菜炒软即可。" },
+      st("💧", "Drain ½ block of firm tofu (about 150 g). Press it gently with a clean cloth to squeeze out water.", "Toskan ½ keping tauhu keras (kira-kira 150 g). Tekan perlahan dengan kain bersih untuk keluarkan air.", "½ 块老豆腐（约 150 克）沥干，用干净布轻压挤出水分。"),
+      st("🤲", "Crumble the tofu with your hands into small, rough pieces about the size of a pea.", "Hancurkan tauhu dengan tangan menjadi kepingan kecil sebesar kacang pis.", "用手把豆腐捏碎成豌豆大小的碎块。"),
+      st("🔪", "Chop ¼ onion and 1 clove of garlic finely. Wash a handful of spinach.", "Cincang halus ¼ biji bawang besar dan 1 ulas bawang putih. Basuh segenggam bayam.", "¼ 个洋葱和 1 瓣蒜切碎，一把菠菜洗净。"),
+      st("🔥", "Heat 1 tsp oil on medium heat. Fry the onion and garlic for 1 minute until fragrant and soft. Don't let the garlic turn brown.", "Panaskan 1 sudu kecil minyak, api sederhana. Tumis bawang dan bawang putih 1 minit sehingga wangi dan lembut. Jangan biar bawang putih jadi perang.", "中火热 1 茶匙油，炒洋葱和蒜 1 分钟至香软，别让蒜变焦。"),
+      st("🟡", "Add the tofu, ¼ tsp turmeric and ½ tsp salt. Stir so the tofu turns evenly yellow.", "Masukkan tauhu, ¼ sudu kecil serbuk kunyit dan ½ sudu kecil garam. Kacau sehingga tauhu kuning sekata.", "加入豆腐、¼ 茶匙黄姜粉和 ½ 茶匙盐，翻炒到豆腐均匀变黄。"),
+      st("⏱️", "Cook 4 minutes, stirring now and then, until the tofu is hot and slightly dry.", "Masak 4 minit, kacau sekali-sekala, sehingga tauhu panas dan sedikit kering.", "炒 4 分钟，偶尔翻动，直到豆腐热透、稍微收干。"),
+      st("🥬", "Add the spinach and stir 1 minute until it wilts. Taste and add salt if needed.", "Masukkan bayam dan kacau 1 minit sehingga layu. Rasa dan tambah garam jika perlu.", "放入菠菜翻炒 1 分钟至变软，尝一下，不够咸再加盐。"),
     ],
   },
   // ---------- lunch ----------
@@ -76,10 +90,14 @@ const DISHES: Dish[] = [
     ingredients: ["rice", "chicken", "egg", "carrot", "garlic"],
     season: ["soy sauce", "salt", "white pepper", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Dice the chicken and carrot, chop the garlic.", ms: "Potong dadu ayam dan lobak merah, cincang bawang putih.", zh: "鸡肉和胡萝卜切丁，大蒜切末。" },
-      { emoji: "🔥", en: "Heat 1 tbsp oil, fry the garlic, then the chicken until cooked.", ms: "Panaskan 1 sudu besar minyak, tumis bawang putih, kemudian ayam hingga masak.", zh: "热 1 汤匙油，爆香蒜末，再把鸡肉炒熟。" },
-      { emoji: "🥚", en: "Push aside, scramble the egg, add the carrot.", ms: "Tolak ke tepi, hancurkan telur, masukkan lobak merah.", zh: "推到一边，炒散鸡蛋，加入胡萝卜。" },
-      { emoji: "🍚", en: "Add the rice, 1 tbsp soy sauce, ½ tsp salt and a pinch of white pepper. Stir-fry 3 minutes.", ms: "Masukkan nasi, 1 sudu besar kicap, ½ sudu kecil garam dan secubit lada putih. Goreng 3 minit.", zh: "加入米饭、1 汤匙酱油、½ 茶匙盐和少许白胡椒，翻炒 3 分钟。" },
+      st("🍚", "Use 1 bowl of cooked rice, best from yesterday. Break up any lumps with your fingers.", "Guna 1 mangkuk nasi yang sudah dimasak, paling baik nasi semalam. Leraikan ketulan dengan jari.", "准备 1 碗熟米饭，隔夜饭最好，用手把结块抓散。"),
+      st("🔪", "Cut 100 g chicken into small cubes. Dice ½ carrot. Chop 2 cloves of garlic.", "Potong 100 g ayam kiub kecil. Potong dadu ½ batang lobak merah. Cincang 2 ulas bawang putih.", "100 克鸡肉切小丁，½ 根胡萝卜切丁，2 瓣蒜切末。"),
+      st("🔥", "Heat 1 tbsp oil in a wok on high heat until it shimmers.", "Panaskan 1 sudu besar minyak dalam kuali, api besar, sehingga minyak berkilat.", "炒锅大火烧热 1 汤匙油，油面微微晃动。"),
+      st("🍗", "Fry the garlic for 10 seconds, then add the chicken. Stir-fry 4 minutes until no pink is left inside.", "Tumis bawang putih 10 saat, kemudian masukkan ayam. Goreng 4 minit sehingga tiada lagi warna merah jambu di dalam.", "蒜末炒 10 秒，下鸡肉翻炒 4 分钟，切开里面不再粉红。"),
+      st("🥕", "Add the carrot and stir 2 minutes until slightly soft.", "Masukkan lobak merah dan kacau 2 minit sehingga sedikit lembut.", "加入胡萝卜翻炒 2 分钟至稍软。"),
+      st("🥚", "Push everything to one side. Crack 1 egg into the empty side and scramble until almost set.", "Tolak semua ke tepi. Pecahkan 1 biji telur di ruang kosong dan kacau sehingga hampir masak.", "把料推到一边，在空位打入 1 个鸡蛋，炒到快凝固。"),
+      st("🍚", "Add the rice, 1 tbsp soy sauce, ½ tsp salt and a pinch of white pepper. Stir-fry 3 minutes until every grain is coated and hot.", "Masukkan nasi, 1 sudu besar kicap, ½ sudu kecil garam dan secubit lada putih. Goreng 3 minit sehingga setiap butir nasi bersalut dan panas.", "加入米饭、1 汤匙酱油、½ 茶匙盐和少许白胡椒，翻炒 3 分钟，每粒饭都裹上酱汁、热透。"),
+      st("✨", "Taste. Add a little more soy sauce if it's bland. Serve hot.", "Rasa. Tambah sedikit kicap jika tawar. Hidang panas-panas.", "尝一下，太淡就再加点酱油，趁热吃。"),
     ],
   },
   {
@@ -88,10 +106,13 @@ const DISHES: Dish[] = [
     ingredients: ["tomato", "egg", "rice", "spring onion"],
     season: ["salt", "sugar", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Cut the tomatoes into wedges, chop the spring onion.", ms: "Potong tomato, hiris daun bawang.", zh: "番茄切块，葱切段。" },
-      { emoji: "🥚", en: "Heat 1 tbsp oil, scramble the eggs softly and set aside.", ms: "Panaskan 1 sudu besar minyak, goreng telur hancur lembut, ketepikan.", zh: "热 1 汤匙油，鸡蛋炒到嫩嫩的，先盛出。" },
-      { emoji: "🍅", en: "Cook the tomatoes until juicy, add 1 tsp sugar and ½ tsp salt.", ms: "Masak tomato hingga berjus, tambah 1 sudu kecil gula dan ½ sudu kecil garam.", zh: "番茄炒出汁，加 1 茶匙糖和 ½ 茶匙盐。" },
-      { emoji: "🍚", en: "Add the eggs back, top with spring onion, serve on rice.", ms: "Masukkan semula telur, tabur daun bawang, hidang atas nasi.", zh: "鸡蛋回锅，撒上葱花，盖在饭上。" },
+      st("🍅", "Cut 2 tomatoes into 8 wedges each. Chop 1 stalk of spring onion.", "Potong 2 biji tomato kepada 8 bahagian setiap satu. Hiris 1 batang daun bawang.", "2 个番茄各切 8 瓣，1 根葱切葱花。"),
+      st("🥚", "Beat 2 eggs with a pinch of salt.", "Pukul 2 biji telur dengan secubit garam.", "2 个鸡蛋加一小撮盐打散。"),
+      st("🔥", "Heat 1 tbsp oil on medium-high heat. Pour in the eggs, wait 5 seconds, then push gently.", "Panaskan 1 sudu besar minyak, api sederhana besar. Tuang telur, tunggu 5 saat, kemudian tolak perlahan.", "中大火热 1 汤匙油，倒入蛋液，等 5 秒再轻轻推动。"),
+      st("⏱️", "Take the eggs out when they are 80% set and still shiny. They finish cooking later.", "Angkat telur bila 80% masak dan masih berkilat. Ia akan masak sepenuhnya kemudian.", "鸡蛋八成熟、表面还亮亮的就盛出，后面会再熟。"),
+      st("🍅", "In the same pan, cook the tomatoes 3 minutes, pressing them with the spatula until juicy.", "Dalam kuali yang sama, masak tomato 3 minit sambil tekan dengan sudip sehingga berjus.", "同一个锅炒番茄 3 分钟，用锅铲压出汁。"),
+      st("🧂", "Add 1 tsp sugar, ½ tsp salt and 2 tbsp water. Simmer 1 minute until saucy.", "Tambah 1 sudu kecil gula, ½ sudu kecil garam dan 2 sudu besar air. Reneh 1 minit sehingga berkuah.", "加 1 茶匙糖、½ 茶匙盐和 2 汤匙水，小火煮 1 分钟成酱汁。"),
+      st("🍚", "Return the eggs, fold gently 2 or 3 times, sprinkle spring onion and spoon over a bowl of rice.", "Masukkan semula telur, gaul perlahan 2 atau 3 kali, tabur daun bawang dan tuang atas semangkuk nasi.", "鸡蛋回锅轻轻翻 2、3 下，撒葱花，浇在一碗米饭上。"),
     ],
   },
   {
@@ -100,10 +121,13 @@ const DISHES: Dish[] = [
     ingredients: ["rice vermicelli", "cabbage", "carrot", "bean sprouts", "garlic"],
     season: ["salt", "white pepper", "cooking oil"],
     steps: [
-      { emoji: "💧", en: "Soak the bihun in warm water for 10 minutes, then drain.", ms: "Rendam bihun dalam air suam 10 minit, toskan.", zh: "米粉用温水泡 10 分钟后沥干。" },
-      { emoji: "🔪", en: "Slice the cabbage and carrot thinly.", ms: "Hiris nipis kubis dan lobak merah.", zh: "包菜和胡萝卜切丝。" },
-      { emoji: "🔥", en: "Heat 1 tbsp oil, fry the garlic, then the vegetables for 2 minutes.", ms: "Panaskan 1 sudu besar minyak, tumis bawang putih, kemudian sayur 2 minit.", zh: "热 1 汤匙油，爆香蒜，再炒蔬菜 2 分钟。" },
-      { emoji: "🍜", en: "Add the bihun, bean sprouts, ½ tsp salt and a pinch of white pepper. Toss well.", ms: "Masukkan bihun, taugeh, ½ sudu kecil garam dan secubit lada putih. Gaul rata.", zh: "加入米粉、豆芽、½ 茶匙盐和少许白胡椒，拌炒均匀。" },
+      st("💧", "Soak 1 bundle of bihun (about 80 g) in warm tap water for 10 minutes until soft and bendy. Drain well.", "Rendam 1 ikat bihun (kira-kira 80 g) dalam air suam 10 minit sehingga lembut dan mudah dibengkokkan. Toskan.", "1 把米粉（约 80 克）用温水泡 10 分钟至变软能弯曲，沥干。"),
+      st("🔪", "Slice 2 cabbage leaves and ½ carrot into thin strips. Chop 2 cloves of garlic. Rinse a handful of bean sprouts.", "Hiris nipis 2 helai kubis dan ½ batang lobak merah. Cincang 2 ulas bawang putih. Bilas segenggam taugeh.", "2 片包菜和 ½ 根胡萝卜切丝，2 瓣蒜切末，一把豆芽洗净。"),
+      st("🔥", "Heat 1 tbsp oil on high heat. Fry the garlic 10 seconds until fragrant.", "Panaskan 1 sudu besar minyak, api besar. Tumis bawang putih 10 saat sehingga wangi.", "大火热 1 汤匙油，蒜末爆香 10 秒。"),
+      st("🥕", "Add the carrot and cabbage. Stir-fry 2 minutes until the cabbage turns bright and slightly soft.", "Masukkan lobak merah dan kubis. Goreng 2 minit sehingga kubis berwarna cerah dan sedikit lembut.", "加入胡萝卜和包菜炒 2 分钟，包菜变亮、稍软。"),
+      st("🍜", "Add the bihun and 3 tbsp water. Toss with chopsticks or tongs so it doesn't clump.", "Masukkan bihun dan 3 sudu besar air. Gaul dengan penyepit supaya tidak bergumpal.", "放入米粉和 3 汤匙水，用筷子或夹子挑散，避免结团。"),
+      st("🧂", "Season with ½ tsp salt and a pinch of white pepper. Toss 2 minutes until the water is absorbed.", "Perasakan dengan ½ sudu kecil garam dan secubit lada putih. Gaul 2 minit sehingga air diserap.", "加 ½ 茶匙盐和少许白胡椒，翻炒 2 分钟至水分吸干。"),
+      st("🌱", "Add the bean sprouts last and toss 30 seconds so they stay crunchy.", "Masukkan taugeh paling akhir dan gaul 30 saat supaya kekal rangup.", "最后放豆芽，翻炒 30 秒，保持爽脆。"),
     ],
   },
   // ---------- dinner ----------
@@ -113,10 +137,13 @@ const DISHES: Dish[] = [
     ingredients: ["chicken", "ginger", "garlic", "choy sum", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Slice the chicken, ginger and garlic.", ms: "Hiris ayam, halia dan bawang putih.", zh: "鸡肉、姜、蒜切片。" },
-      { emoji: "🔥", en: "Heat 1 tbsp oil and fry the ginger and garlic until fragrant.", ms: "Panaskan 1 sudu besar minyak, tumis halia dan bawang putih hingga wangi.", zh: "热 1 汤匙油，姜蒜爆香。" },
-      { emoji: "🍗", en: "Add the chicken, 1 tbsp soy sauce, a pinch of salt and ¼ cup water. Cook 8 minutes.", ms: "Masukkan ayam, 1 sudu besar kicap, secubit garam dan ¼ cawan air. Masak 8 minit.", zh: "放入鸡肉、1 汤匙酱油、一小撮盐和 ¼ 杯水，煮 8 分钟。" },
-      { emoji: "🥬", en: "Blanch the choy sum in salted water with a drop of oil. Serve with rice.", ms: "Celur sawi dalam air bergaram dengan setitik minyak. Hidang bersama nasi.", zh: "菜心在加了盐和几滴油的水里烫熟，配饭吃。" },
+      st("🔪", "Slice 150 g chicken into bite-size pieces. Cut a thumb of ginger into thin strips and slice 2 cloves of garlic.", "Potong 150 g ayam sebesar suapan. Hiris halus seibu jari halia dan hiris 2 ulas bawang putih.", "150 克鸡肉切一口大小，拇指大的姜切细丝，2 瓣蒜切片。"),
+      st("🥣", "Mix the chicken with 1 tbsp soy sauce and leave 5 minutes.", "Gaul ayam dengan 1 sudu besar kicap dan biar 5 minit.", "鸡肉加 1 汤匙酱油抓匀，腌 5 分钟。"),
+      st("🔥", "Heat 1 tbsp oil on medium heat. Fry the ginger and garlic 1 minute until fragrant and the ginger edges curl.", "Panaskan 1 sudu besar minyak, api sederhana. Tumis halia dan bawang putih 1 minit sehingga wangi dan tepi halia melengkung.", "中火热 1 汤匙油，姜丝和蒜片炒 1 分钟，香味出来、姜丝边缘卷起。"),
+      st("🍗", "Turn to high heat. Add the chicken and spread it out. Leave 1 minute to brown, then stir-fry 3 minutes.", "Besarkan api. Masukkan ayam dan ratakan. Biar 1 minit sehingga perang, kemudian goreng 3 minit.", "转大火，放入鸡肉铺开，先别动 1 分钟让它上色，再翻炒 3 分钟。"),
+      st("💧", "Add ¼ cup water and a pinch of salt. Cover and cook 5 minutes on low until the chicken is cooked through.", "Tambah ¼ cawan air dan secubit garam. Tutup dan masak 5 minit dengan api kecil sehingga ayam masak sepenuhnya.", "加 ¼ 杯水和一小撮盐，盖上锅盖小火煮 5 分钟至鸡肉熟透。"),
+      st("🥬", "Meanwhile, boil water with a pinch of salt and a few drops of oil. Blanch 1 bunch of choy sum for 1 minute until bright green. Drain.", "Sementara itu, didihkan air dengan secubit garam dan beberapa titik minyak. Celur 1 ikat sawi 1 minit sehingga hijau terang. Toskan.", "同时烧一锅水，加一小撮盐和几滴油，菜心烫 1 分钟至翠绿，捞起沥干。"),
+      st("🍽️", "Plate the choy sum, spoon the chicken and sauce on top, and serve with a bowl of rice.", "Letak sawi di pinggan, sudukan ayam dan kuah di atasnya, hidang bersama semangkuk nasi.", "菜心装盘，鸡肉连汁淋在上面，配一碗米饭。"),
     ],
   },
   {
@@ -125,10 +152,12 @@ const DISHES: Dish[] = [
     ingredients: ["fish", "ginger", "spring onion", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
     steps: [
-      { emoji: "🐟", en: "Pat the fish dry and put it on a plate.", ms: "Keringkan ikan dan letak atas pinggan.", zh: "鱼擦干，放在盘里。" },
-      { emoji: "🫚", en: "Top with sliced ginger and a pinch of salt.", ms: "Letak hirisan halia dan sedikit garam di atas.", zh: "铺上姜丝，撒一点盐。" },
-      { emoji: "♨️", en: "Steam for 10 to 12 minutes.", ms: "Kukus 10 hingga 12 minit.", zh: "蒸 10 到 12 分钟。" },
-      { emoji: "✨", en: "Add spring onion, 1 tbsp soy sauce and 1 tbsp hot oil. Serve with rice.", ms: "Tabur daun bawang, 1 sudu besar kicap dan 1 sudu besar minyak panas. Hidang dengan nasi.", zh: "撒上葱花，淋 1 汤匙酱油和 1 汤匙热油，配饭。" },
+      st("🐟", "Rinse 1 fish fillet (about 150 g) and pat dry with kitchen paper. Put it on a heatproof plate.", "Bilas 1 fillet ikan (kira-kira 150 g) dan keringkan dengan tisu dapur. Letak atas pinggan tahan panas.", "1 块鱼片（约 150 克）冲洗后用厨房纸擦干，放在耐热盘上。"),
+      st("🫚", "Cut a thumb of ginger into thin strips. Scatter half under and half on top of the fish. Sprinkle ¼ tsp salt.", "Hiris halus seibu jari halia. Taburkan separuh di bawah dan separuh di atas ikan. Tabur ¼ sudu kecil garam.", "拇指大的姜切丝，一半垫在鱼下，一半铺在鱼上，撒 ¼ 茶匙盐。"),
+      st("♨️", "Bring water to a boil in a pot or wok with a rack. Steam the fish, covered, on high heat for 8 to 10 minutes.", "Didihkan air dalam periuk atau kuali berpengukus. Kukus ikan bertutup dengan api besar 8 hingga 10 minit.", "锅里放蒸架，水烧开后放鱼，盖上锅盖大火蒸 8 到 10 分钟。"),
+      st("👀", "It's done when the flesh turns white all the way through and flakes easily with a fork.", "Ia masak bila isi ikan putih sepenuhnya dan mudah dileraikan dengan garpu.", "鱼肉完全变白、用叉子轻轻一拨就散开就熟了。"),
+      st("🌿", "Pour away the fishy water on the plate. Top with chopped spring onion and 1 tbsp soy sauce.", "Buang air hanyir di pinggan. Tabur daun bawang dan tuang 1 sudu besar kicap.", "倒掉盘里的腥水，撒上葱花，淋 1 汤匙酱油。"),
+      st("🔥", "Heat 1 tbsp oil until smoking and pour it over the spring onion. It should sizzle! Serve with rice.", "Panaskan 1 sudu besar minyak sehingga berasap dan tuang atas daun bawang. Ia akan berdesir! Hidang dengan nasi.", "1 汤匙油烧到冒烟，浇在葱花上，会滋滋响！配饭吃。"),
     ],
   },
   {
@@ -137,10 +166,12 @@ const DISHES: Dish[] = [
     ingredients: ["tofu", "broccoli", "carrot", "garlic", "rice"],
     season: ["salt", "black pepper", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Cube the tofu, cut the broccoli and carrot.", ms: "Potong dadu tauhu, potong brokoli dan lobak merah.", zh: "豆腐切块，西兰花和胡萝卜切小块。" },
-      { emoji: "🍳", en: "Pan-fry the tofu in 1 tbsp oil until golden, set aside.", ms: "Goreng tauhu dengan 1 sudu besar minyak hingga keemasan, ketepikan.", zh: "1 汤匙油把豆腐煎到金黄，盛出。" },
-      { emoji: "🔥", en: "Fry the garlic, broccoli and carrot with a splash of water.", ms: "Tumis bawang putih, brokoli dan lobak merah dengan sedikit air.", zh: "蒜、西兰花、胡萝卜加少许水翻炒。" },
-      { emoji: "🍚", en: "Add the tofu back with ½ tsp salt and a pinch of black pepper. Serve with rice.", ms: "Masukkan semula tauhu dengan ½ sudu kecil garam dan secubit lada hitam. Hidang dengan nasi.", zh: "豆腐回锅，加 ½ 茶匙盐和少许黑胡椒，配饭。" },
+      st("🔪", "Cut ½ block of firm tofu into 2 cm cubes and pat dry. Cut ½ head of broccoli into small florets and slice ½ carrot. Chop 2 cloves of garlic.", "Potong ½ keping tauhu keras kiub 2 cm dan keringkan. Potong ½ kuntum brokoli kecil-kecil dan hiris ½ batang lobak merah. Cincang 2 ulas bawang putih.", "½ 块老豆腐切 2 厘米方块并擦干，½ 颗西兰花切小朵，½ 根胡萝卜切片，2 瓣蒜切末。"),
+      st("🍳", "Heat 1 tbsp oil on medium-high heat. Lay the tofu in one layer and fry 2 minutes per side until golden. Set aside.", "Panaskan 1 sudu besar minyak, api sederhana besar. Susun tauhu satu lapisan dan goreng 2 minit setiap belah sehingga keemasan. Ketepikan.", "中大火热 1 汤匙油，豆腐平铺一层，每面煎 2 分钟至金黄，盛出。"),
+      st("🔥", "In the same pan, fry the garlic 10 seconds, then add the broccoli and carrot.", "Dalam kuali yang sama, tumis bawang putih 10 saat, kemudian masukkan brokoli dan lobak merah.", "同一个锅爆香蒜末 10 秒，加入西兰花和胡萝卜。"),
+      st("💧", "Add 3 tbsp water and cover for 2 minutes. The steam cooks the broccoli until bright green and just tender.", "Tambah 3 sudu besar air dan tutup 2 minit. Wap akan memasak brokoli sehingga hijau terang dan baru lembut.", "加 3 汤匙水盖上锅盖 2 分钟，用蒸汽把西兰花焖到翠绿、刚好变软。"),
+      st("🧂", "Return the tofu. Add ½ tsp salt and a pinch of black pepper. Toss gently 1 minute so the tofu doesn't break.", "Masukkan semula tauhu. Tambah ½ sudu kecil garam dan secubit lada hitam. Gaul perlahan 1 minit supaya tauhu tidak hancur.", "豆腐回锅，加 ½ 茶匙盐和少许黑胡椒，轻轻翻炒 1 分钟，别把豆腐弄碎。"),
+      st("🍚", "Serve with a bowl of rice.", "Hidang bersama semangkuk nasi.", "配一碗米饭吃。"),
     ],
   },
   {
@@ -149,10 +180,13 @@ const DISHES: Dish[] = [
     ingredients: ["potato", "tomato", "onion", "coconut milk", "rice"],
     season: ["curry powder", "salt", "cooking oil"],
     steps: [
-      { emoji: "🔪", en: "Dice the potato, tomato and onion.", ms: "Potong dadu kentang, tomato dan bawang.", zh: "土豆、番茄、洋葱切丁。" },
-      { emoji: "🔥", en: "Heat 1 tbsp oil, fry the onion with 2 tbsp curry powder.", ms: "Panaskan 1 sudu besar minyak, tumis bawang dengan 2 sudu besar serbuk kari.", zh: "热 1 汤匙油，洋葱加 2 汤匙咖喱粉炒香。" },
-      { emoji: "🥔", en: "Add the potato, tomato and a cup of water. Simmer 15 minutes.", ms: "Masukkan kentang, tomato dan secawan air. Reneh 15 minit.", zh: "加入土豆、番茄和一杯水，小火煮 15 分钟。" },
-      { emoji: "🥥", en: "Stir in the coconut milk and 1 tsp salt. Serve with rice.", ms: "Masukkan santan dan 1 sudu kecil garam. Hidang dengan nasi.", zh: "倒入椰浆，加 1 茶匙盐，配饭。" },
+      st("🔪", "Peel 1 potato and cut into 2 cm cubes. Cut 1 tomato into chunks. Slice ½ onion.", "Kupas 1 biji kentang dan potong kiub 2 cm. Potong 1 biji tomato kasar. Hiris ½ biji bawang besar.", "1 个土豆去皮切 2 厘米块，1 个番茄切块，½ 个洋葱切丝。"),
+      st("🥄", "Mix 2 tbsp curry powder with 3 tbsp water into a paste. This stops it from burning.", "Bancuh 2 sudu besar serbuk kari dengan 3 sudu besar air menjadi pes. Ini supaya ia tidak hangit.", "2 汤匙咖喱粉加 3 汤匙水调成糊，这样不容易炒焦。"),
+      st("🔥", "Heat 1 tbsp oil on medium heat. Fry the onion 2 minutes until soft, then add the curry paste and stir 1 minute until the oil turns red and smells fragrant.", "Panaskan 1 sudu besar minyak, api sederhana. Tumis bawang 2 minit sehingga lembut, kemudian masukkan pes kari dan kacau 1 minit sehingga minyak naik merah dan wangi.", "中火热 1 汤匙油，洋葱炒 2 分钟至软，加入咖喱糊炒 1 分钟，炒到出红油、很香。"),
+      st("🥔", "Add the potato, tomato and 1 cup (250 ml) water. Bring to a boil.", "Masukkan kentang, tomato dan 1 cawan (250 ml) air. Biar mendidih.", "加入土豆、番茄和 1 杯（250 毫升）水，煮开。"),
+      st("⏱️", "Turn to low, cover and simmer 15 minutes. Stir halfway so nothing sticks. A fork should slide into the potato easily.", "Kecilkan api, tutup dan reneh 15 minit. Kacau di pertengahan supaya tidak melekat. Garpu sepatutnya mudah masuk ke dalam kentang.", "转小火盖上锅盖煮 15 分钟，中途搅一下防粘锅。叉子能轻松插进土豆就好了。"),
+      st("🥥", "Stir in ½ cup coconut milk and 1 tsp salt. Simmer 2 more minutes without boiling hard, so the santan doesn't split.", "Masukkan ½ cawan santan dan 1 sudu kecil garam. Reneh 2 minit lagi tanpa mendidih kuat supaya santan tidak pecah minyak.", "加入 ½ 杯椰浆和 1 茶匙盐，再小火煮 2 分钟，别大滚，免得椰浆油水分离。"),
+      st("🍚", "Taste, adjust the salt, and serve over rice.", "Rasa, tambah garam jika perlu, dan hidang atas nasi.", "尝味道，调整咸淡，浇在米饭上。"),
     ],
   },
 ];

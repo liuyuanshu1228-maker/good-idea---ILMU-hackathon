@@ -59,7 +59,10 @@ Hard rules:
 5. Season properly, like a real Malaysian home cook. List every seasoning (salt, oil, soy sauce, curry powder, etc.) in "seasonings",
    and give amounts in the steps ("1 tbsp soy sauce", "½ tsp salt"). Healthy: go easy on salt and sugar; MSG only if the user has it.
 6. Write meal names, "why", ingredient names, seasonings and step text in ${LANGUAGE_NAME[lang]}. Keep JSON keys and "slot" values in English.
-7. Steps: 3 to 6 short, cute steps, each starting with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ✨ 🍽️).
+7. Steps are a tutorial for a beginner who has never cooked this dish. Recipes are for 1 person.
+   Write 5 to 8 steps. Each step says HOW MUCH (grams, cups, tbsp/tsp, cm), HOW HOT (low/medium/high heat),
+   HOW LONG (seconds/minutes) and HOW TO TELL IT'S DONE ("until golden", "until no pink inside").
+   Start each step with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ⏱️ ✨ 🍽️). Keep each step to 1 or 2 sentences.
 8. Answer with JSON only, no markdown, in exactly this shape:
 {"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}]}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
 Exactly 3 meals: breakfast, lunch, dinner.`;
