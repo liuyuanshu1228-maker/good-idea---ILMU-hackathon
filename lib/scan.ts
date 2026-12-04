@@ -36,8 +36,12 @@ You look at a photo of a fridge, a kitchen shelf, a table of groceries or a shop
 Rules:
 1. Only list food and drinks you can actually see. Skip closed containers you can't see into, cleaning products and anything you're unsure about.
 2. "name": the everyday grocery name in ${LANGUAGE_NAME[lang]}, lowercase, singular, no brand (e.g. "egg", "spinach", "chicken breast", "milk").
+   Be specific. Never write just "meat", "vegetable", "fruit" or "fish": say WHICH one, judging by colour, shape and packaging
+   (pale pink raw meat in a tray is usually "chicken"; dark red is "beef"; light pink with white fat layers is "pork";
+   a leafy head of pale green leaves is "cabbage" or "lettuce"). This matters: the app checks halal and allergies by name.
    One entry per kind of food: 6 eggs is ONE entry with qty "6".
-3. "qty": a rough amount in ${LANGUAGE_NAME[lang]} words or numbers ("6", "1 bunch", "500 g", "1 bottle"), or "" if you can't tell.
+3. "qty": a NUMBER with an optional unit ("6", "2", "1 bunch", "500 g", "1 bottle"). Count what you can see; never
+   write words like "several", "some" or "a few". If you really can't count it, use "".
 4. "days_left": whole days from today (${today}) until it goes bad, kept the normal way (fridge for fresh food).
    Judge by how fresh it looks. If you can read a printed expiry date, put it in "expires_on" as YYYY-MM-DD instead.
 5. "confidence": 0 to 1, how sure you are it's this food.
@@ -87,7 +91,9 @@ export function parseScan(raw: unknown, today: string = todayISO(), newId: () =>
     } else {
       expiresOn = estimateExpiry(name, today);
     }
-    out = addToPantry(out, { id: newId(), name, qty: str(o.qty, 30), addedOn: today, expiresOn, guessed });
+    // "several", "some", "一些": not an amount we can add up or show usefully, so leave it empty for the user
+    const qty = /\d/.test(str(o.qty, 30)) ? str(o.qty, 30) : "";
+    out = addToPantry(out, { id: newId(), name, qty, addedOn: today, expiresOn, guessed });
   }
   return out.slice(0, 30);
 }
