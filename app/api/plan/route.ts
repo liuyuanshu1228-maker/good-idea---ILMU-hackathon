@@ -16,7 +16,7 @@ import { isLang } from "@/lib/i18n";
 import { cleanMood } from "@/lib/mood";
 import { askIlmuJson, hasIlmuKey } from "@/lib/ilmu";
 import { mockAlternative, mockMeals, mockPlan, translateMockMeal } from "@/lib/mockPlan";
-import { extractJson, parseMeals } from "@/lib/parsePlan";
+import { extractJson, MIN_STEPS, parseMeals } from "@/lib/parsePlan";
 import { cleanProfile } from "@/lib/profile";
 import { buildMessages, buildTranslateMessages } from "@/lib/prompt";
 import { reconcileMeals } from "@/lib/reconcile";
@@ -43,6 +43,9 @@ function cleanPantry(x: unknown): PantryItem[] {
     .filter((p) => p.name);
 }
 
+// A recipe with 1 or 2 steps is not a tutorial (seen from real ILMU answers): use a backup recipe for that slot instead
+const hasTutorial = (m: Meal) => m.steps.length >= MIN_STEPS;
+
 const strings = (x: unknown, max: number): string[] =>
   Array.isArray(x) ? x.filter((s): s is string => typeof s === "string").slice(0, max).map((s) => s.trim().slice(0, 80)) : [];
 
@@ -59,7 +62,7 @@ async function oneMore(
   try {
     const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }, mood));
     const shown = new Set(exclude.map((n) => n.toLowerCase()));
-    const { safe, removed } = filterUnsafe(reconcileMeals(parseMeals(extractJson(reply)), pantry, lang), profile);
+    const { safe, removed } = filterUnsafe(reconcileMeals(parseMeals(extractJson(reply)), pantry, lang).filter(hasTutorial), profile);
     const pick = safe.find((m) => !shown.has(m.name.toLowerCase()));
     if (!pick) return { ...mock(), removed };
     return { date: today, meals: [{ ...pick, slot }], removed, source: "ilmu" };
@@ -127,7 +130,7 @@ export async function POST(req: Request) {
 
   try {
     const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, undefined, mood));
-    const aiMeals = reconcileMeals(parseMeals(extractJson(reply)), pantry, lang);
+    const aiMeals = reconcileMeals(parseMeals(extractJson(reply)), pantry, lang).filter(hasTutorial);
     const { safe, removed } = filterUnsafe(aiMeals, profile);
 
     // Any slot the AI missed, or whose dish we removed, gets a safe mock dish instead.
