@@ -94,15 +94,18 @@ only the references the current task needs.
 |---|---|---|
 | Choosing what to build next, scope or priority | `docs/product/product-plan.md`, `docs/plans/2026-12-03-week-plan.md`, README Status table | Building a stretch tier while an earlier tier is unstable breaks "the live link is always a complete product" |
 | Changing a data shape, request body or API response | `lib/types.ts`, `docs/architecture/overview.md` | Other members' screens break silently against a changed contract |
-| Allergies, diet (halal, vegetarian, vegan) or blocked ingredients | `lib/allergy.ts`, `lib/allergy.test.mjs`, `lib/foods.ts` | An unsafe dish reaches a user; this is the one bug that can hurt someone |
+| Allergies, diet (halal, vegetarian, vegan) or blocked ingredients | `lib/allergy.ts`, `lib/allergy.test.mjs`, `lib/foods.ts`, `lib/foods.test.mjs` | An unsafe dish reaches a user; this is the one bug that can hurt someone |
 | Prompts, ILMU calls, parsing AI output | `lib/ilmu.ts`, `lib/prompt.ts`, `lib/parsePlan.ts`, `lib/reconcile.ts`, header of `app/api/plan/route.ts` | Broken JSON, wrong `uses`/`missing` lists, cut-off replies or a crash instead of the backup plan |
 | Backup planner or offline behaviour | `lib/mockPlan.ts`, `lib/pantryDish.ts`, `lib/plan.test.mjs` | Demo dies when ILMU is down or out of credit |
 | Any user-facing text or language switching | header of `lib/i18n/index.ts`, the owner's `lib/i18n/*.ts` | Untranslated screens; a plan lost on language switch |
 | Pantry, expiry colours or saved data | `lib/storage.ts`, `lib/profile.ts`, `lib/expiry.ts`, `lib/expiry.test.mjs` | Users lose their pantry or profile on refresh; wrong 🔴/🟡/🟢 colours |
-| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `docs/intent/` | Photos or keys exposed; database work that breaks the working `localStorage` path |
+| Starting a new tier or big feature | `docs/intent/README.md`, that tier in `docs/product/product-plan.md` | Code built on a guess the owner never confirmed |
+| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
 | Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, keys in the browser, a build that fails on Vercel |
+| Look, colours or layout of a screen | `app/globals.css` (shared colours), `components/ui/` | Screens that look like different apps; a layout that breaks on a phone |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
 | Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
+| Writing a file under `docs/` | that folder's `README.md` | Notes in the wrong place or format, so the next session misses them |
 
 ## Docs check before every push
 
