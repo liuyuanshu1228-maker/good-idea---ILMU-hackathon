@@ -22,7 +22,7 @@ merged PRs are evidence of what was done, not permission to repeat it.
   every push to `main` redeploys the live link the judges score (40%). A local
   commit authorizes no push.
 - Work on the owner's branch (P0: `m1-pantry`, `m2-profile`, `m3-ai`,
-  `m4-meals`; from P1: one branch per tier, `p1-…` to `p4-…`) or a task branch,
+  `m4-meals`; from now on: one branch per tier, `p0-…` to `p4-…`) or a task branch,
   and reach `main` through a PR someone else reviews. Merge `origin/main` into
   an in-flight branch rather than rebasing it; these branches are shared.
 - Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`); do not split
