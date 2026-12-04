@@ -73,3 +73,11 @@ Decisions: `docs/intent/2026-12-04-p1-fridge-scan.md`. Proof: `docs/evidence/202
 - **Shelf life:** `lib/shelfLife.ts`, used by the scan and by "Bought" on the shopping list.
 - **Storage with login:** `localStorage` stays the working copy. If Supabase is configured and the user signs in, `components/sync/SyncAgent.tsx` + `lib/cloud.ts` copy pantry and profile to ONE row per user (`user_state`, JSON) instead of the tables in the diagram; decisions in `lib/syncMerge.ts` (tested). Real tables come with P2 history.
 - **Supabase setup (optional):** create a project (region Singapore) → SQL Editor → run `supabase/schema.sql` → Authentication → URL Configuration: Site URL `https://lettuce-eat-eta.vercel.app`, Redirect URLs `https://lettuce-eat-eta.vercel.app/account` and `http://localhost:3000/account` → Project Settings → API: copy the Project URL and anon key into `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (`.env.local` and Vercel, then redeploy). The anon key is meant to be public; Row Level Security keeps each row private. The free plan sends only a few login emails per hour.
+
+## P2 (branch `p2`): mood, "I ate this", weekly dashboard
+
+Decisions: `docs/intent/2026-12-04-p2-habits.md`.
+
+- **Mood:** `Mood` and `PlanRequest.mood` in `lib/types.ts` (optional). `lib/mood.ts` cleans it on the server, holds the prompt wording and the backup planner's bonus. `POST /api/plan` passes it to `buildMessages` (`lib/prompt.ts`) and to `mockPlan` / `mockMeals` / `mockAlternative`. UI: `components/meals/MoodTabs.tsx`; the pick is saved under `lettuce.mood`.
+- **Meal log:** `lib/mealLog.ts` (pure functions, tested in `lib/p2.test.mjs`) + `localStorage` key `lettuce.mealLog`. Browser only: it is **not** in the Supabase `user_state` row yet, so it does not follow the user to another device. When it does, give it its own table (`meal_logs`, as in the diagram above) rather than growing `user_state`.
+- **Screens:** the "I ate this" button and `components/meals/EatenToday.tsx` on `/`; the dashboard is `/week` (`components/week/WeekScreen.tsx`, plain HTML/CSS, no chart library). The Meals screen remembers which dish card was eaten by position, in the saved plan (`Saved.eaten`), and drops that when a dish is swapped or removed.

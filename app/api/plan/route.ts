@@ -1,5 +1,5 @@
 // Member 3 (AI brain): POST /api/plan
-// body: { pantry: PantryItem[]; profile: Profile; lang: Lang }  →  MealPlan
+// body: { pantry: PantryItem[]; profile: Profile; lang: Lang; mood?: "lazy" | "light" | "craving" }  →  MealPlan
 // 🌐 switch language: send { translate: Meal[] } → the same meals, in `lang`, same order.
 // 🎲 reroll / ➕ add one more: also send { slot, exclude: [names on screen], avoid: [their ingredients] }
 //   → a MealPlan with exactly ONE meal for that slot.
@@ -13,13 +13,14 @@ import { NextResponse } from "next/server";
 import { filterUnsafe, whyUnsafe } from "@/lib/allergy";
 import { todayISO } from "@/lib/expiry";
 import { isLang } from "@/lib/i18n";
+import { cleanMood } from "@/lib/mood";
 import { askIlmuJson, hasIlmuKey } from "@/lib/ilmu";
 import { mockAlternative, mockMeals, mockPlan, translateMockMeal } from "@/lib/mockPlan";
 import { extractJson, parseMeals } from "@/lib/parsePlan";
 import { cleanProfile } from "@/lib/profile";
 import { buildMessages, buildTranslateMessages } from "@/lib/prompt";
 import { reconcileMeals } from "@/lib/reconcile";
-import type { Lang, Meal, MealPlan, PantryItem, Slot } from "@/lib/types";
+import type { Lang, Meal, MealPlan, Mood, PantryItem, Slot } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,15 +49,15 @@ const strings = (x: unknown, max: number): string[] =>
 /** 🎲 / ➕: one different dish for one slot. ILMU if there's a key, otherwise (or on any error) the mock. */
 async function oneMore(
   slot: Slot, pantry: PantryItem[], profile: ReturnType<typeof cleanProfile>, lang: Lang, today: string,
-  exclude: string[], avoid: string[],
+  exclude: string[], avoid: string[], mood?: Mood,
 ): Promise<MealPlan> {
   const mock = (): MealPlan => {
-    const m = mockAlternative(slot, pantry, profile, lang, exclude, avoid, today);
+    const m = mockAlternative(slot, pantry, profile, lang, exclude, avoid, today, mood);
     return { date: today, meals: m ? [m] : [], removed: [], source: "mock" };
   };
   if (!hasIlmuKey()) return mock();
   try {
-    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }));
+    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }, mood));
     const shown = new Set(exclude.map((n) => n.toLowerCase()));
     const { safe, removed } = filterUnsafe(reconcileMeals(parseMeals(extractJson(reply)), pantry, lang), profile);
     const pick = safe.find((m) => !shown.has(m.name.toLowerCase()));
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
   const profile = cleanProfile(body.profile);
   const lang: Lang = isLang(body.lang) ? body.lang : "en";
   // The browser sends its own date, so "expires tomorrow" matches the user's time zone, not the server's.
+  const mood = cleanMood(body.mood); // anything else means "no mood"
   const today = typeof body.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.today) ? body.today : todayISO();
 
   if (Array.isArray(body.translate)) {
@@ -117,26 +119,26 @@ export async function POST(req: Request) {
   }
 
   if (typeof body.slot === "string" && (SLOTS as string[]).includes(body.slot)) {
-    const plan = await oneMore(body.slot as Slot, pantry, profile, lang, today, strings(body.exclude, 30), strings(body.avoid, 60));
+    const plan = await oneMore(body.slot as Slot, pantry, profile, lang, today, strings(body.exclude, 30), strings(body.avoid, 60), mood);
     return NextResponse.json(plan);
   }
 
-  if (!hasIlmuKey()) return NextResponse.json(mockPlan(pantry, profile, lang, today));
+  if (!hasIlmuKey()) return NextResponse.json(mockPlan(pantry, profile, lang, today, mood));
 
   try {
-    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today));
+    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, undefined, mood));
     const aiMeals = reconcileMeals(parseMeals(extractJson(reply)), pantry, lang);
     const { safe, removed } = filterUnsafe(aiMeals, profile);
 
     // Any slot the AI missed, or whose dish we removed, gets a safe mock dish instead.
     const missingSlots = SLOTS.filter((s) => !safe.some((m) => m.slot === s));
-    const filled: Meal[] = [...safe, ...mockMeals(pantry, profile, lang, missingSlots, today)];
+    const filled: Meal[] = [...safe, ...mockMeals(pantry, profile, lang, missingSlots, today, mood)];
     filled.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
 
     const plan: MealPlan = { date: today, meals: filled, removed, source: safe.length > 0 ? "ilmu" : "mock" };
     return NextResponse.json(plan);
   } catch (e) {
     console.error("[api/plan] ILMU failed, using mock plan:", e instanceof Error ? e.message : e);
-    return NextResponse.json(mockPlan(pantry, profile, lang, today));
+    return NextResponse.json(mockPlan(pantry, profile, lang, today, mood));
   }
 }

@@ -1,5 +1,5 @@
 "use client";
-// Member 4: the app header on every screen. Logo + language switcher on top, the three tabs below.
+// Member 4: the app header on every screen. Logo + language switcher on top, the tabs below.
 // Sticky, so on a phone the tabs are always one tap away.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,11 +9,12 @@ import { useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/useLang";
 import s from "./ui.module.css";
 
-// The order follows the flow: tell us about you → what's in your kitchen → today's meals
+// The order follows the flow: tell us about you → what's in your kitchen → today's meals → how your week went
 export const TABS = [
   { href: "/profile", emoji: "🙋", key: "common.tabProfile" },
   { href: "/pantry", emoji: "🧺", key: "common.tabPantry" },
   { href: "/", emoji: "🍳", key: "common.tabPlan" },
+  { href: "/week", emoji: "📈", key: "common.tabWeek" }, // P2
 ] as const;
 
 export function HeaderView({ active, onTab }: { active: string; onTab?: (href: string) => void }) {

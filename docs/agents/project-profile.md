@@ -11,7 +11,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 ## Stack
 - Next.js 16 App Router, React 19, TypeScript strict (source: package.json, tsconfig.json)
 - Path alias `@/*` → repo root (source: tsconfig.json)
-- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts)
+- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang`, and from P2 `lettuce.mealLog`, `lettuce.mood` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts)
 
 ## Commands
 - install: `npm ci` (source: package-lock.json)

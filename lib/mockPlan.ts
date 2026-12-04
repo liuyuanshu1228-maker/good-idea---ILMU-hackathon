@@ -7,8 +7,9 @@ import { whyUnsafe } from "./allergy";
 import { daysLeft, todayISO } from "./expiry";
 import { foodKey, foodName } from "./foods";
 import { buildPantryDish } from "./pantryDish";
+import { moodBonus } from "./mood";
 import { n } from "./nutrition";
-import type { Lang, Meal, MealPlan, Nutrition, PantryItem, Profile, Slot } from "./types";
+import type { Lang, Meal, MealPlan, Mood, Nutrition, PantryItem, Profile, Slot } from "./types";
 
 type T3 = { en: string; ms: string; zh: string };
 export type Dish = {
@@ -343,8 +344,8 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
  * Points for how well a dish fits: +1 per pantry item it uses, +2 more if that item expires within 2 days,
  * and -1 (instead of any points) for a main ingredient an earlier meal today already used.
  */
-function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>, likes: string[] = []): number {
-  let s = likes.length && d.cuisine && likes.includes(d.cuisine) ? 1.5 : 0; // a favourite cuisine
+function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>, likes: string[] = [], mood?: Mood): number {
+  let s = (likes.length && d.cuisine && likes.includes(d.cuisine) ? 1.5 : 0) + moodBonus(mood, d); // a favourite cuisine; the mood
   for (const k of d.ingredients) {
     if (usedToday.has(k) && !BASICS.has(k)) {
       s -= 1; // one block of tofu can't feed breakfast and dinner
@@ -368,6 +369,7 @@ export function mockMeals(
   lang: Lang,
   slots: Slot[] = ["breakfast", "lunch", "dinner"],
   today: string = todayISO(),
+  mood?: Mood,
 ): Meal[] {
   const have = pantryMap(pantry, today);
   const usedToday = new Set<string>();
@@ -381,15 +383,15 @@ export function mockMeals(
     );
     if (options.length === 0) return [];
     const likes = profile.cuisines ?? [];
-    const best = options.reduce((a, b) => (score(b, have, today, usedToday, likes) > score(a, have, today, usedToday, likes) ? b : a));
+    const best = options.reduce((a, b) => (score(b, have, today, usedToday, likes, mood) > score(a, have, today, usedToday, likes, mood) ? b : a));
     best.ingredients.forEach((k) => usedToday.add(k));
     return [toMeal(best, pantry, lang, today)];
   });
 }
 
 /** A whole MealPlan from the mock dishes. */
-export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO()): MealPlan {
-  return { date: today, meals: mockMeals(pantry, profile, lang, undefined, today), removed: [], source: "mock" };
+export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO(), mood?: Mood): MealPlan {
+  return { date: today, meals: mockMeals(pantry, profile, lang, undefined, today, mood), removed: [], source: "mock" };
 }
 
 /**
@@ -406,6 +408,7 @@ export function mockAlternative(
   exclude: string[] = [],
   avoid: string[] = [],
   today: string = todayISO(),
+  mood?: Mood,
 ): Meal | null {
   const have = pantryMap(pantry, today);
   const used = new Set(avoid.map((a) => foodKey(a))); // names arrive in the screen language
@@ -417,7 +420,7 @@ export function mockAlternative(
   );
   if (safe.length === 0) return null;
   const ranked = safe
-    .map((d, i) => ({ d, s: score(d, have, today, used, profile.cuisines ?? []), i }))
+    .map((d, i) => ({ d, s: score(d, have, today, used, profile.cuisines ?? [], mood), i }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.d);
   const last = exclude[exclude.length - 1]?.trim().toLowerCase();
