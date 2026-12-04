@@ -132,14 +132,15 @@ in one line.
 
 ## Checks
 
-| Check | When | Notes |
+| Check | When | Rule |
 |---|---|---|
-| `npm test` | Any change under `lib/` | Runs `lib/*.test.mjs` with tsx. Add a test when you change allergy, expiry, food or plan logic |
-| `npx tsc --noEmit` | Any TypeScript change | Fast type check |
-| `npm run build` | After changing routes, config or dependencies | Same build Vercel runs |
-| `npm run check` | Before reporting done and before a PR | The one project check: test, type check, build |
-| `npm run check:ilmu` | After changing the prompt, ILMU call or parsing, and only with the user's go-ahead | Makes three real, paid ILMU calls; needs `ILMU_API_KEY` in `.env.local`; never prints the key |
+| `npm test` | Any change under `lib/` | Add a test when you change allergy, expiry, food or plan logic |
+| `npm run check` | Before reporting done and before a PR | The one project check: AGENTS.md paths, tests, type check, build |
+| `npm run check:ilmu` | After changing the prompt, ILMU call or parsing | Only with the user's go-ahead: three real, paid calls. Never print the key |
 | `npm run dev` + built-in browser | UI changes | Check the mobile layout and all three languages |
+| Live link on a phone | After a merge to `main` | Make one plan; the Vercel build can differ from the local one |
+
+Commands and what they run: `docs/agents/project-profile.md`.
 
 ## Maintaining guidance
 

@@ -17,7 +17,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 - install: `npm ci` (source: package-lock.json)
 - dev: `npm run dev` (source: package.json scripts.dev)
 - test: `npm test` → `tsx --test lib/*.test.mjs` (source: package.json scripts.test)
-- **check (the one command before a PR): `npm run check`** → test, `tsc --noEmit`, `next build` (source: package.json scripts.check)
+- **check (the one command before a PR): `npm run check`** → `scripts/check-docs.mjs` (every path AGENTS.md names exists), test, `tsc --noEmit`, `next build` (source: package.json scripts.check)
 - real ILMU call: `npm run check:ilmu`, needs `ILMU_API_KEY` in `.env.local`, costs money (source: package.json, scripts/check-ilmu.ts)
 
 ## Layout
@@ -25,7 +25,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 - `components/<area>/`: UI per owner area: pantry, profile, meals, ui, i18n (source: components/)
 - `lib/`: logic and tests (`*.test.mjs`); `lib/types.ts` is the data contract (source: lib/types.ts)
 - `lib/i18n/`: UI text in en, ms, zh (source: lib/i18n/index.ts)
-- `scripts/`: one-off tools (source: scripts/check-ilmu.ts)
+- `scripts/`: one-off tools and checks (source: scripts/check-ilmu.ts, scripts/check-docs.mjs)
 - `docs/`: intent, product, architecture, plans, evidence, progress, agents (source: README.md "Where things live")
 
 ## Environment
