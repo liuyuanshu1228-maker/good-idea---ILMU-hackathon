@@ -89,6 +89,29 @@ only the references the current task needs.
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
 | Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
 
+## Docs check before every push
+
+Before every push, check the change (`git diff origin/main...HEAD` plus
+uncommitted work) against the table below, then tell the developer the result
+in one line.
+
+- Docs need updating: name each doc, update it on the same branch, and add one
+  line to `docs/progress/YYYY-MM-DD.md` (today, MYT) saying which doc changed and why.
+- No doc needs updating: say "Docs: no update needed" and change nothing. Do not
+  write a reason anywhere.
+
+| If the change touches | Update |
+|---|---|
+| What works on the live link, or a tier is finished | README Status table |
+| `lib/types.ts`, an API route, a request or response shape, storage keys | `docs/architecture/overview.md` |
+| A dependency, environment variable, npm script, command or folder layout | `docs/agents/project-profile.md`; `.env.example` for new variables |
+| Scope, priority, a feature added or dropped | `docs/product/product-plan.md` |
+| A new risk, external API or decision with trade-offs | `docs/product/risks-and-decisions.md` |
+| Owners, dates or the timeline | `docs/plans/2026-12-03-week-plan.md` |
+| Demo or submission steps | `docs/plans/submission-and-demo.md` |
+| A test run, ILMU check or real-user proof worth keeping | `docs/evidence/` |
+| A rule in this file moved or a doc was renamed | Every place that points to it |
+
 ## Checks
 
 | Check | When | Notes |
