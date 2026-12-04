@@ -29,7 +29,9 @@ permission to repeat them.
 - Preserve unrelated changes and user data. Pushing, opening or merging a PR,
   and anything that reaches Vercel need the user's go-ahead in the current task:
   every push to `main` redeploys the live link the judges score (40%). A local
-  commit authorizes no push.
+  commit authorizes no push. So do deleting data, writing to a live Supabase
+  project, paid API calls and messaging anyone. A go-ahead covers only the
+  action it names, not later ones.
 - Work on the owner's branch (P0: `m1-pantry`, `m2-profile`, `m3-ai`,
   `m4-meals`; from now on: one branch per tier, `p0-…` to `p4-…`) or a task branch,
   and reach `main` through a PR someone else reviews. Merge `origin/main` into
@@ -52,10 +54,13 @@ permission to repeat them.
 - Keys stay server-side. Never send `ILMU_API_KEY` or any other secret to the
   browser, a `NEXT_PUBLIC_*` variable, a log line, a commit or chat. Never commit
   `.env.local`; add new variables to `.env.example` with a comment.
-- User-facing text goes in the owner's `lib/i18n/*.ts` file with `en`, `ms` and
-  `zh` side by side and is read with `useT()`. Never hard-code UI text in a
-  component. AI output and `lib/mockPlan.ts` follow the same three languages;
-  JSON keys and `slot` values stay English.
+- Fridge photos, profiles and allergy data are private: no public storage, no
+  logging them. A Supabase schema change or data deletion needs the user's
+  go-ahead. Until Supabase is verified on the live link, the `localStorage`
+  path keeps working and users keep their saved pantry and profile.
+- UI text, AI output and `lib/mockPlan.ts` come in `en`, `ms` and `zh` via
+  `useT()`, never hard-coded (header of `lib/i18n/index.ts`); JSON keys and
+  `slot` values stay English.
 - Commits must be dated 1–7 Dec 2026 (MYT). 8 Dec is submission only, no
   feature commits. Never fake or rewrite commit dates.
 - Never invent the real user, their quotes, screenshots or usage numbers
@@ -73,10 +78,11 @@ permission to repeat them.
 - Decisions, specs, plans and evidence go in `docs/` (see the folder READMEs),
   not only in chat. A new tier or big feature (such as P1 fridge scan) needs a
   `docs/intent/` file the owner confirmed by R-numbers before any code. At the
-  end of a working session, add what was done, open and next to
-  `docs/progress/YYYY-MM-DD.md`.
+  end of a working session, add done, open and next to today's
+  `docs/progress/YYYY-MM-DD.md`, the same note the docs check writes to.
 - Persist toward the outcome, not a failing method. Retry only with changed
-  evidence or a new hypothesis. Never clear users' `localStorage`, delete
+  evidence or a new hypothesis. When blocked (a missing key, access, decision
+  or deadline), stop and say what is needed. Never clear users' `localStorage`, delete
   branches or reset history as generic recovery.
 
 ## Read before the relevant work
