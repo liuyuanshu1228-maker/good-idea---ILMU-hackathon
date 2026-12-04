@@ -21,11 +21,13 @@ merged PRs are evidence of what was done, not permission to repeat it.
   and anything that reaches Vercel need the user's go-ahead in the current task:
   every push to `main` redeploys the live link the judges score (40%). A local
   commit authorizes no push.
-- Work on the owner's branch (`m1-pantry`, `m2-profile`, `m3-ai`, `m4-meals`)
-  or a task branch, and reach `main` through a PR someone else reviews. Merge `origin/main` into
+- Work on the owner's branch (P0: `m1-pantry`, `m2-profile`, `m3-ai`,
+  `m4-meals`; from P1: one branch per tier, `p1-…` to `p4-…`) or a task branch,
+  and reach `main` through a PR someone else reviews. Merge `origin/main` into
   an in-flight branch rather than rebasing it; these branches are shared.
-- Stay inside the file ownership in `docs/plans/2026-12-03-week-plan.md`. Touching another member's files
-  is fine when the task needs it, but say so in the commit message and PR.
+- Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`); do not split
+  a tier's work across members. A tier may touch any file it needs, but say so
+  in the commit message and PR when it changes another member's P0 area.
 - `lib/types.ts` is the team contract. Do not change a field's name, type or
   meaning without the user confirming the team was told. Adding an optional
   field is still a contract change: say so in the commit message and PR.
