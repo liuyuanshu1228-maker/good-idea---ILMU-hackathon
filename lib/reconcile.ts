@@ -12,6 +12,12 @@ const STAPLE = new Set([
 ]);
 
 const clean = (s: string) => s.trim().toLowerCase();
+
+// The AI sometimes writes "none" as an item ("buy": ["none", "onion"]); it must never reach the shopping list. EN / BM / 中文.
+const PLACEHOLDER = /^(none|nothing|nil|n\/a|na|no|-|–|—|tiada|tidak ada|tiada apa|无|没有|不用|无需)$/;
+const real = (s: string) => clean(s) !== "" && !PLACEHOLDER.test(clean(s));
+/** "leek (or spring onion)" and "leek" are the same thing to buy: compare without the bracketed part. */
+const sameThing = (s: string) => clean(s).replace(/\s*[(（][^)）]*[)）]/g, "").trim();
 export const isStaple = (s: string) => STAPLE.has(clean(s)) || STAPLE.has(foodKey(s));
 
 /** "Telur dadar bayam (Spinach Omelette)" → "Telur dadar bayam": the AI sometimes adds English in brackets. */
@@ -31,7 +37,8 @@ export function reconcileMeals(meals: Meal[], pantry: PantryItem[], lang: Lang =
     // "chicken thigh" vs pantry "chicken", "eggs" vs "egg": either name contains the other
     return names.some((p) => p.length >= 2 && n.length >= 2 && (p.includes(n) || n.includes(p)));
   };
-  const dedupe = (xs: string[]) => [...new Map(xs.map((x) => [clean(x), x])).values()];
+  // keep the first spelling of each thing
+  const dedupe = (xs: string[]) => [...new Map(xs.filter(real).reverse().map((x) => [sameThing(x), x])).values()].reverse();
 
   return meals.map((m) => {
     const uses = dedupe(m.uses.filter((u) => inPantry(u) && !isStaple(u)));
