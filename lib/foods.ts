@@ -69,7 +69,7 @@ const FOODS: string[][] = [
   ["butter", "mentega", "牛油", "黄油"],
   ["yogurt", "yogurt", "酸奶", "yoghurt"],
   // staples
-  ["rice", "beras", "米", "nasi", "白饭"],
+  ["rice", "beras", "米", "nasi", "白饭", "米饭", "大米", "白米饭", "nasi putih", "white rice", "cooked rice", "steamed rice"],
   ["bread", "roti", "面包"],
   ["noodles", "mi", "面", "mee", "面条"],
   ["rice vermicelli", "bihun", "米粉", "mihun"],

@@ -88,7 +88,8 @@ Hard rules:
    (e.g. "lose weight": aim for 350-550 kcal at lunch and dinner; "build muscle": 30 g+ protein per meal).
 9. "minutes" is the total time from starting to eating, including prep, in whole minutes.
 10. If the user states a mood, choose dishes that fit it, but a mood never overrides rules 1 to 3.
-11. Answer with JSON only, no markdown, in exactly this shape:
+11. Every meal must be a real dish with a protein or vegetables as its main part, never just plain or seasoned rice or noodles.
+12. Answer with JSON only, no markdown, in exactly this shape:
 {"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}],"nutrition":{"kcal":420,"protein":25,"carbs":45,"fat":14,"fibre":5,"sugar":6,"salt":1.5}}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
 ${oneMore ? "Exactly 1 meal, as the user asks below." : "Exactly 3 meals: breakfast, lunch, dinner."}`;
 
