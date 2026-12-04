@@ -2,6 +2,7 @@
 // Member 2: onboarding screen. Allergies, diet and goal. Saves after every tap.
 import { useEffect, useState, type FormEvent } from "react";
 import { useT } from "@/lib/i18n/useLang";
+import { REMOTE_EVENT } from "@/lib/syncSignal";
 import { CUISINES, EMPTY_PROFILE, loadProfile, saveProfile, type Diet, type Profile } from "@/lib/profile";
 import styles from "./profile.module.css";
 
@@ -46,6 +47,10 @@ export default function ProfileScreen() {
   useEffect(() => {
     setProfile(loadProfile());
     setLoaded(true);
+    // P1: the profile changed on another device and sync just downloaded it
+    const reload = () => setProfile(loadProfile());
+    window.addEventListener(REMOTE_EVENT, reload);
+    return () => window.removeEventListener(REMOTE_EVENT, reload);
   }, []);
 
   // Every change goes through here, so the profile is always saved.

@@ -81,8 +81,11 @@ Hard rules:
    Write 5 to 8 steps, NEVER fewer than 5, in every language. Each step says HOW MUCH (grams, cups, tbsp/tsp, cm), HOW HOT (low/medium/high heat),
    HOW LONG (seconds/minutes) and HOW TO TELL IT'S DONE ("until golden", "until no pink inside").
    Start each step with one fitting emoji in the "emoji" field (e.g. 🔪 🍳 🥄 🔥 ⏱️ ✨ 🍽️). Keep each step to 1 or 2 sentences.
-8. Answer with JSON only, no markdown, in exactly this shape:
-{"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}]}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
+8. Give a realistic nutrition estimate for ONE serving of the dish exactly as your steps make it (count the oil and sauces):
+   kcal, and grams of protein, carbs, fat, fibre, sugar and salt. Numbers only, no units. Match the user's goal
+   (e.g. "lose weight": aim for 350-550 kcal at lunch and dinner; "build muscle": 30 g+ protein per meal).
+9. Answer with JSON only, no markdown, in exactly this shape:
+{"meals":[{"slot":"breakfast","name":"...","emoji":"🍳","why":"one short sentence","minutes":15,"ingredients":["..."],"seasonings":["..."],"uses":["pantry item names used"],"missing":["items to buy"],"steps":[{"emoji":"🔪","text":"..."}],"nutrition":{"kcal":420,"protein":25,"carbs":45,"fat":14,"fibre":5,"sugar":6,"salt":1.5}}, {"slot":"lunch",...}, {"slot":"dinner",...}]}
 ${oneMore ? "Exactly 1 meal, as the user asks below." : "Exactly 3 meals: breakfast, lunch, dinner."}`;
 
   const user = `Today is ${today}.
@@ -117,7 +120,7 @@ export function buildTranslateMessages(meals: unknown[], lang: Lang) {
       role: "system" as const,
       content: `You translate recipe JSON for a Malaysian cooking app into ${LANGUAGE_NAME[lang]}.
 Translate every text value: "name", "why", "ingredients", "seasonings", "uses", "missing" and each step's "text".
-Keep JSON keys, "slot", "emoji", "minutes", numbers, amounts and the order of meals and steps exactly the same.
+Keep JSON keys, "slot", "emoji", "minutes", "nutrition", numbers, amounts and the order of meals and steps exactly the same.
 Use natural home-cooking words a Malaysian would use. No English in brackets.
 Answer with JSON only: {"meals":[ ...same number of meals... ]}`,
     },

@@ -1,5 +1,6 @@
 // Member 1 (Pantry): saves the pantry in the browser (localStorage).
-// P0 has no login and no database. Supabase replaces this in P1.
+// localStorage stays the working copy. P1: if the user signs in, components/sync/SyncAgent.tsx copies it to Supabase.
+import { signalSaved } from "./syncSignal";
 
 // TODO(day 1): when Member 4 adds lib/types.ts, delete this type and use:
 //   import type { PantryItem } from "./types";
@@ -45,11 +46,17 @@ export function loadPantry(): PantryItem[] {
   }
 }
 
-/** Save the whole pantry. Returns false if the browser refused (private mode, storage full). */
-export function savePantry(items: PantryItem[]): boolean {
+/**
+ * Save the whole pantry. Returns false if the browser refused (private mode, storage full).
+ * `quiet`: used by cloud sync when it writes what it just downloaded, so it isn't uploaded straight back.
+ */
+export function savePantry(items: PantryItem[], quiet = false): boolean {
   if (!inBrowser()) return false;
   try {
-    window.localStorage.setItem(PANTRY_KEY, JSON.stringify(items));
+    const next = JSON.stringify(items);
+    const same = window.localStorage.getItem(PANTRY_KEY) === next;
+    window.localStorage.setItem(PANTRY_KEY, next);
+    if (!quiet && !same) signalSaved();
     return true;
   } catch {
     return false;

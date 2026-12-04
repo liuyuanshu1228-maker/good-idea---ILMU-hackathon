@@ -22,6 +22,17 @@ export type Step = { emoji: string; text: string }; // { "🔪", "Dice the onion
 
 export type Slot = "breakfast" | "lunch" | "dinner";
 
+/** Per serving (1 person). Estimates, not lab values. Grams except kcal. (P1, see lib/nutrition.ts) */
+export type Nutrition = {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fibre: number;
+  sugar: number;
+  salt: number;
+};
+
 export type Meal = {
   slot: Slot;
   name: string; // "Spinach omelette"
@@ -33,6 +44,7 @@ export type Meal = {
   uses: string[]; // pantry items it uses
   missing: string[]; // items the user must buy
   steps: Step[];
+  nutrition?: Nutrition; // P1: optional, so plans saved before P1 still load
 };
 
 export type MealPlan = {

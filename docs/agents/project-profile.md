@@ -19,6 +19,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 - test: `npm test` → `tsx --test lib/*.test.mjs` (source: package.json scripts.test)
 - **check (the one command before a PR): `npm run check`** → test, `tsc --noEmit`, `next build` (source: package.json scripts.check)
 - real ILMU call: `npm run check:ilmu`, needs `ILMU_API_KEY` in `.env.local`, costs money (source: package.json, scripts/check-ilmu.ts)
+- real ILMU photo scan: `npm run check:scan [-- photo.jpg]`, one paid call (source: package.json, scripts/check-scan.ts) — P1, PR #6
 
 ## Layout
 - `app/`: pages `/`, `/pantry`, `/profile`; API `app/api/plan/route.ts` (source: app/)
@@ -30,10 +31,11 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 
 ## Environment
 - `ILMU_API_KEY`, `ILMU_MODEL` (default `ilmu-mini-v3.3`) (source: .env.example)
+- P1 (PR #6): optional `SCAN_BASE_URL`, `SCAN_API_KEY`, `SCAN_MODEL` (server-only); optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (source: .env.example)
 - Phone testing over Wi-Fi allowed by `allowedDevOrigins` (source: next.config.ts)
 
 ## Unknowns
 - Node version Vercel uses; `package.json` has no `engines` field
 - Whether Vercel builds preview links for pull requests
-- Whether the ILMU API accepts images (needed for P1 fridge scan)
+- ~~Whether the ILMU API accepts images~~: yes, `ilmu-mini-v3.3` (source: docs/evidence/2026-12-04-p1-ilmu-image-check.md)
 - No CI runs on pull requests yet
