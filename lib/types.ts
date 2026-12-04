@@ -1,4 +1,4 @@
-// The shared contract from README section 10. Everyone codes against these types.
+// The shared contract (explained in docs/architecture/overview.md). Everyone codes against these types.
 // Changing this file needs a message to the whole team first. (Keeper: Member 4.)
 
 export type PantryItem = {

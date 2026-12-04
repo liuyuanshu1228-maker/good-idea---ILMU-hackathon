@@ -1,0 +1,41 @@
+# Project profile
+
+verified: 5225434 (2026-12-04)
+
+Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagrees with this file, trust the repo and update this file.
+
+## What it is
+- Lettuce Eat: pantry → allergy-safe breakfast, lunch and dinner plan from ILMU AI, in English, Bahasa Melayu and 中文 (source: README.md)
+- Live link: https://lettuce-eat-eta.vercel.app, deployed by Vercel on every push to `main` (source: README.md, docs/plans/2026-12-03-week-plan.md)
+
+## Stack
+- Next.js 16 App Router, React 19, TypeScript strict (source: package.json, tsconfig.json)
+- Path alias `@/*` → repo root (source: tsconfig.json)
+- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts)
+
+## Commands
+- install: `npm ci` (source: package-lock.json)
+- dev: `npm run dev` (source: package.json scripts.dev)
+- test: `npm test` → `tsx --test lib/*.test.mjs` (source: package.json scripts.test)
+- **check (the one command before a PR): `npm run check`** → test, `tsc --noEmit`, `next build` (source: package.json scripts.check)
+- real ILMU call: `npm run check:ilmu`, needs `ILMU_API_KEY` in `.env.local`, costs money (source: package.json, scripts/check-ilmu.ts)
+- real ILMU photo scan: `npm run check:scan [-- photo.jpg]`, one paid call (source: package.json, scripts/check-scan.ts) — P1, PR #6
+
+## Layout
+- `app/`: pages `/`, `/pantry`, `/profile`; API `app/api/plan/route.ts` (source: app/)
+- `components/<area>/`: UI per owner area: pantry, profile, meals, ui, i18n (source: components/)
+- `lib/`: logic and tests (`*.test.mjs`); `lib/types.ts` is the data contract (source: lib/types.ts)
+- `lib/i18n/`: UI text in en, ms, zh (source: lib/i18n/index.ts)
+- `scripts/`: one-off tools (source: scripts/check-ilmu.ts)
+- `docs/`: intent, product, architecture, plans, evidence, progress, agents (source: README.md "Where things live")
+
+## Environment
+- `ILMU_API_KEY`, `ILMU_MODEL` (default `ilmu-mini-v3.3`) (source: .env.example)
+- P1 (PR #6): optional `SCAN_BASE_URL`, `SCAN_API_KEY`, `SCAN_MODEL` (server-only); optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (source: .env.example)
+- Phone testing over Wi-Fi allowed by `allowedDevOrigins` (source: next.config.ts)
+
+## Unknowns
+- Node version Vercel uses; `package.json` has no `engines` field
+- Whether Vercel builds preview links for pull requests
+- ~~Whether the ILMU API accepts images~~: yes, `ilmu-mini-v3.3` (source: docs/evidence/2026-12-04-p1-ilmu-image-check.md)
+- No CI runs on pull requests yet

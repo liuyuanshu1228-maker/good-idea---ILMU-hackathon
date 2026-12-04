@@ -32,7 +32,7 @@ export function daysLeft(expiresOn: string | null, today: string = todayISO()): 
   return Math.round((end - start) / DAY_MS);
 }
 
-/** 🔴 ≤2 days (or expired), 🟡 ≤5 days, 🟢 later, ⚪ no date. Rules from README P0. */
+/** 🔴 ≤2 days (or expired), 🟡 ≤5 days, 🟢 later, ⚪ no date. Rules from docs/product/product-plan.md (P0). */
 export function urgency(item: Pick<PantryItem, "expiresOn">, today: string = todayISO()): Urgency {
   const d = daysLeft(item.expiresOn, today);
   if (d === null) return "unknown";
