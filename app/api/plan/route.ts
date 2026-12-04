@@ -86,7 +86,9 @@ async function translate(
           const orig = meals[needAi[j]];
           const tr = parseMeals([{ ...(x as object), slot: orig.slot }])[0];
           // keep the original if the translation is broken, or somehow became unsafe
-          if (tr && !whyUnsafe(tr, profile)) out[needAi[j]] = reconcileMeals([{ ...tr, slot: orig.slot }], pantry, lang)[0];
+          // Numbers don't change with the language: always keep the original nutrition
+          const keep = { ...tr, slot: orig.slot, nutrition: orig.nutrition ?? tr?.nutrition };
+          if (tr && !whyUnsafe(tr, profile)) out[needAi[j]] = reconcileMeals([keep], pantry, lang)[0];
         });
         source = "ilmu";
       }

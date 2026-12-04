@@ -1,4 +1,5 @@
 // Member 3 (AI brain): never trust the AI's JSON. Check every field and fix what we can.
+import { parseNutrition } from "./nutrition";
 import type { Meal, Slot, Step } from "./types";
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
@@ -50,6 +51,7 @@ export function parseMeals(raw: unknown): Meal[] {
     const st = steps(o.steps);
     if (!slot || !name || st.length === 0 || bySlot.has(slot)) return;
     const minutes = Number(o.minutes);
+    const nutrition = parseNutrition(o.nutrition);
     bySlot.set(slot, {
       slot,
       name,
@@ -61,6 +63,7 @@ export function parseMeals(raw: unknown): Meal[] {
       uses: strList(o.uses),
       missing: strList(o.missing),
       steps: st,
+      ...(nutrition ? { nutrition } : {}),
     });
   });
   return SLOTS.flatMap((s) => (bySlot.has(s) ? [bySlot.get(s)!] : []));

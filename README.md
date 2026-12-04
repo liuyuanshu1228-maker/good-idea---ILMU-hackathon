@@ -2,7 +2,7 @@
 
 > **Snap your fridge, get healthy meals from what you already have, and stop throwing food away.**
 
-*ILMUcode "Jom Bina" 2026 · Status: **P0 done and live** (3 Dec 2026)*
+*ILMUcode "Jom Bina" 2026 · Status: **P0 live (3 Dec), P1 code done (4 Dec)***
 
 **🌐 Live app: https://lettuce-eat-eta.vercel.app**
 
@@ -11,9 +11,16 @@
 | Tier | State | What works |
 |---|---|---|
 | **P0** | ✅ Done 3 Dec, live | Profile (allergies, diet, goal, favourite cuisines) → Pantry (expiry colours, EN/BM/中文 names) → **Plan my day** with ILMU AI: breakfast, lunch, dinner from your pantry, allergy filter in code, detailed emoji steps, 🎲 swap dish, ➕ add dish, shopping list, switch language without losing the plan. Backup planner (14 recipes + one built from your pantry) if ILMU is down. |
-| P1 | Next (Fri 5 Dec) | Fridge photo scan, nutrition panel |
+| **P1** | ✅ Code done 4 Dec (branch `p1`) | 📸 **Fridge scan** (photo → AI lists food + estimated expiry → user checks and fixes → saved; foods you're allergic to start unticked). 📊 **Nutrition** per dish (kcal, protein, carbs, fat, fibre, sugar, salt) + today's total with a salt warning. 🛒 **"Bought"** on the shopping list puts the item in the pantry with an estimated expiry (undo works). 👤 **Login + cloud sync** (Supabase, email link, optional). |
+| P2 | Next | "I ate this" log, mood tabs, weekly dashboard |
 
 **Run it yourself:** `npm install`, copy `.env.example` to `.env.local` and add `ILMU_API_KEY`, then `npm run dev`. Check the key with `npm run check:ilmu`. Tests: `npm test`.
+
+**P1 checks before the demo:**
+1. `npm run check:scan` (or `npm run check:scan -- my-fridge.jpg` with a real photo). ✅ = ILMU reads images. ❌ HTTP 400 = this model can't; set `SCAN_MODEL` (or `SCAN_BASE_URL` / `SCAN_API_KEY` / `SCAN_MODEL` for another OpenAI-compatible vision model) in `.env.local` and on Vercel. No code change needed.
+2. **Login (optional):** create a free Supabase project → SQL Editor → paste and run `supabase/schema.sql` → Authentication → URL Configuration: set Site URL to the Vercel link and add `https://lettuce-eat-eta.vercel.app/account` (and `http://localhost:3000/account`) to Redirect URLs → copy Project URL + anon key into `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` on Vercel → redeploy. Without these the app works exactly as before (no 👤 button, data stays in the browser).
+
+**P1 design decisions:** the photo is never stored (sent to the AI once, then dropped), so no Supabase Storage. Sync uses one `user_state` row per user (pantry + profile as JSON, same shape as localStorage) instead of the separate tables in section 6: localStorage stays the working copy and the app still works offline; we add real tables when P2 needs history (meal logs). All nutrition numbers are shown as estimates.
 
 ---
 

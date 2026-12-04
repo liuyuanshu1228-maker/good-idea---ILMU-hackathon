@@ -1,0 +1,93 @@
+// P1 (Member 3): 📸 photo of a fridge / grocery bag → pantry items with ESTIMATED expiry dates.
+// Plain functions (no fetch here), so they're easy to test. The route is app/api/scan/route.ts.
+import { addDays, daysLeft, todayISO } from "./expiry";
+import { addToPantry } from "./foods";
+import type { ChatMessage } from "./ilmu";
+import { estimateExpiry } from "./shelfLife";
+import type { Lang, PantryItem } from "./types";
+
+/** A scanned item. `guessed` = the date is an estimate (always true unless the AI read a printed date). */
+export type ScannedItem = PantryItem & { guessed: boolean };
+
+export type ScanError = "no_key" | "bad_image" | "too_big" | "ai_failed" | "nothing_found";
+export type ScanResult = { items: ScannedItem[]; source: "ilmu" | "none"; error?: ScanError };
+
+const LANGUAGE_NAME: Record<Lang, string> = {
+  en: "English",
+  ms: "Bahasa Melayu (Malaysian Malay)",
+  zh: "Simplified Chinese (简体中文)",
+};
+
+// ~4 MB of base64. The browser shrinks photos to ~1280 px first (≈200–500 KB), so only a broken client hits this.
+export const MAX_IMAGE_CHARS = 4_000_000;
+const DATA_URL = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/** Is this a photo we're willing to send to the AI? */
+export function checkImage(x: unknown): "ok" | "bad_image" | "too_big" {
+  if (typeof x !== "string") return "bad_image";
+  if (x.length > MAX_IMAGE_CHARS) return "too_big";
+  return DATA_URL.test(x) ? "ok" : "bad_image";
+}
+
+export function buildScanMessages(image: string, lang: Lang, today: string = todayISO()): ChatMessage[] {
+  const system = `You help a student in Malaysia keep track of the food in their kitchen.
+You look at a photo of a fridge, a kitchen shelf, a table of groceries or a shopping bag, and list the FOOD you can see.
+
+Rules:
+1. Only list food and drinks you can actually see. Skip closed containers you can't see into, cleaning products and anything you're unsure about.
+2. "name": the everyday grocery name in ${LANGUAGE_NAME[lang]}, lowercase, singular, no brand (e.g. "egg", "spinach", "chicken breast", "milk").
+   One entry per kind of food: 6 eggs is ONE entry with qty "6".
+3. "qty": a rough amount in ${LANGUAGE_NAME[lang]} words or numbers ("6", "1 bunch", "500 g", "1 bottle"), or "" if you can't tell.
+4. "days_left": whole days from today (${today}) until it goes bad, kept the normal way (fridge for fresh food).
+   Judge by how fresh it looks. If you can read a printed expiry date, put it in "expires_on" as YYYY-MM-DD instead.
+5. "confidence": 0 to 1, how sure you are it's this food.
+6. At most 30 items. Answer with JSON only, no markdown:
+{"items":[{"name":"egg","qty":"6","days_left":14,"expires_on":null,"confidence":0.9}]}
+If you see no food at all, answer {"items":[]}.`;
+  return [
+    { role: "system", content: system },
+    {
+      role: "user",
+      content: [
+        { type: "text", text: "What food is in this photo?" },
+        { type: "image_url", image_url: { url: image, detail: "high" } },
+      ],
+    },
+  ];
+}
+
+const str = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
+
+/**
+ * Turn the AI's answer into pantry items. Drops unsure or broken entries and merges duplicates.
+ * Date: a printed date the AI read > the AI's days_left > our shelf-life table > no date.
+ */
+export function parseScan(raw: unknown, today: string = todayISO(), newId: () => string = () => crypto.randomUUID()): ScannedItem[] {
+  const list = Array.isArray(raw) ? raw : typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>).items : null;
+  if (!Array.isArray(list)) return [];
+  let out: ScannedItem[] = [];
+  for (const x of list.slice(0, 40)) {
+    if (typeof x !== "object" || x === null) continue;
+    const o = x as Record<string, unknown>;
+    const name = str(o.name, 60).toLowerCase();
+    if (!name) continue;
+    const conf = Number(o.confidence);
+    if (Number.isFinite(conf) && conf < 0.35) continue;
+
+    let expiresOn: string | null = null;
+    let guessed = true;
+    const printed = str(o.expires_on, 10);
+    const pd = /^\d{4}-\d{2}-\d{2}$/.test(printed) ? daysLeft(printed, today) : null;
+    const dl = Number(o.days_left);
+    if (pd !== null && pd >= -30 && pd <= 3650) {
+      expiresOn = printed;
+      guessed = false; // read from the label
+    } else if (o.days_left !== null && o.days_left !== "" && Number.isFinite(dl) && dl >= 0) {
+      expiresOn = addDays(today, Math.min(Math.round(dl), 365));
+    } else {
+      expiresOn = estimateExpiry(name, today);
+    }
+    out = addToPantry(out, { id: newId(), name, qty: str(o.qty, 30), addedOn: today, expiresOn, guessed });
+  }
+  return out.slice(0, 30);
+}

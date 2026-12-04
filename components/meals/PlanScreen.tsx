@@ -6,11 +6,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { todayISO } from "@/lib/expiry";
+import { addToPantry } from "@/lib/foods";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { hasProfile, loadProfile } from "@/lib/profile";
-import { loadPantry } from "@/lib/storage";
+import { sumNutrition } from "@/lib/nutrition";
+import { estimateExpiry } from "@/lib/shelfLife";
+import { loadPantry, newId, savePantry } from "@/lib/storage";
+import { REMOTE_EVENT } from "@/lib/syncSignal";
 import type { Lang, Meal, MealPlan, Slot } from "@/lib/types";
 import s from "./meals.module.css";
+import { DayTotal, NutritionBadge, NutritionTable } from "./NutritionPanel";
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
 const PLAN_KEY = "lettuce.plan";
@@ -23,6 +28,7 @@ type Saved = {
   bySlot: Record<Slot, Meal[]>;
   seen: Record<Slot, string[]>; // every dish name shown today, so 🎲 doesn't bring one back
   other?: Partial<Record<Lang, Record<Slot, Meal[]>>>; // the same plan already translated, so switching back is instant
+  bought?: Record<string, string | null>; // shopping item → id of the pantry row it made (null = merged into an existing row)
 };
 
 const emptySlots = <T,>(f: () => T): Record<Slot, T> => ({ breakfast: f(), lunch: f(), dinner: f() });
@@ -65,6 +71,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null); // "lunch:0" rerolling, "lunch:add" adding
   const [open, setOpen] = useState<string | null>(null);
+  const [openNutri, setOpenNutri] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [pantryEmpty, setPantryEmpty] = useState(false);
   const [noProfile, setNoProfile] = useState(false);
@@ -80,6 +87,12 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     setPlan(load());
     setPantryEmpty(loadPantry().length === 0);
     setNoProfile(!hasProfile());
+    const reload = () => {
+      setPantryEmpty(loadPantry().length === 0);
+      setNoProfile(!hasProfile());
+    };
+    window.addEventListener(REMOTE_EVENT, reload);
+    return () => window.removeEventListener(REMOTE_EVENT, reload);
   }, []);
 
   const update = (next: Saved) => {
@@ -170,7 +183,36 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     update({ ...plan, other: undefined, bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) } });
   }
 
+  /** 🛒 "Bought": put the item in the pantry with an estimated expiry date. */
+  function buy(names: string[]) {
+    if (!plan) return;
+    const today = todayISO();
+    let pantry = loadPantry();
+    const bought = { ...plan.bought };
+    for (const name of names) {
+      if (name in bought) continue;
+      const item = { id: newId(), name: name.trim().toLowerCase(), qty: "", addedOn: today, expiresOn: estimateExpiry(name, today) };
+      pantry = addToPantry(pantry, item);
+      // Same food, same date already in the pantry: it merged into that row, so there's nothing to undo later
+      bought[name] = pantry.some((p) => p.id === item.id) ? item.id : null;
+    }
+    savePantry(pantry);
+    setPantryEmpty(pantry.length === 0);
+    update({ ...plan, bought });
+  }
+
+  function unbuy(name: string) {
+    if (!plan?.bought || !(name in plan.bought)) return;
+    const id = plan.bought[name];
+    if (id) savePantry(loadPantry().filter((p) => p.id !== id));
+    const bought = { ...plan.bought };
+    delete bought[name];
+    update({ ...plan, bought });
+  }
+
   const all = plan ? SLOTS.flatMap((sl) => plan.bySlot[sl]) : [];
+  const total = sumNutrition(all.map((m) => m.nutrition));
+  const bought = plan?.bought ?? {};
   const shopping = [...new Set(all.flatMap((m) => m.missing))];
   const removedNames = plan ? [...new Map(plan.removed.map((r) => [r.name, r])).values()] : [];
 
@@ -223,6 +265,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                       <span className={s.meta}>
                         ⏱️ {m.minutes} {t("meals.min")}
                       </span>
+                      <NutritionBadge n={m.nutrition} />
                     </div>
                     <button
                       className={`${s.dice} ${rolling ? s.rolling : ""}`}
@@ -243,12 +286,18 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                     <button className={s.ghost} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
                       {open === id ? t("meals.hide") : t("meals.howToCook")}
                     </button>
+                    {m.nutrition && (
+                      <button className={s.ghost} onClick={() => setOpenNutri(openNutri === id ? null : id)} aria-expanded={openNutri === id}>
+                        {t("meals.nutrition")}
+                      </button>
+                    )}
                     {plan.bySlot[slot].length > 1 && (
                       <button className={s.ghost} onClick={() => removeDish(slot, i)} disabled={busy !== null}>
                         ✕ {t("meals.remove")}
                       </button>
                     )}
                   </div>
+                  {openNutri === id && m.nutrition && <NutritionTable n={m.nutrition} note={t("meals.perServing")} />}
                   {open === id && (
                     <ol className={s.steps}>
                       {m.steps.map((st, j) => (
@@ -267,15 +316,42 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
           </section>
         ))}
 
+      {plan && <DayTotal total={total} />}
+
       {plan && (
         <section className={`${s.card} ${s.shop}`}>
           <strong>{t("meals.shopping")}</strong>
           {shopping.length ? (
-            <ul>
-              {shopping.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
+            <>
+              <p className={s.nutriNote}>{t("meals.shoppingHint")}</p>
+              <ul className={s.shopList}>
+                {shopping.map((x) => {
+                  const done = x in bought;
+                  return (
+                    <li key={x} className={done ? s.done : ""}>
+                      <span className={s.shopName}>{x}</span>
+                      {done ? (
+                        <>
+                          <span className={s.meta}>✓ {t("meals.inPantry")}</span>
+                          <button className={s.mini} onClick={() => unbuy(x)}>
+                            {t("meals.undo")}
+                          </button>
+                        </>
+                      ) : (
+                        <button className={s.mini} onClick={() => buy([x])}>
+                          {t("meals.bought")}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {shopping.some((x) => !(x in bought)) && (
+                <button className={`${s.ghost} ${s.addBtn}`} onClick={() => buy(shopping)}>
+                  {t("meals.boughtAll")}
+                </button>
+              )}
+            </>
           ) : (
             <p className={s.line}>{t("meals.nothingToBuy")}</p>
           )}
