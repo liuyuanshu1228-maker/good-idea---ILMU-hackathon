@@ -4,12 +4,21 @@
 
 This is the canonical repository contract for AI agents working on Lettuce Eat.
 The references below are delegated rules: read the sections that apply to the
-task before acting, not every file on every task. `docs/product/` owns the
-product plan (tiers P0–P4) and risks; `docs/architecture/overview.md` owns the
-stack and data flow; `docs/plans/` owns the timeline and who owns what;
-`lib/types.ts` owns the data contract; the README **Status** table owns current
-state; `docs/agents/project-profile.md` lists commands and facts. Older commits and
-merged PRs are evidence of what was done, not permission to repeat it.
+task before acting, not every file on every task. When sources disagree: the
+user's current request, then this file, then the owning doc below. If a doc
+disagrees with the repo, trust the repo and report the drift.
+
+Owners: `docs/product/` owns scope (tiers P0–P4) and risks; confirmed R-numbers
+in `docs/intent/` own a feature's requirements (proposed items are not
+requirements); `docs/architecture/overview.md` owns the stack and data flow;
+`lib/types.ts` owns the data contract; `docs/plans/` owns the timeline and
+owners; the README Status table owns what is live; the latest
+`docs/progress/` note owns work in flight. `docs/agents/project-profile.md`
+lists facts and commands, never permission.
+
+Older commits, merged PRs and dated files in `docs/progress/` and
+`docs/evidence/` are evidence for their date, not current instructions or
+permission to repeat them.
 
 ## Always apply
 
