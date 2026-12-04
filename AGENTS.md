@@ -123,11 +123,12 @@ Commands and what they run: `docs/agents/project-profile.md`.
 
 ## Maintaining guidance
 
-Keep only cross-cutting safeguards and routes here. Product decisions, risks and
-timeline stay in `docs/`; the data contract stays in `lib/types.ts`; current
-state stays in the README Status table, updated when a tier is done; session
-hand-offs go in `docs/progress/`. Do not add session notes, build logs or long file lists. When a rule moves, update every
-place that points to it in the same commit.
+Keep only cross-cutting safeguards and routes here; everything else lives with
+its owner (see Authority and scope). No session notes, build logs or long file
+lists. When a rule moves, update every place that points to it in the same
+commit; `npm run check` fails if this file names a path that no longer exists.
+When the same mistake happens twice, add the smallest rule that prevents it to
+the doc that owns that area, and here only if it is cross-cutting.
 
 Agent-facing guidance uses English prose. `CLAUDE.md` only imports this file;
 keep rules here, not there.
