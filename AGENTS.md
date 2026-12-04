@@ -13,10 +13,11 @@ in `docs/intent/` own a feature's requirements (proposed items are not
 requirements); `docs/architecture/overview.md` owns the stack and data flow;
 `lib/types.ts` owns the data contract; `docs/plans/` owns the timeline and
 owners; the README Status table owns what is live; the latest
-`docs/progress/` note owns work in flight. `docs/agents/project-profile.md`
-lists facts and commands, never permission.
+`docs/progress/` note owns the current state, and its "Next" list is a
+suggestion, not permission. `docs/agents/project-profile.md` lists facts and
+commands, never permission.
 
-Older commits, merged PRs and dated files in `docs/progress/` and
+Older commits, merged PRs and other dated files in `docs/progress/` and
 `docs/evidence/` are evidence for their date, not current instructions or
 permission to repeat them.
 
@@ -26,24 +27,25 @@ permission to repeat them.
   implementation. Authorized changes continue through local edits,
   proportionate checks and a normal commit without asking again for routine,
   non-destructive work.
-- Preserve unrelated changes and user data. Pushing, opening or merging a PR,
-  and anything that reaches Vercel need the user's go-ahead in the current task:
-  every push to `main` redeploys the live link the judges score (40%). A local
-  commit authorizes no push. So do deleting data, writing to a live Supabase
-  project, paid API calls and messaging anyone. A go-ahead covers only the
-  action it names, not later ones.
+- Preserve unrelated changes and user data. These need the user's go-ahead in
+  the current task: pushing, opening or merging a PR, anything that reaches
+  Vercel (every push to `main` redeploys the live link the judges score, 40%),
+  deleting data, writing to a live Supabase project, a Supabase schema change,
+  paid API calls and messaging anyone. A local commit authorizes no push, and a
+  go-ahead covers only the action it names, not later ones.
 - Before every push, run the docs check in `docs/agents/docs-sync.md` and tell
-  the developer the result in one line; put that line in the PR description.
-- Work on the owner's branch (P0: `m1-pantry`, `m2-profile`, `m3-ai`,
-  `m4-meals`; from now on: one branch per tier, `p0-…` to `p4-…`) or a task branch,
-  and reach `main` through a PR someone else reviews. Merge `origin/main` into
-  an in-flight branch rather than rebasing it; these branches are shared.
+  the developer the result in one line.
+- Work on a branch named after its tier (`p1` or `p1-<topic>`, likewise `p0`
+  to `p4`) or a task branch, and reach `main` through a PR someone else
+  reviews. Merge `origin/main` into an in-flight branch rather than rebasing
+  it; these branches are shared.
 - Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`); do not split
-  a tier's work across members. A tier may touch any file it needs; when it
-  changes `lib/allergy.ts` or `lib/types.ts`, say so in the PR description.
+  a tier's work across members. A tier may touch any file it needs.
 - `lib/types.ts` is the team contract. Do not change a field's name, type or
-  meaning without the user confirming the team was told. Adding an optional
-  field is still a contract change: say so in the commit message and PR.
+  meaning without the user confirming the team was told; adding an optional
+  field is still a contract change.
+- A PR description states: the docs check line; any change to `lib/allergy.ts`
+  or `lib/types.ts`; any contract change (also in the commit message).
 - Allergy and diet safety is enforced **in code** (`filterUnsafe` / `whyUnsafe`
   in `lib/allergy.ts`) after every AI answer, including reroll, add-a-dish and
   translate, and the backup planner must pass the same filter. Never weaken the
@@ -57,8 +59,7 @@ permission to repeat them.
   browser, a `NEXT_PUBLIC_*` variable, a log line, a commit or chat. Never commit
   `.env.local`; add new variables to `.env.example` with a comment.
 - Fridge photos, profiles and allergy data are private: no public storage, no
-  logging them. A Supabase schema change or data deletion needs the user's
-  go-ahead. Until Supabase is verified on the live link, the `localStorage`
+  logging them. Until Supabase is verified on the live link, the `localStorage`
   path keeps working and users keep their saved pantry and profile.
 - UI text, AI output and `lib/mockPlan.ts` come in `en`, `ms` and `zh` via
   `useT()`, never hard-coded (header of `lib/i18n/index.ts`); JSON keys and
@@ -75,8 +76,7 @@ permission to repeat them.
   report the gap; do not silently fall back.
 - A check your change breaks is fixed in the same branch and PR. Failures that
   already happen on `origin/main` are reported, not silently folded in.
-- Report what you did not run. `npm test` and `npm run build` prove code paths,
-  not that the live link works on a phone or that ILMU answers well.
+- Report what you did not run. `npm run check` proves code paths, not that the live link works on a phone or that ILMU answers well.
 - Decisions, specs, plans and evidence go in `docs/` (see the folder READMEs),
   not only in chat. A new tier or big feature (such as P1 fridge scan) needs a
   `docs/intent/` file the owner confirmed by R-numbers before any code. At the
@@ -117,7 +117,7 @@ only the references the current task needs.
 | `npm run check` | Before reporting done and before a PR | The one project check: AGENTS.md paths, tests, type check, build |
 | `npm run check:ilmu` | After changing the prompt, ILMU call or parsing | Only with the user's go-ahead: three real, paid calls. Never print the key |
 | `npm run dev` + built-in browser | UI changes | Check the mobile layout and all three languages |
-| Live link on a phone | After a merge to `main` | Make one plan; the Vercel build can differ from the local one |
+| Live link at phone size in the built-in browser | After a merge to `main` | Make one plan; the Vercel build can differ from the local one. A real phone is the developer's check: report it as not run |
 
 Commands and what they run: `docs/agents/project-profile.md`.
 
