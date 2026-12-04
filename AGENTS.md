@@ -26,8 +26,8 @@ merged PRs are evidence of what was done, not permission to repeat it.
   and reach `main` through a PR someone else reviews. Merge `origin/main` into
   an in-flight branch rather than rebasing it; these branches are shared.
 - Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`); do not split
-  a tier's work across members. A tier may touch any file it needs, but say so
-  in the commit message and PR when it changes another member's P0 area.
+  a tier's work across members. A tier may touch any file it needs; when it
+  changes `lib/allergy.ts` or `lib/types.ts`, say so in the PR description.
 - `lib/types.ts` is the team contract. Do not change a field's name, type or
   meaning without the user confirming the team was told. Adding an optional
   field is still a contract change: say so in the commit message and PR.
