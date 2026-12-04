@@ -7,7 +7,8 @@ import { todayISO } from "@/lib/expiry";
 import { foodName } from "@/lib/foods";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { loadProfile } from "@/lib/profile";
-import type { ScanResult, ScannedItem } from "@/lib/scan";
+import { VAGUE_CHOICES, vagueKind, type ScanResult, type ScannedItem } from "@/lib/scan";
+import { estimateExpiry } from "@/lib/shelfLife";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import type { PantryItem } from "@/lib/storage";
 import styles from "./pantry.module.css";
@@ -36,7 +37,8 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
     if (!r) return null;
     const key = r.kind === "allergy" ? `profile.${r.group}` : `profile.diet_${r.group}`;
     const word = t(key);
-    return t("pantry.scanNotForYou", { why: word === key ? r.group : word });
+    const label = word === key ? r.group : word;
+    return r.kind === "allergy" ? t("pantry.scanNotForYou", { why: label }) : t("pantry.scanNotDiet", { diet: label });
   }
 
   async function onFile(file: File | undefined) {
@@ -63,7 +65,8 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
       }
       const rows = data.items.map((i) => {
         const warn = warning(i.name);
-        return { ...i, keep: !warn, warn }; // food you can't eat starts unticked
+        // Food you can't eat, and "meat" we can't check yet, start unticked
+        return { ...i, keep: !warn && !i.vague, warn };
       });
       setState({ kind: "review", preview: image, rows });
     } catch {
@@ -77,16 +80,32 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
     setState({ ...state, rows });
   }
 
+  /** The user typed a new name: check it again for allergies and for "meat"-style vague names. */
+  function rename(i: number, name: string) {
+    const vague = vagueKind(name) ?? undefined;
+    edit(i, { name, warn: warning(name), vague });
+  }
+
+  /** "Which meat?" → chicken: real name in the user's language, its usual shelf life, then re-check allergies/halal. */
+  function choose(i: number, key: string) {
+    if (state.kind !== "review") return;
+    const r = state.rows[i];
+    const name = foodName(key, lang);
+    const warn = warning(name);
+    const expiresOn = r.guessed ? estimateExpiry(key, r.addedOn) : r.expiresOn;
+    edit(i, { name, vague: undefined, warn, keep: !warn, expiresOn });
+  }
+
   function save() {
     if (state.kind !== "review") return;
-    const keep = state.rows.filter((r) => r.keep && r.name.trim());
+    const keep = state.rows.filter((r) => r.keep && r.name.trim() && !r.vague);
     onAdd(keep.map(({ id, name, qty, addedOn, expiresOn }) => ({ id, name: name.trim().toLowerCase(), qty: qty.trim(), addedOn, expiresOn })));
     setAdded(keep.length);
     setState({ kind: "idle" });
   }
 
   const pick = () => input.current?.click();
-  const count = state.kind === "review" ? state.rows.filter((r) => r.keep && r.name.trim()).length : 0;
+  const count = state.kind === "review" ? state.rows.filter((r) => r.keep && r.name.trim() && !r.vague).length : 0;
 
   return (
     <section className={`${styles.card} ${styles.scan}`}>
@@ -132,11 +151,12 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
           </div>
           <ul className={styles.scanList}>
             {state.rows.map((r, i) => (
-              <li key={r.id} className={`${styles.scanRow} ${r.keep ? "" : styles.off}`}>
+              <li key={r.id} className={`${styles.scanRow} ${r.keep || r.vague ? "" : styles.off}`}>
                 <input
                   type="checkbox"
                   className={styles.tick}
-                  checked={r.keep}
+                  checked={r.keep && !r.vague}
+                  disabled={Boolean(r.vague)}
                   onChange={(e) => edit(i, { keep: e.target.checked })}
                   aria-label={foodName(r.name, lang)}
                 />
@@ -146,7 +166,7 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
                       className={styles.input}
                       value={r.name}
                       maxLength={60}
-                      onChange={(e) => edit(i, { name: e.target.value, warn: warning(e.target.value) })}
+                      onChange={(e) => rename(i, e.target.value)}
                       aria-label={t("pantry.item")}
                     />
                     <input
@@ -168,6 +188,18 @@ export default function ScanCard({ onAdd }: { onAdd: (items: PantryItem[]) => vo
                     />
                     {r.expiresOn && <span className={styles.meta}>{r.guessed ? t("pantry.scanGuess") : t("pantry.scanLabel")}</span>}
                   </label>
+                  {r.vague && (
+                    <div className={styles.which}>
+                      <p className={styles.warn}>{t(`pantry.scanWhich_${r.vague}`)}</p>
+                      <div className={styles.chips}>
+                        {VAGUE_CHOICES[r.vague].map((k) => (
+                          <button key={k} type="button" className={styles.chip} onClick={() => choose(i, k)}>
+                            {foodName(k, lang)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {r.warn && <p className={styles.warn}>{r.warn}</p>}
                 </div>
               </li>

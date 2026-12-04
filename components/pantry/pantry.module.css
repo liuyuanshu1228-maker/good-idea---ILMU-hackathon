@@ -128,3 +128,4 @@
 .scanActions { display: flex; gap: 8px; flex-wrap: wrap; }
 .scanActions .btn { flex: 1; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.which { display: grid; gap: 6px; }

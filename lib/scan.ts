@@ -6,8 +6,34 @@ import type { ChatMessage } from "./ilmu";
 import { estimateExpiry } from "./shelfLife";
 import type { Lang, PantryItem } from "./types";
 
-/** A scanned item. `guessed` = the date is an estimate (always true unless the AI read a printed date). */
-export type ScannedItem = PantryItem & { guessed: boolean };
+/** "meat" is not enough: halal, allergies and translations need to know WHICH meat. */
+export type VagueKind = "meat" | "vegetable" | "fruit";
+
+/**
+ * A scanned item. `guessed` = the date is an estimate (always true unless the AI read a printed date).
+ * `vague` = the AI only said "meat" / "vegetable" / "fruit": the review screen asks the user which one.
+ */
+export type ScannedItem = PantryItem & { guessed: boolean; vague?: VagueKind };
+
+const VAGUE: Record<VagueKind, string[]> = {
+  meat: ["meat", "raw meat", "meats", "daging", "daging mentah", "肉", "生肉", "肉类"],
+  vegetable: ["vegetable", "vegetables", "veg", "greens", "leafy greens", "sayur", "sayuran", "sayur-sayuran", "蔬菜", "青菜"],
+  fruit: ["fruit", "fruits", "buah", "buah-buahan", "水果"],
+};
+
+/** What the user can pick from, as food keys (lib/foods.ts), so they translate and the allergy check knows them. */
+export const VAGUE_CHOICES: Record<VagueKind, string[]> = {
+  meat: ["chicken", "beef", "pork", "mutton", "fish"],
+  vegetable: ["spinach", "cabbage", "lettuce", "choy sum", "broccoli", "kangkung"],
+  fruit: ["apple", "orange", "banana", "mango", "papaya"],
+};
+
+/** "meat" → "meat"; "chicken" → null. */
+export function vagueKind(name: string): VagueKind | null {
+  const n = name.trim().toLowerCase();
+  for (const k of Object.keys(VAGUE) as VagueKind[]) if (VAGUE[k].includes(n)) return k;
+  return null;
+}
 
 export type ScanError = "no_key" | "bad_image" | "too_big" | "ai_failed" | "nothing_found";
 export type ScanResult = { items: ScannedItem[]; source: "ilmu" | "none"; error?: ScanError };
@@ -64,7 +90,9 @@ const str = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice
 
 /**
  * Turn the AI's answer into pantry items. Drops unsure or broken entries and merges duplicates.
- * Date: a printed date the AI read > the AI's days_left > our shelf-life table > no date.
+ * Date: a printed date the AI read > our shelf-life table (lib/shelfLife.ts) > the AI's days_left > no date.
+ * The table comes before the AI because real tests showed the AI gives almost everything "7 days"
+ * (carrots and spinach alike), which would hide what really needs cooking first.
  */
 export function parseScan(raw: unknown, today: string = todayISO(), newId: () => string = () => crypto.randomUUID()): ScannedItem[] {
   const list = Array.isArray(raw) ? raw : typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>).items : null;
@@ -86,14 +114,15 @@ export function parseScan(raw: unknown, today: string = todayISO(), newId: () =>
     if (pd !== null && pd >= -30 && pd <= 3650) {
       expiresOn = printed;
       guessed = false; // read from the label
-    } else if (o.days_left !== null && o.days_left !== "" && Number.isFinite(dl) && dl >= 0) {
-      expiresOn = addDays(today, Math.min(Math.round(dl), 365));
     } else {
       expiresOn = estimateExpiry(name, today);
+      if (expiresOn === null && o.days_left !== null && o.days_left !== "" && Number.isFinite(dl) && dl >= 0)
+        expiresOn = addDays(today, Math.min(Math.round(dl), 365)); // a food our table doesn't know
     }
     // "several", "some", "一些": not an amount we can add up or show usefully, so leave it empty for the user
     const qty = /\d/.test(str(o.qty, 30)) ? str(o.qty, 30) : "";
-    out = addToPantry(out, { id: newId(), name, qty, addedOn: today, expiresOn, guessed });
+    const vague = vagueKind(name);
+    out = addToPantry(out, { id: newId(), name, qty, addedOn: today, expiresOn, guessed, ...(vague ? { vague } : {}) });
   }
   return out.slice(0, 30);
 }
