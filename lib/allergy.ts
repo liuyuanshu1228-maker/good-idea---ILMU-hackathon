@@ -7,7 +7,7 @@
 
 import type { Diet, Profile } from "./profile";
 
-/** The parts of a Meal the filter reads. Matches the Meal type in the README contract. */
+/** The parts of a Meal the filter reads. Matches the Meal type in lib/types.ts. */
 export type CheckableMeal = {
   name: string;
   ingredients?: string[];
@@ -183,13 +183,13 @@ export function whyUnsafe(meal: CheckableMeal, profile: Pick<Profile, "allergies
   return null;
 }
 
-/** English sentence for logs and the README contract's `removed[].reason`. The UI can translate from `Reason`. */
+/** English sentence for logs and MealPlan `removed[].reason` (lib/types.ts). The UI can translate from `Reason`. */
 export function reasonText(r: Reason): string {
   return r.kind === "allergy" ? `contains ${r.word} (${r.group} allergy)` : `contains ${r.word} (not ${r.group})`;
 }
 
 /**
- * The function from the README contract: split meals into safe ones and removed ones.
+ * The contract function (see lib/types.ts): split meals into safe ones and removed ones.
  * Member 3 calls this in /api/plan after ILMU answers, before sending the plan to the phone.
  */
 export function filterUnsafe<T extends CheckableMeal>(

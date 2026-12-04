@@ -1,0 +1,93 @@
+# Product plan
+
+Owner of: the name, the real user, and what we build in which order (P0–P4). Moved from README on 4 Dec 2026.
+
+## The name
+
+We considered five funny English names:
+
+| Name | The joke | Verdict |
+|---|---|---|
+| **Lettuce Eat** 🥬 | "Let us eat", but with lettuce | ✅ **Picked** |
+| Kale Me Maybe | A pun on the pop song "Call Me Maybe" | Funny, but long and the joke is about a song, not the app |
+| The Fridge Whisperer | The app "talks" to your fridge | Good, but sounds like a fridge repair service |
+| Expiry Date Night | Dinner from food that's about to expire | Clever, but sounds like a dating app |
+| Use It Or Lose It | Use the food before it goes bad | Clear, but it's a saying, not a name |
+
+**Why Lettuce Eat:** it's short, easy to say, the pun is obvious in one second, and it says exactly what the app does: help you eat (healthy). Tagline: *"Lettuce eat what's in your fridge."*
+
+---
+
+## The real user
+
+> ⚠️ **TO FILL IN (Isaac):** The rules need a real person and proof that they used the app.
+
+- **Who:** `[NAME]`, `[AGE]`, `[e.g. a busy uni student at Monash Malaysia who lives in a rented room / shared house]`
+- **How we know them:** `[e.g. housemate / sibling / course mate]`
+- **Their real problem (in their words):** `"[e.g. I buy vegetables, forget them, and they rot. Then I just order GrabFood.]"`
+- **Allergies / diet:** `[e.g. none / peanuts / halal / vegetarian]`
+- **Proof of use we will collect:** screenshots of their account, a short clip of them scanning their own fridge, and a one-line quote after 3 days.
+
+**The problem we solve:** students and young workers buy groceries, forget what they have, let food expire, and then spend money on delivery. They also don't know what healthy meal they can cook from the random things left in the fridge.
+
+---
+
+## Features, in priority order
+
+### 🥇 P0: Core loop (target: Thu 4 Dec night)
+
+| Feature | What the user does | What the app does |
+|---|---|---|
+| **Pantry list** ✏️ | Types in ingredients (name, amount, expiry date) | Saves them; sorts "use soon" first (🔴 ≤2 days, 🟡 ≤5 days, 🟢 later) |
+| **Allergy & diet profile** 🚫🥜 | Short onboarding: allergies, halal, vegetarian, goal | Blocked ingredients are filtered **in code**, never suggested |
+| **Today's meals** 🍳🍱🍲 | Taps "Plan my day" | ILMU suggests **breakfast, lunch and dinner** from the pantry, expiring items first |
+| **Cute cooking steps** 👩‍🍳 | Taps "How to cook" | Step-by-step with emoji ("🔪 Dice the onion", "🍳 Fry until golden ✨") |
+
+**If we stop here, the product is:** *"Tell me what's in my fridge and I'll tell you 3 safe meals to cook today, with steps."* Already useful on its own.
+
+### 🥈 P1: The wow + health (target: Fri 5 Dec) → **this is our MVP**
+
+| Feature | What it adds |
+|---|---|
+| **Fridge scan** 📸 | Photo of fridge or grocery bag → AI fills the pantry with ingredients and **estimated expiry dates**; the user fixes mistakes (P0 typing stays as the backup) |
+| **Nutrition panel** 📊 | kcal, protein, carbs, fat, fibre, sugar, salt per serving for each dish |
+| **Missing ingredients list** 🛒 | One shopping list for the chosen meals; "I bought it" adds items back to the pantry |
+
+**If we stop here, the product is:** *"Snap your fridge → 3 healthy meals with nutrition → shopping list for what's missing."* This is the full story we demo.
+
+### 🥉 P2: Habit tracking (target: Sat 6 Dec)
+
+| Feature | What it adds |
+|---|---|
+| **"I ate this" log** 📝 | Today's calories and nutrients add up on the home screen |
+| **Mood tabs** 😴🌿🔥 | Lazy / light / craving filters on the meal plan (from the design reference) |
+| **Weekly dashboard** 📈 | Calories per day, meals cooked at home, food used before it expired |
+
+**If we stop here, the product is:** a daily healthy-eating habit tool, not just a one-time recipe finder.
+
+### 🏅 P3: Connect the outside world (Sun 7 Dec, only if P0–P2 are stable)
+
+| Feature | What it adds |
+|---|---|
+| **Recipe videos** 🎥 | YouTube Data API: "how to cook {dish}", top video embedded |
+| **Where to buy** 🛍️ | Google Places: nearest grocery shops, opens the route in Google Maps |
+| **Dine-out mode** 🍽️ | Google Places: healthy places nearby when the user doesn't want to cook |
+| **Monthly view** 📅 | Same dashboard, month range |
+
+### 🔮 P4: Future (Sun 7 Dec）
+
+- 🏋️ **Workout suggestions** from a goal the user picks (e.g. "stronger triceps", "lose 3 kg"), plus calories burned in the dashboard.
+- 🏃 **Body-shape camera** (see `docs/product/risks-and-decisions.md` before building this).
+- 😴 **Sleep and wake reminders** as a proper mobile app with real alarms.
+- 🗣️ Voice logging in Malay / English / Chinese via ILMU ("I ate nasi lemak for lunch").
+
+### What the product looks like at each cutoff
+
+| We stop after | Live product | Demo still works? |
+|---|---|---|
+| P0 | Type pantry → 3 allergy-safe meals with cute steps | ✅ Yes, short demo |
+| P1 | + photo scan, nutrition, shopping list | ✅ Full demo story |
+| P2 | + daily log, moods, weekly chart | ✅ Shows real-user habit data |
+| P3 | + videos, maps, shops | ✅ Bonus scenes |
+
+**Design reference:** the food recommendation logic from Isaac's [Restaurant Simulator](https://github.com/isaacgit1234/Restaurant_Simulator) (AI-based menu recommendations).

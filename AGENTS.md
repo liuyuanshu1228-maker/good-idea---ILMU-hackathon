@@ -4,9 +4,11 @@
 
 This is the canonical repository contract for AI agents working on Lettuce Eat.
 The references below are delegated rules: read the sections that apply to the
-task before acting, not every file on every task. `README.md` owns the product
-plan (tiers P0–P4, risks, timeline, who owns what); `lib/types.ts` owns the data
-contract; the README **Status** table owns current state. Older commits and
+task before acting, not every file on every task. `docs/product/` owns the
+product plan (tiers P0–P4) and risks; `docs/architecture/overview.md` owns the
+stack and data flow; `docs/plans/` owns the timeline and who owns what;
+`lib/types.ts` owns the data contract; the README **Status** table owns current
+state; `docs/agents/project-profile.md` lists commands and facts. Older commits and
 merged PRs are evidence of what was done, not permission to repeat it.
 
 ## Always apply
@@ -20,13 +22,13 @@ merged PRs are evidence of what was done, not permission to repeat it.
   every push to `main` redeploys the live link the judges score (40%). A local
   commit authorizes no push.
 - Work on the owner's branch (`m1-pantry`, `m2-profile`, `m3-ai`, `m4-meals`)
-  and reach `main` through a PR someone else reviews. Merge `origin/main` into
+  or a task branch, and reach `main` through a PR someone else reviews. Merge `origin/main` into
   an in-flight branch rather than rebasing it; these branches are shared.
-- Stay inside the file ownership in README §10. Touching another member's files
+- Stay inside the file ownership in `docs/plans/2026-12-03-week-plan.md`. Touching another member's files
   is fine when the task needs it, but say so in the commit message and PR.
 - `lib/types.ts` is the team contract. Do not change a field's name, type or
   meaning without the user confirming the team was told. Adding an optional
-  field is still a contract change: update README §10 in the same commit.
+  field is still a contract change: say so in the commit message and PR.
 - Allergy and diet safety is enforced **in code** (`filterUnsafe` / `whyUnsafe`
   in `lib/allergy.ts`) after every AI answer, including reroll, add-a-dish and
   translate, and the backup planner must pass the same filter. Never weaken the
@@ -46,8 +48,8 @@ merged PRs are evidence of what was done, not permission to repeat it.
 - Commits must be dated 1–7 Dec 2026 (MYT). 8 Dec is submission only, no
   feature commits. Never fake or rewrite commit dates.
 - Never invent the real user, their quotes, screenshots or usage numbers
-  (README §2). Leave the placeholders and report that they are missing.
-- Use only data sources whose terms allow it (README §4): no scraping BBC Good
+  (`docs/product/product-plan.md`). Leave the placeholders and report that they are missing.
+- Use only data sources whose terms allow it (`docs/product/risks-and-decisions.md`): no scraping BBC Good
   Food or similar sites. Check a new API's free tier and terms before adding it.
 - Browser checks use the agent host's built-in browser. Do not launch, attach to
   or control the owner's daily browser profiles or tabs unless the user names
@@ -57,6 +59,11 @@ merged PRs are evidence of what was done, not permission to repeat it.
   already happen on `origin/main` are reported, not silently folded in.
 - Report what you did not run. `npm test` and `npm run build` prove code paths,
   not that the live link works on a phone or that ILMU answers well.
+- Decisions, specs, plans and evidence go in `docs/` (see the folder READMEs),
+  not only in chat. A new tier or big feature (such as P1 fridge scan) needs a
+  `docs/intent/` file the owner confirmed by R-numbers before any code. At the
+  end of a working session, add what was done, open and next to
+  `docs/progress/YYYY-MM-DD.md`.
 - Persist toward the outcome, not a failing method. Retry only with changed
   evidence or a new hypothesis. Never clear users' `localStorage`, delete
   branches or reset history as generic recovery.
@@ -68,17 +75,17 @@ only the references the current task needs.
 
 | Task trigger | Required reference | Contract / omission risk |
 |---|---|---|
-| Choosing what to build next, scope or priority | README §3 (P0–P4), §7 timeline, Status table | Building a stretch tier while an earlier tier is unstable breaks "the live link is always a complete product" |
-| Changing a data shape, request body or API response | `lib/types.ts`, README §10 contract | Other members' screens break silently against a changed contract |
+| Choosing what to build next, scope or priority | `docs/product/product-plan.md`, `docs/plans/2026-12-03-week-plan.md`, README Status table | Building a stretch tier while an earlier tier is unstable breaks "the live link is always a complete product" |
+| Changing a data shape, request body or API response | `lib/types.ts`, `docs/architecture/overview.md` | Other members' screens break silently against a changed contract |
 | Allergies, diet (halal, vegetarian, vegan) or blocked ingredients | `lib/allergy.ts`, `lib/allergy.test.mjs`, `lib/foods.ts` | An unsafe dish reaches a user; this is the one bug that can hurt someone |
 | Prompts, ILMU calls, parsing AI output | `lib/ilmu.ts`, `lib/prompt.ts`, `lib/parsePlan.ts`, `lib/reconcile.ts`, header of `app/api/plan/route.ts` | Broken JSON, wrong `uses`/`missing` lists, cut-off replies or a crash instead of the backup plan |
 | Backup planner or offline behaviour | `lib/mockPlan.ts`, `lib/pantryDish.ts`, `lib/plan.test.mjs` | Demo dies when ILMU is down or out of credit |
 | Any user-facing text or language switching | header of `lib/i18n/index.ts`, the owner's `lib/i18n/*.ts` | Untranslated screens; a plan lost on language switch |
 | Pantry, expiry colours or saved data | `lib/storage.ts`, `lib/profile.ts`, `lib/expiry.ts`, `lib/expiry.test.mjs` | Users lose their pantry or profile on refresh; wrong 🔴/🟡/🟢 colours |
-| Fridge scan, Supabase, login, photos (P1+) | README §3 P1, §4 risks, §5 stack, §6 architecture | Photos or keys exposed; database work that breaks the working `localStorage` path |
-| Adding a dependency, API or environment variable | README §4–§5, `.env.example` | Paid or unlicensed services, keys in the browser, a build that fails on Vercel |
+| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `docs/intent/` | Photos or keys exposed; database work that breaks the working `localStorage` path |
+| Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, keys in the browser, a build that fails on Vercel |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
-| Deploy, demo or submission | README §7, §8, §9 | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
+| Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
 
 ## Checks
 
@@ -86,16 +93,17 @@ only the references the current task needs.
 |---|---|---|
 | `npm test` | Any change under `lib/` | Runs `lib/*.test.mjs` with tsx. Add a test when you change allergy, expiry, food or plan logic |
 | `npx tsc --noEmit` | Any TypeScript change | Fast type check |
-| `npm run build` | Before a PR, and after changing routes, config or dependencies | Same build Vercel runs |
+| `npm run build` | After changing routes, config or dependencies | Same build Vercel runs |
+| `npm run check` | Before reporting done and before a PR | The one project check: test, type check, build |
 | `npm run check:ilmu` | After changing the prompt, ILMU call or parsing, and only with the user's go-ahead | Makes three real, paid ILMU calls; needs `ILMU_API_KEY` in `.env.local`; never prints the key |
 | `npm run dev` + built-in browser | UI changes | Check the mobile layout and all three languages |
 
 ## Maintaining guidance
 
 Keep only cross-cutting safeguards and routes here. Product decisions, risks and
-timeline stay in `README.md`; the data contract stays in `lib/types.ts`; current
-state stays in the README Status table, updated when a tier is done. Do not add
-session notes, build logs or long file lists. When a rule moves, update every
+timeline stay in `docs/`; the data contract stays in `lib/types.ts`; current
+state stays in the README Status table, updated when a tier is done; session
+hand-offs go in `docs/progress/`. Do not add session notes, build logs or long file lists. When a rule moves, update every
 place that points to it in the same commit.
 
 Agent-facing guidance uses English prose. `CLAUDE.md` only imports this file;
