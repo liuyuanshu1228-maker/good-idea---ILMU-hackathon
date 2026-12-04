@@ -49,17 +49,17 @@ Owner of: tech stack, how the pieces connect, languages and storage rules. The d
 
 ## The contract
 
-`lib/types.ts` is the single source for the data contract (`PantryItem`, `Profile`, `Meal`, `MealPlan`, `PlanRequest`, `Lang`). Everyone codes against it. **Changing it needs a message to the whole team first.** Keeper: Member 4.
+`lib/types.ts` is the single source for the data contract (`PantryItem`, `Profile`, `Meal`, `MealPlan`, `PlanRequest`, `Lang`). Everyone codes against it. **Changing it needs a message to the whole team first.** Keeper: the Meals / deploy area owner (`docs/plans/2026-12-03-week-plan.md`).
 
 `POST /api/plan` takes a `PlanRequest` and returns a `MealPlan`. Meal names, `why` and step text come back in `lang`; JSON keys and `slot` values stay in English.
 
 ## Languages and storage
 
 **Languages (whole app): English, Bahasa Melayu, 中文.**
-- Never type user-facing text straight into a component. Put it in **your own** file in `lib/i18n/` (Member 1 `pantry.ts`, Member 2 `profile.ts`, Member 4 `meals.ts`), with all three languages side by side, and use `const t = useT(); t("pantry.title")`.
+- Never type user-facing text straight into a component. Put it in **your own** file in `lib/i18n/` (`pantry.ts`, `profile.ts`, `meals.ts`: one per area), with all three languages side by side, and use `const t = useT(); t("pantry.title")`.
 - `lib/i18n/index.ts`, `useLang.ts`, `common.ts` and `components/i18n/LanguageSwitcher.tsx` are shared and already on `main`. Isaac keeps them.
-- Member 3: send `lang` into the prompt ("Answer in Bahasa Melayu") and keep `mockPlan.ts` in all three languages, so the fallback matches too.
-- Member 4: put `<LanguageSwitcher />` in the header in `app/layout.tsx`.
+- AI: send `lang` into the prompt ("Answer in Bahasa Melayu") and keep `mockPlan.ts` in all three languages, so the fallback matches too.
+- Header: `<LanguageSwitcher />` sits in the header in `app/layout.tsx`.
 - Missing translations fall back to English, so nothing breaks while text is half-done.
 
 **P0 storage:** browser `localStorage` only (keys `lettuce.pantry`, `lettuce.profile` and `lettuce.lang`). No login, no Supabase yet. This keeps P0 simple and reliable. Supabase comes in P1/P2 when we need photos and history.

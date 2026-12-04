@@ -35,5 +35,7 @@
 
 ## Team
 
-- Isaac (`@isaacgit1234`): Member 1, Pantry
+Who owns what: `docs/plans/2026-12-03-week-plan.md`.
+
+- Isaac (`@isaacgit1234`): Pantry (P0)
 - `[teammate name]` (`@liuyuanshu1228-maker`)
