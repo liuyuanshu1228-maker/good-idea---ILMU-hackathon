@@ -35,12 +35,10 @@ permission to repeat them.
   go-ahead covers only the action it names, not later ones.
 - Before every push, run the docs check in `docs/agents/docs-sync.md` and tell
   the developer the result in one line.
-- Work on a branch named after its tier (`p1` or `p1-<topic>`, likewise `p0`
-  to `p4`) or a task branch, and reach `main` through a PR someone else
-  reviews. Merge `origin/main` into an in-flight branch rather than rebasing
-  it; these branches are shared.
-- Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`); do not split
-  a tier's work across members. A tier may touch any file it needs.
+- Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`) and one
+  branch (`p1` or `p1-<topic>`); other work uses a task branch. A tier may
+  touch any file it needs. Reach `main` through a PR someone else reviews;
+  merge `origin/main` into shared branches, never rebase them.
 - `lib/types.ts` is the team contract. Do not change a field's name, type or
   meaning without the user confirming the team was told; adding an optional
   field is still a contract change.
@@ -50,42 +48,35 @@ permission to repeat them.
   in `lib/allergy.ts`) after every AI answer, including reroll, add-a-dish and
   translate, and the backup planner must pass the same filter. Never weaken the
   filter, rely on the prompt alone, or drop the "always check labels" warning.
-- `POST /api/plan` never crashes and always answers 200 with a valid `MealPlan`.
-  Any ILMU failure (no key, timeout, bad JSON, cut-off reply) falls back to
-  `lib/mockPlan.ts` with `source: "mock"`; never label backup output as `"ilmu"`.
-- Treat everything from the browser as untrusted: clean and cap it on the server
-  as `cleanPantry` and `cleanProfile` do.
-- Keys stay server-side. Never send `ILMU_API_KEY` or any other secret to the
-  browser, a `NEXT_PUBLIC_*` variable, a log line, a commit or chat. Never commit
-  `.env.local`; add new variables to `.env.example` with a comment.
-- Fridge photos, profiles and allergy data are private: no public storage, no
-  logging them. Until Supabase is verified on the live link, the `localStorage`
-  path keeps working and users keep their saved pantry and profile.
+- `POST /api/plan` never crashes: any ILMU failure answers 200 with the
+  `lib/mockPlan.ts` plan marked `source: "mock"`, never `"ilmu"`.
+- Security and privacy: clean and cap browser input on the server (as
+  `cleanPantry` / `cleanProfile` do). Secrets such as `ILMU_API_KEY` never reach
+  the browser, a `NEXT_PUBLIC_*` variable, a log, a commit or chat; new ones go
+  in `.env.example`. Fridge photos, profiles and allergy data get no public
+  storage and no logging. Until Supabase is verified on the live link, the
+  `localStorage` path keeps working and users keep their saved data.
 - UI text, AI output and `lib/mockPlan.ts` come in `en`, `ms` and `zh` via
   `useT()`, never hard-coded (header of `lib/i18n/index.ts`); JSON keys and
   `slot` values stay English.
 - Commits must be dated 1–7 Dec 2026 (MYT). 8 Dec is submission only, no
   feature commits. Never fake or rewrite commit dates.
 - Never invent the real user, their quotes, screenshots or usage numbers
-  (`docs/product/product-plan.md`). Leave the placeholders and report that they are missing.
-- Use only data sources whose terms allow it (`docs/product/risks-and-decisions.md`): no scraping BBC Good
-  Food or similar sites. Check a new API's free tier and terms before adding it.
-- Browser checks use the agent host's built-in browser. Do not launch, attach to
-  or control the owner's daily browser profiles or tabs unless the user names
-  that browser in the current task. If the built-in browser is unavailable,
-  report the gap; do not silently fall back.
+  (`docs/product/product-plan.md`); leave the placeholders and report them.
+- Browser checks use the built-in browser, not the owner's own browser unless
+  the user names it; if it is unavailable, report the gap.
 - A check your change breaks is fixed in the same branch and PR. Failures that
   already happen on `origin/main` are reported, not silently folded in.
-- Report what you did not run. `npm run check` proves code paths, not that the live link works on a phone or that ILMU answers well.
-- Decisions, specs, plans and evidence go in `docs/` (see the folder READMEs),
-  not only in chat. A new tier or big feature (such as P1 fridge scan) needs a
-  `docs/intent/` file the owner confirmed by R-numbers before any code. At the
-  end of a working session, add done, open and next to today's
+- Report what you did not run. `npm run check` proves code paths, not that
+  the live link works on a phone or that ILMU answers well.
+- Decisions, specs, plans and evidence go in `docs/`, not only in chat. A new
+  tier or big feature (such as P1 fridge scan) needs a `docs/intent/` file the
+  owner confirmed by R-numbers before any code. At the end of a working session, add done, open and next to today's
   `docs/progress/YYYY-MM-DD.md`, the same note the docs check writes to.
 - Persist toward the outcome, not a failing method. Retry only with changed
   evidence or a new hypothesis. When blocked (a missing key, access, decision
-  or deadline), stop and say what is needed. Never clear users' `localStorage`, delete
-  branches or reset history as generic recovery.
+  or deadline), stop and say what is needed. Never clear users'
+  `localStorage`, delete branches or reset history as generic recovery.
 
 ## Read before the relevant work
 
@@ -103,7 +94,7 @@ only the references the current task needs.
 | Pantry, expiry colours or saved data | `lib/storage.ts`, `lib/profile.ts`, `lib/expiry.ts`, `lib/expiry.test.mjs` | Users lose their pantry or profile on refresh; wrong 🔴/🟡/🟢 colours |
 | Starting a new tier or big feature | `docs/intent/README.md`, that tier in `docs/product/product-plan.md` | Code built on a guess the owner never confirmed |
 | Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
-| Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, keys in the browser, a build that fails on Vercel |
+| Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
 | Look, colours or layout of a screen | `app/globals.css` (shared colours), `components/ui/` | Screens that look like different apps; a layout that breaks on a phone |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
 | Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
