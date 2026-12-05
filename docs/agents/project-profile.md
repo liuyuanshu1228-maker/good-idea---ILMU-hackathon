@@ -11,7 +11,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 ## Stack
 - Next.js 16 App Router, React 19, TypeScript strict (source: package.json, tsconfig.json)
 - Path alias `@/*` → repo root (source: tsconfig.json)
-- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang`, and from P2 `lettuce.mealLog`, `lettuce.mood`, from P3 `lettuce.videos`, `lettuce.weekRange` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts, lib/video.ts, lib/weekRange.ts)
+- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang`, and from P2 `lettuce.mealLog`, `lettuce.mood`, from P3 `lettuce.videos`, `lettuce.weekRange`, from P4 `lettuce.workoutPrefs`, `lettuce.workoutLog`, `lettuce.workoutToday`, `lettuce.body`, `lettuce.sleep` (source: lib/workout.ts, lib/sleep.ts, components/health/HealthScreen.tsx, lib/storage.ts, lib/profile.ts, lib/i18n/index.ts, lib/video.ts, lib/weekRange.ts)
 
 ## Commands
 - install: `npm ci` (source: package-lock.json)
@@ -23,8 +23,8 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 - real ILMU photo scan: `npm run check:scan [-- photo.jpg]`, one paid call (source: package.json, scripts/check-scan.ts) — P1, PR #6
 
 ## Layout
-- `app/`: pages `/`, `/pantry`, `/profile`; API `app/api/plan/route.ts` (source: app/)
-- `components/<area>/`: UI per owner area: pantry, profile, meals, ui, i18n (source: components/)
+- `app/`: pages `/`, `/pantry`, `/profile`, `/week`, `/account`, `/health` (P4); API routes `plan`, `scan`, `video`, `log-text` and `workout` (P4) under `app/api/` (source: app/)
+- `components/<area>/`: UI per owner area: pantry, profile, meals, week, health (P4), account, sync, ui, i18n (source: components/)
 - `lib/`: logic and tests (`*.test.mjs`); `lib/types.ts` is the data contract (source: lib/types.ts)
 - `lib/i18n/`: UI text in en, ms, zh (source: lib/i18n/index.ts)
 - `scripts/`: one-off tools and checks (source: scripts/check-ilmu.ts, scripts/check-docs.mjs, scripts/check-live.mjs)

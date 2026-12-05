@@ -22,6 +22,7 @@ import type { Lang, Meal, MealPlan, Mood, Slot } from "@/lib/types";
 import s from "./meals.module.css";
 import DineOut from "./DineOut";
 import EatenToday from "./EatenToday";
+import SayWhatIAte from "./SayWhatIAte";
 import MoodTabs from "./MoodTabs";
 import { DayTotal, NutritionBadge, NutritionTable } from "./NutritionPanel";
 import VideoBox from "./VideoBox";
@@ -237,6 +238,13 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
     saveLog(next);
   }
 
+  /** P4: foods typed or said ("nasi lemak for lunch"), already checked by the user. */
+  function addSaid(entries: MealLog[]) {
+    const next = entries.reduce(addEntry, log);
+    setLog(next);
+    saveLog(next);
+  }
+
   function pickMood(m: Mood | undefined) {
     setMood(m);
     saveMood(m);
@@ -316,6 +324,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
       {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
 
       <EatenToday entries={eatenToday} onRemove={removeFromLog} />
+      <SayWhatIAte onAdd={addSaid} />
       {plan && eatenToday.length === 0 && <p className={s.note}>{t("meals.eatenHint")}</p>}
 
       {plan &&

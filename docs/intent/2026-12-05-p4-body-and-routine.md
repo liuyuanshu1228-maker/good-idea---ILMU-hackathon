@@ -1,6 +1,6 @@
 # P4: say what I ate, workouts for my goal, sleep reminders
 
-Status: **proposed**. Owner: Yuanshu. Confirm with "confirm R-01 to R-20" (or list the ones to change). No P4 code before this is confirmed (AGENTS.md).
+Status: **confirmed** R-01 to R-20 by the owner (Yuanshu), 5 Dec 2026 ("全部都要": all of it, with the defaults for D-1 and D-2).
 
 Chosen by the owner on 5 Dec 2026: 🗣️ voice / text meal logging, 🏋️ workouts from the goal, 😴 sleep and wake reminders. **Not in P4:** the body-shape camera (`docs/product/risks-and-decisions.md`: unreliable, privacy-sensitive).
 
