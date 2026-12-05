@@ -1,8 +1,11 @@
-// npm run check:live [-- https://other-url]  →  which tiers the live link really serves.
-// Run it after Vercel deploys main, then copy the result into the README Status table.
+// npm run check:live [-- https://other-url] [-- --strict]  →  which tiers the live link really serves.
+// Run it after Vercel deploys main (.github/workflows/live.yml does, by itself), then copy the result
+// into the README Status table. --strict: exit 1 when a tier is not live (the workflow uses it).
 // Free: it only opens pages and calls routes in ways that never reach ILMU or YouTube
 // (scan with no photo, video with no dish). No key needed, nothing is printed but status codes.
-const BASE = (process.argv[2] || process.env.LIVE_URL || "https://lettuce-eat-eta.vercel.app").replace(/\/+$/, "");
+const args = process.argv.slice(2);
+const STRICT = args.includes("--strict");
+const BASE = (args.find((a) => !a.startsWith("--")) || process.env.LIVE_URL || "https://lettuce-eat-eta.vercel.app").replace(/\/+$/, "");
 const TIMEOUT_MS = 15000;
 
 async function probe(path, init) {
@@ -53,11 +56,14 @@ const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", da
 console.log(`Live check: ${BASE}  (${day}, MYT)\n`);
 
 let reachable = false;
+let notLive = 0;
 for (const t of TIERS) {
   const results = await t.run();
   if (results.some((r) => r.status > 0)) reachable = true;
+  const live = t.live(results);
+  if (!live) notLive++;
   const codes = results.map((r) => r.error ?? r.status).join(", ");
-  console.log(`${t.live(results) ? "✅ live    " : "❌ not live"}  ${t.tier}  ${t.what}  [${codes}]`);
+  console.log(`${live ? "✅ live    " : "❌ not live"}  ${t.tier}  ${t.what}  [${codes}]`);
 }
 
 if (!reachable) {
@@ -66,3 +72,4 @@ if (!reachable) {
 }
 console.log(`\nFor README Status: write "live (checked ${day})" on each ✅ tier, "not on the live link (checked ${day})" on each ❌ tier.`);
 console.log("This checks that the pages and routes exist, not that ILMU answers well or that it works on a real phone.");
+if (STRICT && notLive > 0) process.exit(1);

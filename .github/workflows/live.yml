@@ -1,0 +1,42 @@
+# After Vercel finishes a production deploy (it reports a GitHub deployment), check which tiers the live
+# link really serves: scripts/check-live.mjs --strict. Free: no ILMU or YouTube call, no secrets.
+# The result is on the run's summary page (Actions tab); the run fails if a tier is not live.
+# Also runs by hand: Actions → live → Run workflow. Copy the result into README Status.
+name: live
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to check (empty = the live link)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm run check:live
+        shell: bash
+        env:
+          URL: ${{ github.event.inputs.url }}
+        run: |
+          set +e
+          out=$(node scripts/check-live.mjs --strict ${URL:+"$URL"} 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$out"
+          { echo '```'; printf '%s\n' "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"

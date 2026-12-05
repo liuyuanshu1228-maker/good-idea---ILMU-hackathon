@@ -1,0 +1,28 @@
+# Every pull request to main needs the docs check line in its description (docs/agents/docs-sync.md):
+# "Docs: updated <doc>, <doc>" or "Docs: no update needed". Re-runs when the description is edited.
+# Kept apart from check.yml so editing the description never re-runs or hides the build check.
+name: pr-docs-line
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  docs-line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: PR description has a Docs line
+        shell: bash
+        env:
+          BODY: ${{ github.event.pull_request.body }} # via env, never pasted into the script
+        run: |
+          if printf '%s\n' "$BODY" | tr -d '\r' | grep -Eq '^Docs: (updated .+|no update needed)'; then
+            echo "Docs line found."
+          else
+            echo "::error::Add a line to the PR description: 'Docs: updated <doc>, <doc>' or 'Docs: no update needed' (docs/agents/docs-sync.md)."
+            exit 1
+          fi

@@ -1,0 +1,32 @@
+# Runs `npm run check` on every pull request to main and every push to main, so nobody has to remember:
+# AGENTS.md paths, a progress note when code changed, tests, type check, build (scripts/check-docs.mjs).
+# No secrets: the build and tests use the backup planner, like a fresh clone.
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the progress check compares with origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
