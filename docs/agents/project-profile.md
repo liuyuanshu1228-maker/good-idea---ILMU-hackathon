@@ -11,7 +11,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 ## Stack
 - Next.js 16 App Router, React 19, TypeScript strict (source: package.json, tsconfig.json)
 - Path alias `@/*` → repo root (source: tsconfig.json)
-- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang`, and from P2 `lettuce.mealLog`, `lettuce.mood` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts)
+- No database yet: browser `localStorage` keys `lettuce.pantry`, `lettuce.profile`, `lettuce.lang`, and from P2 `lettuce.mealLog`, `lettuce.mood`, from P3 `lettuce.videos`, `lettuce.weekRange` (source: lib/storage.ts, lib/profile.ts, lib/i18n/index.ts, lib/video.ts, lib/weekRange.ts)
 
 ## Commands
 - install: `npm ci` (source: package-lock.json)
@@ -32,6 +32,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 ## Environment
 - `ILMU_API_KEY`, `ILMU_MODEL` (default `ilmu-mini-v3.3`) (source: .env.example)
 - P1 (PR #6): optional `SCAN_BASE_URL`, `SCAN_API_KEY`, `SCAN_MODEL` (server-only); optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (source: .env.example)
+- P3 (branch `p3`): optional `YOUTUBE_API_KEY` (server-only; read at build time by `app/page.tsx`, so redeploy after setting it) (source: .env.example)
 - Phone testing over Wi-Fi allowed by `allowedDevOrigins` (source: next.config.ts)
 
 ## Unknowns

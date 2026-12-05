@@ -26,6 +26,14 @@ export const week: Strings = {
     colMeals: "Eaten",
     colKcal: "kcal",
     none: "none",
+    // P3: 7 / 30 days switch
+    range: "Show",
+    range7: "7 days",
+    range30: "30 days",
+    title30: "Your 30 days",
+    subtitle30: "What you marked with “I ate this” in the last 30 days.",
+    chartLabel30: "Bar chart of calories per day for the last 30 days",
+    empty30: "Nothing logged in the last 30 days. Tap “I ate this” on a dish in Meals and it fills in here.",
   },
   ms: {
     title: "Minggu anda",
@@ -51,6 +59,14 @@ export const week: Strings = {
     colMeals: "Dimakan",
     colKcal: "kcal",
     none: "tiada",
+    // P3: 7 / 30 days switch
+    range: "Tunjuk",
+    range7: "7 hari",
+    range30: "30 hari",
+    title30: "30 hari anda",
+    subtitle30: "Apa yang anda tanda “Saya dah makan” dalam 30 hari lepas.",
+    chartLabel30: "Carta bar kalori sehari untuk 30 hari lepas",
+    empty30: "Tiada rekod dalam 30 hari lepas. Tekan “Saya dah makan” pada hidangan di Hidangan dan ia akan muncul di sini.",
   },
   zh: {
     title: "本周",
@@ -76,5 +92,13 @@ export const week: Strings = {
     colMeals: "已吃",
     colKcal: "千卡",
     none: "无",
+    // P3: 7 / 30 days switch
+    range: "显示",
+    range7: "7 天",
+    range30: "30 天",
+    title30: "你的 30 天",
+    subtitle30: "过去 30 天里你点了“我吃了”的菜。",
+    chartLabel30: "过去 30 天每天热量的柱状图",
+    empty30: "过去 30 天还没有记录。在“餐点”里点一道菜的“我吃了”，这里就会显示。",
   },
 };

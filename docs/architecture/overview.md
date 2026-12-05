@@ -11,7 +11,7 @@ Owner of: tech stack, how the pieces connect, languages and storage rules. The d
 | Database + auth + photos | **Supabase** (Postgres, Auth, Storage), from P1. P0 uses browser `localStorage` | Free tier, login in minutes |
 | AI | **ILMU API** (meal planning, cute steps, chat) + vision model if needed | Malaysia's own AI, fits "AI Untuk Rakyat". OpenAI-compatible: `POST https://api.ilmu.ai/v1/chat/completions`, header `Authorization: Bearer sk-...`, model `ilmu-mini-v3.3` (pay-as-you-go, supports images and JSON mode). [Docs](https://docs.ilmu.ai/docs/getting-started/overview) |
 | Recipes / nutrition | TheMealDB / Spoonacular / Edamam (after checking terms) | Legal, structured data |
-| Stretch APIs | YouTube Data API v3, Google Places / Maps | Videos, dine-out, shops |
+| Stretch APIs | YouTube Data API v3 (optional key); Google Maps links, no key, no Places (P3) | Videos, dine-out, shops |
 
 ---
 
@@ -81,3 +81,11 @@ Decisions: `docs/intent/2026-12-04-p2-habits.md`.
 - **Mood:** `Mood` and `PlanRequest.mood` in `lib/types.ts` (optional). `lib/mood.ts` cleans it on the server, holds the prompt wording and the backup planner's bonus. `POST /api/plan` passes it to `buildMessages` (`lib/prompt.ts`) and to `mockPlan` / `mockMeals` / `mockAlternative`. UI: `components/meals/MoodTabs.tsx`; the pick is saved under `lettuce.mood`.
 - **Meal log:** `lib/mealLog.ts` (pure functions, tested in `lib/p2.test.mjs`) + `localStorage` key `lettuce.mealLog`. Browser only: it is **not** in the Supabase `user_state` row yet, so it does not follow the user to another device. When it does, give it its own table (`meal_logs`, as in the diagram above) rather than growing `user_state`.
 - **Screens:** the "I ate this" button and `components/meals/EatenToday.tsx` on `/`; the dashboard is `/week` (`components/week/WeekScreen.tsx`, plain HTML/CSS, no chart library). The Meals screen remembers which dish card was eaten by position, in the saved plan (`Saved.eaten`), and drops that when a dish is swapped or removed.
+
+## P3 (branch `p3`): recipe videos, where to buy, dine-out, 30 days
+
+Decisions: `docs/intent/2026-12-05-p3-outside-world.md` (confirmed R-01 to R-16). No contract change, no new dependency.
+
+- **Recipe video:** `components/meals/VideoBox.tsx`, under a dish's steps. `app/page.tsx` passes `videoKey` (true when the server has `YOUTUBE_API_KEY`; the key itself stays on the server). No key: the button is a YouTube search link. With a key: `GET /api/video?q=<dish>&lang=` (`app/api/video/route.ts`, logic in `lib/video.ts`) answers `{ videoId, title, channel }` or `{ videoId: null }`, always 200; one YouTube `search.list` per dish and language, kept in server memory (200) and in the browser (`lettuce.videos`, 50). Player: `youtube-nocookie.com`. Only the dish name goes to YouTube.
+- **Where to buy / dine-out:** `lib/outside.ts` builds Google Maps search links ("near me"); no key and no server call. The app never reads the phone's location. The shopping-list button sends no item names; the dine-out card (`components/meals/DineOut.tsx`) sends only the diet word, never allergies.
+- **30 days:** `lib/weekRange.ts` + a switch on `/week` (`lettuce.weekRange`); the numbers come from `weekSummary(log, today, 30)` in `lib/mealLog.ts`.

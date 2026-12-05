@@ -3,6 +3,7 @@
 // 🎲 on a dish swaps it for a different one. ➕ under a meal adds another dish to it.
 // The plan is kept in localStorage for today, so switching tabs doesn't lose it.
 // P2: mood tabs (sent to the API), "I ate this" on each dish (adds to the log in lib/mealLog.ts), and today's eaten total.
+// P3: 🎥 video under the steps (VideoBox), 🛍️ grocery shop link on the shopping list, 🍽️ dine-out card (DineOut).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,14 +14,17 @@ import { loadMood, saveMood } from "@/lib/mood";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { hasProfile, loadProfile } from "@/lib/profile";
 import { sumNutrition } from "@/lib/nutrition";
+import { groceryUrl } from "@/lib/outside";
 import { estimateExpiry } from "@/lib/shelfLife";
 import { loadPantry, newId, savePantry } from "@/lib/storage";
 import { REMOTE_EVENT } from "@/lib/syncSignal";
 import type { Lang, Meal, MealPlan, Mood, Slot } from "@/lib/types";
 import s from "./meals.module.css";
+import DineOut from "./DineOut";
 import EatenToday from "./EatenToday";
 import MoodTabs from "./MoodTabs";
 import { DayTotal, NutritionBadge, NutritionTable } from "./NutritionPanel";
+import VideoBox from "./VideoBox";
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
 const PLAN_KEY = "lettuce.plan";
@@ -78,7 +82,7 @@ async function callPlan(
 }
 
 /** `onGo` is for the single-page preview, which has no router. The real app uses links. */
-export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } = {}) {
+export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: string) => void; videoKey?: boolean } = {}) {
   const lang = useLang();
   const t = useT();
   const [plan, setPlan] = useState<Saved | null>(null);
@@ -373,13 +377,16 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                   </div>
                   {openNutri === id && m.nutrition && <NutritionTable n={m.nutrition} note={t("meals.perServing")} />}
                   {open === id && (
-                    <ol className={s.steps}>
-                      {m.steps.map((st, j) => (
-                        <li key={j}>
-                          {st.emoji} {st.text}
-                        </li>
-                      ))}
-                    </ol>
+                    <>
+                      <ol className={s.steps}>
+                        {m.steps.map((st, j) => (
+                          <li key={j}>
+                            {st.emoji} {st.text}
+                          </li>
+                        ))}
+                      </ol>
+                      <VideoBox dish={m.name} lang={lang} hasKey={videoKey} />
+                    </>
                   )}
                 </article>
               );
@@ -429,8 +436,18 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
           ) : (
             <p className={s.line}>{t("meals.nothingToBuy")}</p>
           )}
+          {shopping.some((x) => !(x in bought)) && (
+            <>
+              <a className={`${s.ghost} ${s.outLink}`} href={groceryUrl(lang)} target="_blank" rel="noopener noreferrer">
+                {t("meals.shopNear")} ↗
+              </a>
+              <p className={s.nutriNote}>{t("meals.shopNearNote")}</p>
+            </>
+          )}
         </section>
       )}
+
+      {plan && <DineOut lang={lang} />}
 
       {removedNames.length > 0 && (
         <p className={s.note}>
