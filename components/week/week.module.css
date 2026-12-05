@@ -52,3 +52,13 @@
 .table thead th { font-size: 0.75rem; color: var(--ink-2); }
 .table td:last-child, .table thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+
+/* P3: 7 days / 30 days switch and the thinner 30-day chart */
+.range { display: inline-flex; gap: 4px; padding: 3px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.rangeBtn { font: inherit; font-size: 0.85rem; min-height: 36px; padding: 4px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.rangeOn { background: var(--series); color: #fff; font-weight: 600; }
+.rangeBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.long .cols, .long .xaxis { gap: 2px; }
+.long .bar { border-radius: 2px 2px 0 0; }
+.long .xlabel { display: flex; justify-content: center; overflow: visible; text-overflow: clip; }
+.long .xlabel.today { justify-content: flex-end; }
