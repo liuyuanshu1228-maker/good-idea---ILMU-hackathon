@@ -2,7 +2,7 @@
 
 > **Snap your fridge, get healthy meals from what you already have, and stop throwing food away.**
 
-*ILMUcode "Jom Bina" 2026 · Status: **P0 live; P1, P2 and P3 merged to `main`, not confirmed on the live link** (5 Dec 2026)*
+*ILMUcode "Jom Bina" 2026 · Status: **P0 live; P1, P2 and P3 merged to `main` but not on the live link yet** (5 Dec 2026)*
 
 **🌐 Live app: https://lettuce-eat-eta.vercel.app**
 
@@ -13,9 +13,9 @@
 | **P0** | ✅ Done 3 Dec, live | Profile (allergies, diet, goal, favourite cuisines) → Pantry (expiry colours, EN/BM/中文 names) → **Plan my day** with ILMU AI: breakfast, lunch, dinner from your pantry, allergy filter in code, detailed emoji steps, 🎲 swap dish, ➕ add dish, shopping list, switch language without losing the plan. Backup planner (14 recipes + one built from your pantry) if ILMU is down. |
 | **P1** | 🟠 Merged to `main` 4 Dec ([PR #6](https://github.com/liuyuanshu1228-maker/good-idea---ILMU-hackathon/pull/6)), **not on the live link yet** (checked 5 Dec: no 📸 scan button on Pantry) | 📸 **Fridge scan** (photo → ILMU lists the food with estimated expiry → user checks and fixes → saved; allergens and non-halal start unticked; "meat" must be picked as chicken / beef / pork...). 📊 **Nutrition** per dish + today's total with a salt warning. 🛒 **"Bought"** on the shopping list adds to the pantry. 👤 **Login + cloud sync** (Supabase, optional, not set up yet). Setup: `docs/architecture/overview.md` (P1). |
 | **P2** | 🟠 Merged to `main` 5 Dec ([PR #7](https://github.com/liuyuanshu1228-maker/good-idea---ILMU-hackathon/pull/7)), **not on the live link yet** (checked 5 Dec: `/week` answers 404) | 😴🌿🔥 **Mood tabs** (sent to the AI and the backup planner). ✓ **"I ate this"** on each dish, with an "Eaten today" total. 📈 **Week** tab: calories per day, home-cooked meals, use-soon food cooked. Clearer wording on the Meals screen. The log lives in this browser only (no cloud sync yet). Intent: `docs/intent/2026-12-04-p2-habits.md`. |
-| **P3** | 🟠 Merged to `main` 5 Dec ([PR #9](https://github.com/liuyuanshu1228-maker/good-idea---ILMU-hackathon/pull/9)), Vercel preview built; **live link not checked after the merge** | 🎥 **Recipe video** under each dish's steps (YouTube search link; an embedded video if `YOUTUBE_API_KEY` is set). 🛍️ **Find a grocery shop near me** on the shopping list and 🍽️ **Eat out** card (Google Maps links, the app never reads your location, allergies never sent). 📅 **7 / 30 days** switch on the Week tab. Intent: `docs/intent/2026-12-05-p3-outside-world.md`. |
+| **P3** | 🟠 Merged to `main` 5 Dec ([PR #9](https://github.com/liuyuanshu1228-maker/good-idea---ILMU-hackathon/pull/9)), Vercel preview built; **not on the live link yet** (`npm run check:live`, 5 Dec: `/api/video` answers 404) | 🎥 **Recipe video** under each dish's steps (YouTube search link; an embedded video if `YOUTUBE_API_KEY` is set). 🛍️ **Find a grocery shop near me** on the shopping list and 🍽️ **Eat out** card (Google Maps links, the app never reads your location, allergies never sent). 📅 **7 / 30 days** switch on the Week tab. Intent: `docs/intent/2026-12-05-p3-outside-world.md`. |
 
-**Run it yourself:** `npm install`, copy `.env.example` to `.env.local` and add `ILMU_API_KEY`, then `npm run dev`. Check the key with `npm run check:ilmu`, and the photo scan with `npm run check:scan` (or `npm run check:scan -- my-fridge.jpg`). Before a PR: `npm run check` (tests, type check, build).
+**Run it yourself:** `npm install`, copy `.env.example` to `.env.local` and add `ILMU_API_KEY`, then `npm run dev`. Check the key with `npm run check:ilmu`, and the photo scan with `npm run check:scan` (or `npm run check:scan -- my-fridge.jpg`). Before a PR: `npm run check` (paths, progress note, tests, type check, build; GitHub runs it on every PR too). After a merge: `npm run check:live` (which tiers the live link serves; GitHub runs it after each production deploy).
 
 ## Where things live
 

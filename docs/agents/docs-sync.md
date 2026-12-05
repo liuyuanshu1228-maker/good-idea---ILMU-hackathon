@@ -14,7 +14,15 @@ the `docs/` layout: the agent checks it for them.
    - No doc needs updating: change nothing and write no reason anywhere.
      Result: `Docs: no update needed`.
 3. When opening a PR, put the same line in its description, so the reviewer
-   sees it.
+   sees it. GitHub checks it (`.github/workflows/pr-docs-line.yml`): a PR whose
+   description has no line starting `Docs: updated` or `Docs: no update needed`
+   gets a red check.
+
+`npm run check` fails when the branch changes `app/`, `components/`, `lib/` or
+`scripts/` but no note in `docs/progress/`; GitHub runs it on every PR and push to
+`main` (`.github/workflows/check.yml`). After each production deploy GitHub runs
+`npm run check:live` (`.github/workflows/live.yml`, result on the run's summary
+page); copy that into README Status.
 
 | If the change touches | Update |
 |---|---|
