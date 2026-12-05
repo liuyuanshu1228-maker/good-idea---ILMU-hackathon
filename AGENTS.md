@@ -108,7 +108,7 @@ only the references the current task needs.
 | `npm run check` | Before reporting done and before a PR | The one project check: AGENTS.md paths, a progress note when code changed, tests, type check, build. GitHub also runs it on every PR |
 | `npm run check:ilmu` | After changing the prompt, ILMU call or parsing | Only with the user's go-ahead: three real, paid calls. Never print the key |
 | `npm run dev` + built-in browser | UI changes | Check the mobile layout and all three languages |
-| `npm run check:live`, then the live link at phone size in the built-in browser | After a merge to `main` | `check:live` says which tiers are deployed (free, no AI call; GitHub runs it after each production deploy). Make one plan; the Vercel build can differ from the local one. A real phone is the developer's check: report it as not run. Then set that tier's README Status row: merged, PR number, live or not |
+| `npm run check:live`, then the live link at phone size in the built-in browser | After a merge to `main` | `check:live` says which tiers are deployed (free, no AI call; GitHub runs it after each production deploy). Make one plan; the Vercel build can differ from the local one. A real phone is the developer's check: report it as not run. Then set that tier's README Status row: merged, PR number, live or not, and its icon (✅ once live) |
 
 Commands and what they run: `docs/agents/project-profile.md`.
 
