@@ -69,10 +69,12 @@ We considered five funny English names:
 
 | Feature | What it adds |
 |---|---|
-| **Recipe videos** 🎥 | YouTube Data API: "how to cook {dish}", top video embedded |
-| **Where to buy** 🛍️ | Google Places: nearest grocery shops, opens the route in Google Maps |
-| **Dine-out mode** 🍽️ | Google Places: healthy places nearby when the user doesn't want to cook |
-| **Monthly view** 📅 | Same dashboard, month range |
+| **Recipe videos** 🎥 | Under each dish's steps: a YouTube search link; the top video embedded when the server has a YouTube Data API key |
+| **Where to buy** 🛍️ | A Google Maps "grocery shop near me" link on the shopping list (no Google Places, the app never reads location) |
+| **Dine-out mode** 🍽️ | A Google Maps link to healthy places near me, matching the diet (halal, vegetarian, vegan); allergies are never sent |
+| **30-day view** 📅 | Same dashboard, a 7 / 30 days switch on the Week tab |
+
+Decided 5 Dec with the owner: `docs/intent/2026-12-05-p3-outside-world.md`.
 
 ### 🔮 P4: Future (Sun 7 Dec）
 
