@@ -15,6 +15,7 @@ export const TABS = [
   { href: "/pantry", emoji: "🧺", key: "common.tabPantry" },
   { href: "/", emoji: "🍳", key: "common.tabPlan" },
   { href: "/week", emoji: "📈", key: "common.tabWeek" }, // P2
+  { href: "/health", emoji: "💪", key: "common.tabHealth" }, // P4
 ] as const;
 
 export function HeaderView({ active, onTab }: { active: string; onTab?: (href: string) => void }) {
@@ -33,7 +34,8 @@ export function HeaderView({ active, onTab }: { active: string; onTab?: (href: s
           const on = active === tab.href;
           const body = (
             <>
-              <span aria-hidden="true">{tab.emoji}</span> {t(tab.key)}
+              <span aria-hidden="true" className={s.tabEmoji}>{tab.emoji}</span>
+              <span className={s.tabLabel}>{t(tab.key)}</span>
             </>
           );
           return onTab ? (

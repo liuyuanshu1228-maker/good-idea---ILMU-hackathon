@@ -50,6 +50,15 @@ const TIERS = [
     run: async () => [await probe("/api/video")],
     live: ([video]) => video.status === 200 && isJson(video.body) && video.body.videoId === null,
   },
+  {
+    tier: "P4",
+    what: "/health page and POST /api/log-text (empty text, no AI call)",
+    run: async () => [
+      await probe("/health"),
+      await probe("/api/log-text", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }),
+    ],
+    live: ([health, log]) => health.status === 200 && log.status === 200 && isJson(log.body) && log.body.error === "empty",
+  },
 ];
 
 const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short" }).format(new Date());

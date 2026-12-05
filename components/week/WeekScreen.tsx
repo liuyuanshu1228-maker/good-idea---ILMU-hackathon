@@ -9,6 +9,7 @@ import { todayISO } from "@/lib/expiry";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { loadLog, weekSummary, type DaySummary, type MealLog } from "@/lib/mealLog";
 import { loadRange, saveRange, showDateLabel, type Range } from "@/lib/weekRange";
+import { loadWorkoutLog, movedOn, type WorkoutLog } from "@/lib/workout";
 import type { Lang } from "@/lib/types";
 import s from "./week.module.css";
 
@@ -26,12 +27,14 @@ export default function WeekScreen() {
   const [log, setLog] = useState<MealLog[] | null>(null);
   const [range, setRange] = useState<Range>(7);
   const [sel, setSel] = useState<number>(6); // today is the last column
+  const [moves, setMoves] = useState<WorkoutLog[]>([]); // P4: "I did it" workouts
 
   useEffect(() => {
     const r = loadRange();
     setRange(r);
     setSel(r - 1);
     setLog(loadLog());
+    setMoves(loadWorkoutLog());
   }, []);
 
   function pickRange(r: Range) {
@@ -47,6 +50,10 @@ export default function WeekScreen() {
   const week = weekSummary(log, todayISO(), range);
   const top = axisTop(Math.max(0, ...week.days.map((d) => d.kcal)));
   const maxIdx = week.days.reduce((best, d, i) => (d.kcal > week.days[best].kcal ? i : best), 0);
+  // P4 (Yuanshu): minutes moved and calories burned, shown beside what was eaten, never as "net" (intent R-17)
+  const movedDays = week.days.map((d) => movedOn(moves, d.date));
+  const moved = movedDays.reduce((a, m) => ({ minutes: a.minutes + m.minutes, kcal: a.kcal + m.kcal, withKcal: a.withKcal + m.withKcal }), { minutes: 0, kcal: 0, withKcal: 0 });
+  const workouts = moves.filter((e) => week.days.some((d) => d.date === e.date)).length;
   const label = (d: DaySummary) => fmt(d.date, lang, { weekday: "short", day: "numeric", month: "short" });
   const readout = (d: DaySummary) =>
     d.meals === 0
@@ -150,6 +157,7 @@ export default function WeekScreen() {
                     <th scope="col">{t("week.colDay")}</th>
                     <th scope="col">{t("week.colMeals")}</th>
                     <th scope="col">{t("week.colKcal")}</th>
+                    <th scope="col">{t("week.colMoved")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -158,6 +166,7 @@ export default function WeekScreen() {
                       <th scope="row">{label(d)}</th>
                       <td>{d.meals || t("week.none")}</td>
                       <td>{d.estimated ? d.kcal : "–"}</td>
+                      <td>{movedOn(moves, d.date).minutes || "–"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -166,6 +175,23 @@ export default function WeekScreen() {
           </section>
         </>
       )}
+
+      <section className={s.card} aria-label={t("week.movedTitle")}>
+        <h2 className={s.h2}>{t("week.movedTitle")}</h2>
+        {workouts === 0 ? (
+          <p className={s.line}>
+            {t("week.movedNone")}{" "}
+            <Link href="/health" className={s.linkBtn}>
+              {t("week.goHealth")}
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className={s.line}>{t("week.movedLine", { min: moved.minutes, n: workouts })}</p>
+            {moved.withKcal > 0 && <p className={s.note}>{t("week.movedKcal", { kcal: moved.kcal })}</p>}
+          </>
+        )}
+      </section>
     </main>
   );
 }

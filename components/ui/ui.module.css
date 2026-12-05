@@ -26,3 +26,9 @@
 }
 .account.on { border-color: var(--ink); }
 .dot { position: absolute; right: 2px; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+
+/* P4: five tabs. Emoji above a small label, so every name fits on a 360 px phone instead of "个人…". */
+.tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 14px; line-height: 1.15; }
+.tabEmoji { font-size: 1.1rem; }
+.tabLabel { font-size: 0.74rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) { .tab { padding: 5px 1px; } .tabLabel { font-size: 0.7rem; } }
