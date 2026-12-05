@@ -41,5 +41,7 @@
 
 Who owns what: `docs/plans/2026-12-03-week-plan.md`.
 
-- Isaac (`@isaacgit1234`): Pantry (P0)
-- `[teammate name]` (`@liuyuanshu1228-maker`)
+- Isaac Yong (`@isaacgit1234`): Pantry, profile and meal plan (P0)
+- Yuanshu Liu (`@liuyuanshu1228-maker`): Fridge scan, nutrition, shopping list, login (P1); log by voice or text, Health tab (P4)
+- Jingyu Zhang (`@whale311`): Mood tabs, "I ate this", Week tab (P2); demo video and submission
+- Yunxi Kang (`@Arshi117`): Recipe videos, grocery and dine-out links, 7 / 30 days (P3)
