@@ -14,6 +14,7 @@ export type MealLog = {
   nutrition?: Nutrition; // per serving, an estimate; missing when the dish had no estimate
   rescued: string[]; // pantry items that were 0 to 5 days from expiring and went into this dish
   loggedAt: string; // ISO time, for ordering within a day
+  source?: "said"; // P4: typed or dictated ("I ate nasi lemak"), not a dish from the plan
 };
 
 export const LOG_KEY = "lettuce.mealLog";
@@ -42,6 +43,7 @@ export function cleanLog(x: unknown): MealLog[] {
       ...(nutrition ? { nutrition } : {}),
       rescued: Array.isArray(o.rescued) ? o.rescued.filter((r): r is string => typeof r === "string").slice(0, 10).map((r) => r.slice(0, 60)) : [],
       loggedAt: typeof o.loggedAt === "string" ? o.loggedAt.slice(0, 30) : `${o.date}T12:00:00`,
+      ...(o.source === "said" ? { source: "said" as const } : {}),
     });
   }
   return out.slice(-MAX_LOG);
@@ -71,6 +73,26 @@ export function makeEntry(meal: Meal, pantry: PantryItem[], today: string, id: s
     ...(meal.nutrition ? { nutrition: meal.nutrition } : {}),
     rescued: rescuedItems(meal, pantry, today),
     loggedAt: now.toISOString(),
+  };
+}
+
+/** P4: a food the user said or typed. Nothing from the pantry is "rescued" by it. */
+export function makeSaidEntry(
+  f: { name: string; emoji: string; slot: Slot; nutrition?: Nutrition },
+  today: string,
+  id: string,
+  now: Date = new Date(),
+): MealLog {
+  return {
+    id,
+    date: today,
+    slot: f.slot,
+    name: f.name.trim().slice(0, 80),
+    emoji: f.emoji || "🍽️",
+    ...(f.nutrition ? { nutrition: f.nutrition } : {}),
+    rescued: [],
+    loggedAt: now.toISOString(),
+    source: "said",
   };
 }
 

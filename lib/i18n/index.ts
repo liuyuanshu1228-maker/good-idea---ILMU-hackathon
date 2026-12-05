@@ -7,6 +7,7 @@
 
 import { account } from "./account";
 import { common } from "./common";
+import { health } from "./health";
 import { meals } from "./meals";
 import { pantry } from "./pantry";
 import { profile } from "./profile";
@@ -25,7 +26,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 export const LANG_KEY = "lettuce.lang";
 export const DEFAULT_LANG: Lang = "en";
 
-const SECTIONS: Record<string, Strings> = { common, pantry, profile, meals, account, week };
+const SECTIONS: Record<string, Strings> = { common, pantry, profile, meals, account, week, health };
 
 // Flatten { pantry: { en: { title } } } into { en: { "pantry.title": ... } } once, at load time.
 const DICT: Record<Lang, Dict> = { en: {}, ms: {}, zh: {} };
