@@ -10,7 +10,8 @@
     "check": "node scripts/check-docs.mjs && npm test && tsc --noEmit && next build",
     "check:ilmu": "tsx --env-file-if-exists=.env.local scripts/check-ilmu.ts",
     "check:mood": "tsx --env-file-if-exists=.env.local scripts/check-mood.ts",
-    "check:scan": "tsx --env-file-if-exists=.env.local scripts/check-scan.ts"
+    "check:scan": "tsx --env-file-if-exists=.env.local scripts/check-scan.ts",
+    "check:live": "node scripts/check-live.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -14,7 +14,11 @@ the `docs/` layout: the agent checks it for them.
    - No doc needs updating: change nothing and write no reason anywhere.
      Result: `Docs: no update needed`.
 3. When opening a PR, put the same line in its description, so the reviewer
-   sees it.
+   sees it. The PR template (`.github/pull_request_template.md`) has a slot for it.
+
+`npm run check` fails when the branch changes `app/`, `components/`, `lib/` or
+`scripts/` but no note in `docs/progress/`. After a merge, `npm run check:live`
+says which tiers the live link serves; copy that into README Status.
 
 | If the change touches | Update |
 |---|---|
