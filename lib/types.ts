@@ -56,6 +56,9 @@ export type MealPlan = {
 
 export type Lang = "en" | "ms" | "zh"; // English, Bahasa Melayu, 中文 (same as lib/i18n)
 
-// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile; lang: Lang }   returns: MealPlan
+// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile; lang: Lang; mood?: Mood }   returns: MealPlan
 // Meal names, `why` and step text come back in `lang`. JSON keys and `slot` values stay in English.
-export type PlanRequest = { pantry: PantryItem[]; profile: Profile; lang: Lang };
+export type PlanRequest = { pantry: PantryItem[]; profile: Profile; lang: Lang; mood?: Mood };
+
+/** P2: how the user feels about cooking today. Optional; missing = no preference. See lib/mood.ts. */
+export type Mood = "lazy" | "light" | "craving";

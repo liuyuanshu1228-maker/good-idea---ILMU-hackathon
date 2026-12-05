@@ -16,7 +16,7 @@ export function NutritionBadge({ n }: { n?: Nutrition }) {
       {" · "}
       <span className={s.nw}>🔥 {n.kcal} {t("meals.kcal")}</span>
       {" · "}
-      <span className={s.nw}>💪 {n.protein} g</span>
+      <span className={s.nw}>💪 {t("meals.protein")} {n.protein} g</span>
     </span>
   );
 }

@@ -73,3 +73,26 @@
   border: 1px solid #cfe3bf; background: #eef6e8; color: #2f6b1f; cursor: pointer; font-weight: 600;
 }
 .nw { white-space: nowrap; }
+
+/* P2: mood tabs */
+.moods { margin: 0 0 12px; }
+.moodRow { display: flex; gap: 6px; }
+.mood {
+  flex: 1 1 0; min-width: 0; font: inherit; font-size: 0.9rem; padding: 10px 6px; min-height: 44px; border-radius: 12px;
+  border: 1px solid #e6d5b5; background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mood:disabled { opacity: 0.5; cursor: wait; }
+.moodOn { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+@media (max-width: 360px) { .mood { font-size: 0.8rem; padding: 10px 2px; } }
+
+/* P2: "I ate this" */
+.eat {
+  font: inherit; font-size: 0.9rem; padding: 8px 12px; min-height: 40px; border-radius: 10px; cursor: pointer; font-weight: 600;
+  border: 1px solid #cfe3bf; background: #eef6e8; color: #2f6b1f;
+}
+.eat[aria-pressed="true"] { background: #2f6b1f; color: #fff; border-color: #2f6b1f; }
+.eat:disabled { opacity: 0.5; cursor: wait; }
+.eaten { margin-top: 16px; }
+.eatenSum { margin: 4px 0 8px; font-size: 1.05rem; font-weight: 600; }
+.eatenList { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.eatenList li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
