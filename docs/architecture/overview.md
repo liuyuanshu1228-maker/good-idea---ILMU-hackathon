@@ -26,7 +26,7 @@ Owner of: tech stack, how the pieces connect, languages and storage rules. The d
    │                          ── "plan 3 meals from this pantry + profile" (JSON)
    ├─▶ 📚 Recipe / nutrition API (optional)
    ├─▶ 🎥 YouTube API (stretch)
-   └─▶ 🗺️ Google Places (stretch)
+   └─▶ 🗺️ Google Maps: plain links from the browser, no server call (P3)
    │
    ▼
  🗄️ Supabase
@@ -82,7 +82,7 @@ Decisions: `docs/intent/2026-12-04-p2-habits.md`.
 - **Meal log:** `lib/mealLog.ts` (pure functions, tested in `lib/p2.test.mjs`) + `localStorage` key `lettuce.mealLog`. Browser only: it is **not** in the Supabase `user_state` row yet, so it does not follow the user to another device. When it does, give it its own table (`meal_logs`, as in the diagram above) rather than growing `user_state`.
 - **Screens:** the "I ate this" button and `components/meals/EatenToday.tsx` on `/`; the dashboard is `/week` (`components/week/WeekScreen.tsx`, plain HTML/CSS, no chart library). The Meals screen remembers which dish card was eaten by position, in the saved plan (`Saved.eaten`), and drops that when a dish is swapped or removed.
 
-## P3 (branch `p3`): recipe videos, where to buy, dine-out, 30 days
+## P3 (PR #9): recipe videos, where to buy, dine-out, 30 days
 
 Decisions: `docs/intent/2026-12-05-p3-outside-world.md` (confirmed R-01 to R-16). No contract change, no new dependency.
 
