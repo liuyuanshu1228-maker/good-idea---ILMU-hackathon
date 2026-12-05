@@ -5,7 +5,7 @@
 // (scan with no photo, video with no dish). No key needed, nothing is printed but status codes.
 const args = process.argv.slice(2);
 const STRICT = args.includes("--strict");
-const BASE = (args.find((a) => !a.startsWith("--")) || process.env.LIVE_URL || "https://lettuce-eat-eta.vercel.app").replace(/\/+$/, "");
+const BASE = (args.find((a) => !a.startsWith("--")) || process.env.LIVE_URL || "https://good-idea-ilmu-hackathon.vercel.app").replace(/\/+$/, "");
 const TIMEOUT_MS = 15000;
 
 async function probe(path, init) {
