@@ -2,15 +2,25 @@
 // Member 4 (Meals UI): "Plan my day". Calls POST /api/plan and shows breakfast, lunch and dinner.
 // 🎲 on a dish swaps it for a different one. ➕ under a meal adds another dish to it.
 // The plan is kept in localStorage for today, so switching tabs doesn't lose it.
+// P2: mood tabs (sent to the API), "I ate this" on each dish (adds to the log in lib/mealLog.ts), and today's eaten total.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { todayISO } from "@/lib/expiry";
+import { addToPantry } from "@/lib/foods";
+import { addEntry, entriesFor, loadLog, makeEntry, removeEntry, saveLog, type MealLog } from "@/lib/mealLog";
+import { loadMood, saveMood } from "@/lib/mood";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { hasProfile, loadProfile } from "@/lib/profile";
-import { loadPantry } from "@/lib/storage";
-import type { Lang, Meal, MealPlan, Slot } from "@/lib/types";
+import { sumNutrition } from "@/lib/nutrition";
+import { estimateExpiry } from "@/lib/shelfLife";
+import { loadPantry, newId, savePantry } from "@/lib/storage";
+import { REMOTE_EVENT } from "@/lib/syncSignal";
+import type { Lang, Meal, MealPlan, Mood, Slot } from "@/lib/types";
 import s from "./meals.module.css";
+import EatenToday from "./EatenToday";
+import MoodTabs from "./MoodTabs";
+import { DayTotal, NutritionBadge, NutritionTable } from "./NutritionPanel";
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
 const PLAN_KEY = "lettuce.plan";
@@ -23,9 +33,18 @@ type Saved = {
   bySlot: Record<Slot, Meal[]>;
   seen: Record<Slot, string[]>; // every dish name shown today, so 🎲 doesn't bring one back
   other?: Partial<Record<Lang, Record<Slot, Meal[]>>>; // the same plan already translated, so switching back is instant
+  bought?: Record<string, string | null>; // shopping item → id of the pantry row it made (null = merged into an existing row)
+  mood?: Mood; // P2: the mood this plan was made for
+  eaten?: Record<Slot, (string | null)[]>; // P2: per dish (same order as bySlot), the id of its entry in the meal log
 };
 
 const emptySlots = <T,>(f: () => T): Record<Slot, T> => ({ breakfast: f(), lunch: f(), dinner: f() });
+
+/** Change one slot's "eaten" ids. Dishes are matched by position, so swap / remove must keep the row in step. */
+function withEaten(e: Saved["eaten"], slot: Slot, f: (row: (string | null)[]) => (string | null)[]): Record<Slot, (string | null)[]> {
+  const base = { breakfast: [], lunch: [], dinner: [], ...e } as Record<Slot, (string | null)[]>;
+  return { ...base, [slot]: f(Array.from(base[slot], (x) => x ?? null)) };
+}
 
 function load(): Saved | null {
   try {
@@ -46,12 +65,13 @@ function save(x: Saved) {
 
 async function callPlan(
   lang: Lang,
+  mood: Mood | undefined,
   extra?: { slot: Slot; exclude: string[]; avoid: string[] } | { translate: Meal[] },
 ): Promise<MealPlan> {
   const res = await fetch("/api/plan", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pantry: loadPantry(), profile: loadProfile(), lang, today: todayISO(), ...extra }),
+    body: JSON.stringify({ pantry: loadPantry(), profile: loadProfile(), lang, mood, today: todayISO(), ...extra }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as MealPlan;
@@ -65,9 +85,12 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null); // "lunch:0" rerolling, "lunch:add" adding
   const [open, setOpen] = useState<string | null>(null);
+  const [openNutri, setOpenNutri] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [pantryEmpty, setPantryEmpty] = useState(false);
   const [noProfile, setNoProfile] = useState(false);
+  const [mood, setMood] = useState<Mood | undefined>(undefined);
+  const [log, setLog] = useState<MealLog[]>([]);
 
   const go = (href: string, label: string) =>
     onGo ? (
@@ -80,6 +103,14 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     setPlan(load());
     setPantryEmpty(loadPantry().length === 0);
     setNoProfile(!hasProfile());
+    setMood(loadMood());
+    setLog(loadLog());
+    const reload = () => {
+      setPantryEmpty(loadPantry().length === 0);
+      setNoProfile(!hasProfile());
+    };
+    window.addEventListener(REMOTE_EVENT, reload);
+    return () => window.removeEventListener(REMOTE_EVENT, reload);
   }, []);
 
   const update = (next: Saved) => {
@@ -100,7 +131,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     const flat = SLOTS.flatMap((sl) => plan.bySlot[sl]);
     setTranslating(true);
     setError(false);
-    callPlan(lang, { translate: flat })
+    callPlan(lang, mood, { translate: flat })
       .then((p) => {
         if (p.meals.length !== flat.length) throw new Error("count mismatch");
         const bySlot = emptySlots<Meal[]>(() => []);
@@ -120,12 +151,12 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     setOpen(null);
     setPantryEmpty(loadPantry().length === 0);
     try {
-      const p = await callPlan(lang);
+      const p = await callPlan(lang, mood);
       const bySlot = emptySlots<Meal[]>(() => []);
       for (const m of p.meals) bySlot[m.slot]?.push(m);
       const seen = emptySlots(() => [] as string[]);
       for (const slot of SLOTS) seen[slot] = bySlot[slot].map((m) => m.name);
-      update({ date: todayISO(), lang, source: p.source, removed: p.removed, bySlot, seen });
+      update({ date: todayISO(), lang, source: p.source, removed: p.removed, bySlot, seen, mood });
     } catch {
       setError(true);
     } finally {
@@ -142,7 +173,7 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
     try {
       // Don't reuse the main ingredient of other dishes today; for 🎲, also move away from the one being swapped.
       const avoid = SLOTS.flatMap((sl) => plan.bySlot[sl].flatMap((m) => m.ingredients));
-      const p = await callPlan(plan.lang, { slot, exclude: plan.seen[slot], avoid });
+      const p = await callPlan(plan.lang, mood, { slot, exclude: plan.seen[slot], avoid });
       const meal = p.meals[0];
       if (!meal) return;
       const list = [...plan.bySlot[slot]];
@@ -156,6 +187,8 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
         bySlot: { ...plan.bySlot, [slot]: list },
         other: undefined,
         seen: { ...plan.seen, [slot]: [...plan.seen[slot], meal.name] },
+        // a swapped-in dish is a new dish: it has not been eaten
+        eaten: index === null ? plan.eaten : withEaten(plan.eaten, slot, (r) => r.map((x, i) => (i === index ? null : x))),
       });
     } catch {
       setError(true);
@@ -167,11 +200,80 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
   function removeDish(slot: Slot, index: number) {
     if (!plan) return;
     setOpen(null);
-    update({ ...plan, other: undefined, bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) } });
+    update({
+      ...plan,
+      other: undefined,
+      bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) },
+      eaten: withEaten(plan.eaten, slot, (r) => r.filter((_, i) => i !== index)),
+    });
+  }
+
+  /** P2: 🍽️ "I ate this" on a dish. Tap again to undo. */
+  function toggleEaten(slot: Slot, index: number, meal: Meal) {
+    if (!plan) return;
+    const id = plan.eaten?.[slot]?.[index] ?? null;
+    let next: MealLog[];
+    let newId_: string | null = null;
+    if (id && log.some((e) => e.id === id)) {
+      next = removeEntry(log, id);
+    } else {
+      const entry = makeEntry(meal, loadPantry(), todayISO(), newId());
+      next = addEntry(log, entry);
+      newId_ = entry.id;
+    }
+    setLog(next);
+    saveLog(next);
+    update({ ...plan, eaten: withEaten(plan.eaten, slot, (r) => { r[index] = newId_; return r; }) });
+  }
+
+  /** P2: remove an entry from the "Eaten today" list. Its dish card goes back to "I ate this" by itself (the id is gone). */
+  function removeFromLog(id: string) {
+    const next = removeEntry(log, id);
+    setLog(next);
+    saveLog(next);
+  }
+
+  function pickMood(m: Mood | undefined) {
+    setMood(m);
+    saveMood(m);
+  }
+
+  /** 🛒 "Bought": put the item in the pantry with an estimated expiry date. */
+  function buy(names: string[]) {
+    if (!plan) return;
+    const today = todayISO();
+    let pantry = loadPantry();
+    const bought = { ...plan.bought };
+    for (const name of names) {
+      if (name in bought) continue;
+      const item = { id: newId(), name: name.trim().toLowerCase(), qty: "", addedOn: today, expiresOn: estimateExpiry(name, today) };
+      pantry = addToPantry(pantry, item);
+      // Same food, same date already in the pantry: it merged into that row, so there's nothing to undo later
+      bought[name] = pantry.some((p) => p.id === item.id) ? item.id : null;
+    }
+    savePantry(pantry);
+    setPantryEmpty(pantry.length === 0);
+    update({ ...plan, bought });
+  }
+
+  function unbuy(name: string) {
+    if (!plan?.bought || !(name in plan.bought)) return;
+    const id = plan.bought[name];
+    if (id) savePantry(loadPantry().filter((p) => p.id !== id));
+    const bought = { ...plan.bought };
+    delete bought[name];
+    update({ ...plan, bought });
   }
 
   const all = plan ? SLOTS.flatMap((sl) => plan.bySlot[sl]) : [];
+  const total = sumNutrition(all.map((m) => m.nutrition));
+  const bought = plan?.bought ?? {};
   const shopping = [...new Set(all.flatMap((m) => m.missing))];
+  const eatenToday = entriesFor(log, todayISO());
+  const isEaten = (slot: Slot, i: number) => {
+    const id = plan?.eaten?.[slot]?.[i];
+    return Boolean(id && log.some((e) => e.id === id));
+  };
   const removedNames = plan ? [...new Map(plan.removed.map((r) => [r.name, r])).values()] : [];
 
   return (
@@ -179,10 +281,13 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
       <h1 className={s.title}>{t("meals.title")}</h1>
       <p className={s.subtitle}>{t("meals.subtitle")}</p>
 
+      <MoodTabs value={mood} onChange={pickMood} disabled={loading} />
+
       <button className={s.primary} onClick={planDay} disabled={loading}>
         {loading ? t("meals.planning") : plan ? t("meals.replan") : t("meals.planMyDay")}
       </button>
 
+      {plan && mood !== plan.mood && <p className={s.note}>{t("meals.moodChanged")}</p>}
       {error && <p className={s.error}>{t("meals.error")}</p>}
       {pantryEmpty && (
         <p className={s.warn}>
@@ -206,6 +311,9 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
       )}
       {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
 
+      <EatenToday entries={eatenToday} onRemove={removeFromLog} />
+      {plan && eatenToday.length === 0 && <p className={s.note}>{t("meals.eatenHint")}</p>}
+
       {plan &&
         SLOTS.map((slot) => (
           <section key={slot} className={s.slot}>
@@ -221,8 +329,9 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                         {m.emoji} {m.name}
                       </h3>
                       <span className={s.meta}>
-                        ⏱️ {m.minutes} {t("meals.min")}
+                        ⏱️ {m.minutes} {t("meals.min")} · 🍽️ {t("meals.serves")}
                       </span>
+                      <NutritionBadge n={m.nutrition} />
                     </div>
                     <button
                       className={`${s.dice} ${rolling ? s.rolling : ""}`}
@@ -240,15 +349,29 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
                   <p className={s.line}>🧂 {t("meals.seasonings")}: {(m.seasonings ?? []).join(", ") || t("meals.none")}</p>
                   <p className={s.line}>🛒 {t("meals.buy")}: {m.missing.join(", ") || t("meals.none")}</p>
                   <div className={s.actions}>
+                    <button
+                      className={s.eat}
+                      onClick={() => toggleEaten(slot, i, m)}
+                      aria-pressed={isEaten(slot, i)}
+                      disabled={translating}
+                    >
+                      {isEaten(slot, i) ? t("meals.ateUndo") : t("meals.ate")}
+                    </button>
                     <button className={s.ghost} onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}>
                       {open === id ? t("meals.hide") : t("meals.howToCook")}
                     </button>
+                    {m.nutrition && (
+                      <button className={s.ghost} onClick={() => setOpenNutri(openNutri === id ? null : id)} aria-expanded={openNutri === id}>
+                        {t("meals.nutrition")}
+                      </button>
+                    )}
                     {plan.bySlot[slot].length > 1 && (
                       <button className={s.ghost} onClick={() => removeDish(slot, i)} disabled={busy !== null}>
                         ✕ {t("meals.remove")}
                       </button>
                     )}
                   </div>
+                  {openNutri === id && m.nutrition && <NutritionTable n={m.nutrition} note={t("meals.perServing")} />}
                   {open === id && (
                     <ol className={s.steps}>
                       {m.steps.map((st, j) => (
@@ -267,15 +390,42 @@ export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } =
           </section>
         ))}
 
+      {plan && <DayTotal total={total} />}
+
       {plan && (
         <section className={`${s.card} ${s.shop}`}>
           <strong>{t("meals.shopping")}</strong>
           {shopping.length ? (
-            <ul>
-              {shopping.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
+            <>
+              <p className={s.nutriNote}>{t("meals.shoppingHint")}</p>
+              <ul className={s.shopList}>
+                {shopping.map((x) => {
+                  const done = x in bought;
+                  return (
+                    <li key={x} className={done ? s.done : ""}>
+                      <span className={s.shopName}>{x}</span>
+                      {done ? (
+                        <>
+                          <span className={s.meta}>✓ {t("meals.inPantry")}</span>
+                          <button className={s.mini} onClick={() => unbuy(x)}>
+                            {t("meals.undo")}
+                          </button>
+                        </>
+                      ) : (
+                        <button className={s.mini} onClick={() => buy([x])}>
+                          {t("meals.bought")}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {shopping.some((x) => !(x in bought)) && (
+                <button className={`${s.ghost} ${s.addBtn}`} onClick={() => buy(shopping)}>
+                  {t("meals.boughtAll")}
+                </button>
+              )}
+            </>
           ) : (
             <p className={s.line}>{t("meals.nothingToBuy")}</p>
           )}

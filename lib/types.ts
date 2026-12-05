@@ -22,6 +22,17 @@ export type Step = { emoji: string; text: string }; // { "🔪", "Dice the onion
 
 export type Slot = "breakfast" | "lunch" | "dinner";
 
+/** Per serving (1 person). Estimates, not lab values. Grams except kcal. (P1, see lib/nutrition.ts) */
+export type Nutrition = {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fibre: number;
+  sugar: number;
+  salt: number;
+};
+
 export type Meal = {
   slot: Slot;
   name: string; // "Spinach omelette"
@@ -33,6 +44,7 @@ export type Meal = {
   uses: string[]; // pantry items it uses
   missing: string[]; // items the user must buy
   steps: Step[];
+  nutrition?: Nutrition; // P1: optional, so plans saved before P1 still load
 };
 
 export type MealPlan = {
@@ -44,6 +56,9 @@ export type MealPlan = {
 
 export type Lang = "en" | "ms" | "zh"; // English, Bahasa Melayu, 中文 (same as lib/i18n)
 
-// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile; lang: Lang }   returns: MealPlan
+// POST /api/plan   body: { pantry: PantryItem[]; profile: Profile; lang: Lang; mood?: Mood }   returns: MealPlan
 // Meal names, `why` and step text come back in `lang`. JSON keys and `slot` values stay in English.
-export type PlanRequest = { pantry: PantryItem[]; profile: Profile; lang: Lang };
+export type PlanRequest = { pantry: PantryItem[]; profile: Profile; lang: Lang; mood?: Mood };
+
+/** P2: how the user feels about cooking today. Optional; missing = no preference. See lib/mood.ts. */
+export type Mood = "lazy" | "light" | "craving";

@@ -1,0 +1,146 @@
+"use client";
+// P2 (Jingyu): weekly dashboard. Reads the "I ate this" log (lib/mealLog.ts) and shows the last 7 days:
+// calories per day as columns, plus three numbers. No chart library: plain HTML/CSS, so no new dependency.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { todayISO } from "@/lib/expiry";
+import { useLang, useT } from "@/lib/i18n/useLang";
+import { loadLog, weekSummary, type DaySummary, type MealLog } from "@/lib/mealLog";
+import type { Lang } from "@/lib/types";
+import s from "./week.module.css";
+
+const LOCALE: Record<Lang, string> = { en: "en-MY", ms: "ms-MY", zh: "zh-CN" };
+
+const fmt = (iso: string, lang: Lang, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+/** The top of the y-axis: the biggest day rounded up to a clean 500, never below 500. */
+export const axisTop = (maxKcal: number) => Math.max(500, Math.ceil(maxKcal / 500) * 500);
+
+export default function WeekScreen() {
+  const t = useT();
+  const lang = useLang();
+  const [log, setLog] = useState<MealLog[] | null>(null);
+  const [sel, setSel] = useState<number>(6); // today is the last column
+
+  useEffect(() => setLog(loadLog()), []);
+
+  if (log === null) return <main className={s.wrap} />;
+
+  const week = weekSummary(log, todayISO());
+  const top = axisTop(Math.max(0, ...week.days.map((d) => d.kcal)));
+  const maxIdx = week.days.reduce((best, d, i) => (d.kcal > week.days[best].kcal ? i : best), 0);
+  const label = (d: DaySummary) => fmt(d.date, lang, { weekday: "short", day: "numeric", month: "short" });
+  const readout = (d: DaySummary) =>
+    d.meals === 0
+      ? t("week.dayNone", { day: label(d) })
+      : d.estimated === 0
+        ? t("week.dayNoKcal", { day: label(d), n: d.meals })
+        : t("week.dayKcal", { day: label(d), kcal: d.kcal, n: d.meals });
+
+  return (
+    <main className={s.wrap}>
+      <h1 className={s.title}>{t("week.title")}</h1>
+      <p className={s.subtitle}>{t("week.subtitle")}</p>
+
+      {week.meals === 0 ? (
+        <section className={s.card}>
+          <p className={s.line}>{t("week.empty")}</p>
+          <Link href="/" className={s.linkBtn}>
+            {t("week.goMeals")}
+          </Link>
+        </section>
+      ) : (
+        <>
+          <section className={s.tiles}>
+            <div className={s.tile}>
+              <span className={s.tileLabel}>🍳 {t("week.meals")}</span>
+              <span className={s.tileValue}>{week.meals}</span>
+              <span className={s.tileSub}>{t("week.mealsSub")}</span>
+            </div>
+            <div className={s.tile}>
+              <span className={s.tileLabel}>🔥 {t("week.avg")}</span>
+              <span className={s.tileValue}>{week.kcalDays ? `${week.avgKcal} ${t("meals.kcal")}` : "–"}</span>
+              <span className={s.tileSub}>{t("week.avgSub", { n: week.kcalDays })}</span>
+            </div>
+            <div className={s.tile}>
+              <span className={s.tileLabel}>🥬 {t("week.rescued")}</span>
+              <span className={s.tileValue}>{week.rescued.length}</span>
+              <span className={s.tileSub}>{week.rescued.length ? week.rescued.join(", ") : t("week.rescuedNone")}</span>
+            </div>
+          </section>
+
+          <section className={s.card}>
+            <h2 className={s.h2}>{t("week.chartTitle")}</h2>
+            <p className={s.note}>{t("week.chartNote")}</p>
+
+            <div className={s.chart} role="group" aria-label={t("week.chartLabel")}>
+              <div className={s.plot}>
+                {[1, 0.5, 0].map((f) => (
+                  <div key={f} className={s.grid} style={{ bottom: `${f * 100}%`, ...(f === 0 ? { borderTopColor: "transparent" } : {}) }}>
+                    <span className={s.tick}>{Math.round(top * f)}</span>
+                  </div>
+                ))}
+                <div className={s.cols}>
+                  {week.days.map((d, i) => {
+                    const on = i === sel;
+                    // label only today and the highest day: a number on every bar would be noise
+                    const showVal = d.kcal > 0 && (i === 6 || i === maxIdx);
+                    return (
+                      <button
+                        key={d.date}
+                        type="button"
+                        className={`${s.col} ${on ? s.colOn : ""}`}
+                        aria-pressed={on}
+                        aria-label={readout(d)}
+                        onClick={() => setSel(i)}
+                        onFocus={() => setSel(i)}
+                      >
+                        {showVal && <span className={s.val}>{d.kcal}</span>}
+                        <span className={s.bar} style={{ height: `${(d.kcal / top) * 100}%` }} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={s.xaxis}>
+                {week.days.map((d, i) => (
+                  <span key={d.date} className={`${s.xlabel} ${i === 6 ? s.today : ""}`}>
+                    {fmt(d.date, lang, { weekday: "short" })}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <p className={s.readout} aria-live="polite">
+              {readout(week.days[sel])}
+            </p>
+            {week.noEstimate > 0 && <p className={s.warn}>{t("week.noEstimate", { n: week.noEstimate })}</p>}
+
+            <details className={s.tableBox}>
+              <summary>{t("week.table")}</summary>
+              <table className={s.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t("week.colDay")}</th>
+                    <th scope="col">{t("week.colMeals")}</th>
+                    <th scope="col">{t("week.colKcal")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {week.days.map((d) => (
+                    <tr key={d.date}>
+                      <th scope="row">{label(d)}</th>
+                      <td>{d.meals || t("week.none")}</td>
+                      <td>{d.estimated ? d.kcal : "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </section>
+        </>
+      )}
+    </main>
+  );
+}

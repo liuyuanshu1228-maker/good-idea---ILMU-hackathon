@@ -5,6 +5,7 @@
 import { whyUnsafe } from "./allergy";
 import { daysLeft } from "./expiry";
 import { foodKey, foodName } from "./foods";
+import { estimateNutrition } from "./nutrition";
 import type { Dish } from "./mockPlan";
 import type { Lang, PantryItem, Profile, Slot } from "./types";
 
@@ -130,6 +131,7 @@ export function buildPantryDish(
       ingredients: ["egg", ...vegs, ...(has("bread") ? ["bread"] : [])],
       season: ["salt", "black pepper", "cooking oil"],
       steps,
+      nutrition: estimateNutrition(["egg", ...vegs, ...(has("bread") ? ["bread"] : []), "oil tsp", "salt pinch"]),
     };
   }
 
@@ -170,5 +172,8 @@ export function buildPantryDish(
     ingredients: [...(protein ? [protein] : []), ...vegs, ...arom, carb],
     season,
     steps,
+    nutrition: estimateNutrition([
+      ...(protein ? [protein] : []), ...vegs, ...arom, carb, "oil tbsp", season[0] === "soy sauce" ? "soy sauce" : "salt half tsp",
+    ]),
   };
 }

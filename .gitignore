@@ -8,4 +8,12 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Editor settings (each person has their own)
 .idea/
+.vscode/
+*.iml
+
+# Test photos for npm run check:scan (keep them local)
+/fridge*.jpg
+/fridge*.png

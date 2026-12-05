@@ -7,7 +7,9 @@ import { whyUnsafe } from "./allergy";
 import { daysLeft, todayISO } from "./expiry";
 import { foodKey, foodName } from "./foods";
 import { buildPantryDish } from "./pantryDish";
-import type { Lang, Meal, MealPlan, PantryItem, Profile, Slot } from "./types";
+import { moodBonus } from "./mood";
+import { n } from "./nutrition";
+import type { Lang, Meal, MealPlan, Mood, Nutrition, PantryItem, Profile, Slot } from "./types";
 
 type T3 = { en: string; ms: string; zh: string };
 export type Dish = {
@@ -19,6 +21,7 @@ export type Dish = {
   season: string[]; // seasonings, also English keys; amounts are in the steps
   steps: (T3 & { emoji: string })[];
   cuisine?: string; // "western", "chinese"... matched against the profile's favourite cuisines
+  nutrition?: Nutrition; // per serving, an estimate (lib/nutrition.ts)
 };
 
 const st = (emoji: string, en: string, ms: string, zh: string) => ({ emoji, en, ms, zh });
@@ -32,6 +35,7 @@ const DISHES: Dish[] = [
     name: { en: "Spinach omelette", ms: "Telur dadar bayam", zh: "菠菜煎蛋" },
     ingredients: ["egg", "spinach", "onion"],
     season: ["salt", "black pepper", "cooking oil"],
+    nutrition: n(190, 14, 4, 14, 1.5, 1.5, 0.6),
     steps: [
       st("🥬", "Wash a big handful of spinach (about 50 g) under running water. Shake dry and cut into 3 cm pieces.", "Basuh segenggam besar bayam (kira-kira 50 g) di bawah air paip. Kibas sampai kering dan potong 3 cm.", "一大把菠菜（约 50 克）用流水洗净，甩干，切成 3 厘米段。"),
       st("🔪", "Peel ¼ onion and chop it finely.", "Kupas ¼ biji bawang besar dan cincang halus.", "¼ 个洋葱去皮切碎。"),
@@ -49,6 +53,7 @@ const DISHES: Dish[] = [
     name: { en: "Banana oats", ms: "Oat pisang", zh: "香蕉燕麦粥" },
     ingredients: ["oats", "banana", "milk", "honey"],
     season: ["cinnamon"],
+    nutrition: n(430, 16, 69, 11, 6, 35, 0.3),
     steps: [
       st("🥛", "Pour 1 cup (250 ml) of milk into a small pot.", "Tuang 1 cawan (250 ml) susu ke dalam periuk kecil.", "1 杯（250 毫升）牛奶倒进小锅。"),
       st("🔥", "Heat on medium until small bubbles appear at the edge, about 2 minutes. Don't let it boil over.", "Panaskan dengan api sederhana sehingga buih kecil muncul di tepi, kira-kira 2 minit. Jangan biar melimpah.", "中火加热约 2 分钟，锅边冒小泡即可，别让它溢出。"),
@@ -64,6 +69,7 @@ const DISHES: Dish[] = [
     name: { en: "Tomato egg toast", ms: "Roti bakar telur tomato", zh: "番茄鸡蛋吐司" },
     ingredients: ["bread", "egg", "tomato"],
     season: ["salt", "black pepper", "cooking oil"],
+    nutrition: n(350, 19, 35, 15, 3.5, 6, 1.4),
     steps: [
       st("🍞", "Toast 2 slices of bread in a toaster or a dry pan on medium heat, 1 to 2 minutes per side, until golden and crisp.", "Bakar 2 keping roti dalam pembakar roti atau kuali kering, api sederhana, 1 hingga 2 minit setiap belah, sehingga keemasan dan rangup.", "2 片面包用烤面包机或干锅中火烤，每面 1 到 2 分钟，至金黄酥脆。"),
       st("🍅", "Wash 1 tomato and cut into 4 thin round slices.", "Basuh 1 biji tomato dan hiris 4 keping bulat nipis.", "1 个番茄洗净，切 4 片薄圆片。"),
@@ -79,6 +85,7 @@ const DISHES: Dish[] = [
     name: { en: "Tofu scramble with spinach", ms: "Tauhu hancur dengan bayam", zh: "菠菜炒豆腐碎" },
     ingredients: ["tofu", "spinach", "onion", "garlic"],
     season: ["salt", "turmeric powder", "cooking oil"],
+    nutrition: n(290, 22, 9, 19, 4, 2, 1),
     steps: [
       st("💧", "Drain ½ block of firm tofu (about 150 g). Press it gently with a clean cloth to squeeze out water.", "Toskan ½ keping tauhu keras (kira-kira 150 g). Tekan perlahan dengan kain bersih untuk keluarkan air.", "½ 块老豆腐（约 150 克）沥干，用干净布轻压挤出水分。"),
       st("🤲", "Crumble the tofu with your hands into small, rough pieces about the size of a pea.", "Hancurkan tauhu dengan tangan menjadi kepingan kecil sebesar kacang pis.", "用手把豆腐捏碎成豌豆大小的碎块。"),
@@ -96,6 +103,7 @@ const DISHES: Dish[] = [
     name: { en: "Chicken fried rice", ms: "Nasi goreng ayam", zh: "鸡肉炒饭" },
     ingredients: ["rice", "chicken", "egg", "carrot", "garlic"],
     season: ["soy sauce", "salt", "white pepper", "cooking oil"],
+    nutrition: n(620, 35, 70, 21, 2.5, 3, 2.8),
     steps: [
       st("🍚", "Use 1 bowl of cooked rice, best from yesterday. Break up any lumps with your fingers.", "Guna 1 mangkuk nasi yang sudah dimasak, paling baik nasi semalam. Leraikan ketulan dengan jari.", "准备 1 碗熟米饭，隔夜饭最好，用手把结块抓散。"),
       st("🔪", "Cut 100 g chicken into small cubes. Dice ½ carrot. Chop 2 cloves of garlic.", "Potong 100 g ayam kiub kecil. Potong dadu ½ batang lobak merah. Cincang 2 ulas bawang putih.", "100 克鸡肉切小丁，½ 根胡萝卜切丁，2 瓣蒜切末。"),
@@ -113,6 +121,7 @@ const DISHES: Dish[] = [
     name: { en: "Tomato egg with rice", ms: "Telur masak tomato dengan nasi", zh: "番茄炒蛋盖饭" },
     ingredients: ["tomato", "egg", "rice", "spring onion"],
     season: ["salt", "sugar", "cooking oil"],
+    nutrition: n(520, 17, 64, 22, 2.5, 10, 1.3),
     steps: [
       st("🍅", "Cut 2 tomatoes into 8 wedges each. Chop 1 stalk of spring onion.", "Potong 2 biji tomato kepada 8 bahagian setiap satu. Hiris 1 batang daun bawang.", "2 个番茄各切 8 瓣，1 根葱切葱花。"),
       st("🥚", "Beat 2 eggs with a pinch of salt.", "Pukul 2 biji telur dengan secubit garam.", "2 个鸡蛋加一小撮盐打散。"),
@@ -129,6 +138,7 @@ const DISHES: Dish[] = [
     name: { en: "Vegetable bihun", ms: "Bihun goreng sayur", zh: "什锦炒米粉" },
     ingredients: ["rice vermicelli", "cabbage", "carrot", "bean sprouts", "garlic"],
     season: ["salt", "white pepper", "cooking oil"],
+    nutrition: n(440, 7, 78, 12, 5, 6, 1.5),
     steps: [
       st("💧", "Soak 1 bundle of bihun (about 80 g) in warm tap water for 10 minutes until soft and bendy. Drain well.", "Rendam 1 ikat bihun (kira-kira 80 g) dalam air suam 10 minit sehingga lembut dan mudah dibengkokkan. Toskan.", "1 把米粉（约 80 克）用温水泡 10 分钟至变软能弯曲，沥干。"),
       st("🔪", "Slice 2 cabbage leaves and ½ carrot into thin strips. Chop 2 cloves of garlic. Rinse a handful of bean sprouts.", "Hiris nipis 2 helai kubis dan ½ batang lobak merah. Cincang 2 ulas bawang putih. Bilas segenggam taugeh.", "2 片包菜和 ½ 根胡萝卜切丝，2 瓣蒜切末，一把豆芽洗净。"),
@@ -146,6 +156,7 @@ const DISHES: Dish[] = [
     name: { en: "Ginger chicken with choy sum", ms: "Ayam halia dengan sawi", zh: "姜丝鸡配菜心" },
     ingredients: ["chicken", "ginger", "garlic", "choy sum", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
+    nutrition: n(530, 38, 55, 16, 2.5, 2, 2.6),
     steps: [
       st("🔪", "Slice 150 g chicken into bite-size pieces. Cut a thumb of ginger into thin strips and slice 2 cloves of garlic.", "Potong 150 g ayam sebesar suapan. Hiris halus seibu jari halia dan hiris 2 ulas bawang putih.", "150 克鸡肉切一口大小，拇指大的姜切细丝，2 瓣蒜切片。"),
       st("🥣", "Mix the chicken with 1 tbsp soy sauce and leave 5 minutes.", "Gaul ayam dengan 1 sudu besar kicap dan biar 5 minit.", "鸡肉加 1 汤匙酱油抓匀，腌 5 分钟。"),
@@ -162,6 +173,7 @@ const DISHES: Dish[] = [
     name: { en: "Steamed ginger fish", ms: "Ikan kukus halia", zh: "姜葱蒸鱼" },
     ingredients: ["fish", "ginger", "spring onion", "rice"],
     season: ["soy sauce", "salt", "cooking oil"],
+    nutrition: n(430, 32, 53, 9, 1, 1, 2.4),
     steps: [
       st("🐟", "Rinse 1 fish fillet (about 150 g) and pat dry with kitchen paper. Put it on a heatproof plate.", "Bilas 1 fillet ikan (kira-kira 150 g) dan keringkan dengan tisu dapur. Letak atas pinggan tahan panas.", "1 块鱼片（约 150 克）冲洗后用厨房纸擦干，放在耐热盘上。"),
       st("🫚", "Cut a thumb of ginger into thin strips. Scatter half under and half on top of the fish. Sprinkle ¼ tsp salt.", "Hiris halus seibu jari halia. Taburkan separuh di bawah dan separuh di atas ikan. Tabur ¼ sudu kecil garam.", "拇指大的姜切丝，一半垫在鱼下，一半铺在鱼上，撒 ¼ 茶匙盐。"),
@@ -177,6 +189,7 @@ const DISHES: Dish[] = [
     name: { en: "Tofu and broccoli stir-fry", ms: "Tauhu goreng brokoli", zh: "西兰花炒豆腐" },
     ingredients: ["tofu", "broccoli", "carrot", "garlic", "rice"],
     season: ["salt", "black pepper", "cooking oil"],
+    nutrition: n(560, 26, 68, 20, 6, 4, 1.6),
     steps: [
       st("🔪", "Cut ½ block of firm tofu into 2 cm cubes and pat dry. Cut ½ head of broccoli into small florets and slice ½ carrot. Chop 2 cloves of garlic.", "Potong ½ keping tauhu keras kiub 2 cm dan keringkan. Potong ½ kuntum brokoli kecil-kecil dan hiris ½ batang lobak merah. Cincang 2 ulas bawang putih.", "½ 块老豆腐切 2 厘米方块并擦干，½ 颗西兰花切小朵，½ 根胡萝卜切片，2 瓣蒜切末。"),
       st("🍳", "Heat 1 tbsp oil on medium-high heat. Lay the tofu in one layer and fry 2 minutes per side until golden. Set aside.", "Panaskan 1 sudu besar minyak, api sederhana besar. Susun tauhu satu lapisan dan goreng 2 minit setiap belah sehingga keemasan. Ketepikan.", "中大火热 1 汤匙油，豆腐平铺一层，每面煎 2 分钟至金黄，盛出。"),
@@ -192,6 +205,7 @@ const DISHES: Dish[] = [
     name: { en: "Potato tomato curry", ms: "Kari kentang tomato", zh: "番茄土豆咖喱" },
     ingredients: ["potato", "tomato", "onion", "coconut milk", "rice"],
     season: ["curry powder", "salt", "cooking oil"],
+    nutrition: n(690, 11, 98, 28, 8, 8, 1.6),
     steps: [
       st("🔪", "Peel 1 potato and cut into 2 cm cubes. Cut 1 tomato into chunks. Slice ½ onion.", "Kupas 1 biji kentang dan potong kiub 2 cm. Potong 1 biji tomato kasar. Hiris ½ biji bawang besar.", "1 个土豆去皮切 2 厘米块，1 个番茄切块，½ 个洋葱切丝。"),
       st("🥄", "Mix 2 tbsp curry powder with 3 tbsp water into a paste. This stops it from burning.", "Bancuh 2 sudu besar serbuk kari dengan 3 sudu besar air menjadi pes. Ini supaya ia tidak hangit.", "2 汤匙咖喱粉加 3 汤匙水调成糊，这样不容易炒焦。"),
@@ -208,6 +222,7 @@ const DISHES: Dish[] = [
     name: { en: "Banana oat porridge", ms: "Bubur oat pisang", zh: "香蕉燕麦粥（纯素）" },
     ingredients: ["oats", "banana"],
     season: ["cinnamon", "salt"],
+    nutrition: n(260, 6, 52, 3.5, 6, 15, 0.3),
     steps: [
       st("💧", "Pour 1 cup (250 ml) of water into a small pot and add a tiny pinch of salt.", "Tuang 1 cawan (250 ml) air ke dalam periuk kecil dan tambah secubit kecil garam.", "1 杯（250 毫升）水倒进小锅，加一点点盐。"),
       st("🔥", "Bring to a boil on medium-high heat, about 2 minutes.", "Didihkan dengan api sederhana besar, kira-kira 2 minit.", "中大火煮开，约 2 分钟。"),
@@ -222,6 +237,7 @@ const DISHES: Dish[] = [
     name: { en: "Garlic spaghetti with spinach (aglio olio)", ms: "Spageti bawang putih dengan bayam (aglio olio)", zh: "蒜香菠菜意大利面" },
     ingredients: ["pasta", "garlic", "spinach", "chilli"],
     season: ["salt", "black pepper", "cooking oil"],
+    nutrition: n(520, 12, 62, 24, 4.5, 3, 1.2),
     steps: [
       st("💧", "Boil 1.5 litres of water in a big pot with 1 tbsp salt. It should taste a little salty, like the sea.", "Didihkan 1.5 liter air dalam periuk besar dengan 1 sudu besar garam. Ia patut rasa sedikit masin.", "大锅里烧 1.5 升水，加 1 汤匙盐，水要有一点咸味。"),
       st("🍝", "Add 100 g spaghetti and cook 1 minute less than the packet says (usually 8 to 9 minutes), stirring now and then so it doesn't stick.", "Masukkan 100 g spageti dan masak 1 minit kurang daripada arahan paket (biasanya 8 hingga 9 minit), kacau sekali-sekala supaya tidak melekat.", "放入 100 克意大利面，煮的时间比包装说明少 1 分钟（一般 8 到 9 分钟），偶尔搅一下防粘。"),
@@ -237,6 +253,7 @@ const DISHES: Dish[] = [
     name: { en: "Pan-fried chicken with mashed potato", ms: "Ayam goreng kuali dengan kentang lenyek", zh: "香煎鸡肉配土豆泥" },
     ingredients: ["chicken", "potato", "broccoli", "garlic"],
     season: ["salt", "black pepper", "cooking oil"],
+    nutrition: n(560, 44, 40, 24, 6, 3, 1.6),
     steps: [
       st("🥔", "Peel 1 large potato, cut into 3 cm cubes and boil in salted water for 12 to 15 minutes, until a fork slides in easily.", "Kupas 1 biji kentang besar, potong kiub 3 cm dan rebus dalam air bergaram 12 hingga 15 minit, sehingga garpu mudah masuk.", "1 个大土豆去皮切 3 厘米块，放盐水里煮 12 到 15 分钟，叉子能轻松插进去。"),
       st("🔪", "Meanwhile pat 150 g chicken dry with kitchen paper and season both sides with ½ tsp salt and black pepper.", "Sementara itu, keringkan 150 g ayam dengan tisu dapur dan perasakan kedua-dua belah dengan ½ sudu kecil garam dan lada hitam.", "同时把 150 克鸡肉用厨房纸擦干，两面抹 ½ 茶匙盐和黑胡椒。"),
@@ -319,6 +336,7 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
     uses: uses.map((k) => foodName(have.get(k)!.name, lang)),
     missing: missing.map((k) => foodName(k, lang)),
     steps: d.steps.map((s) => ({ emoji: s.emoji, text: s[lang] })),
+    ...(d.nutrition ? { nutrition: d.nutrition } : {}),
   };
 }
 
@@ -326,8 +344,8 @@ function toMeal(d: Dish, pantry: PantryItem[], lang: Lang, today: string): Meal 
  * Points for how well a dish fits: +1 per pantry item it uses, +2 more if that item expires within 2 days,
  * and -1 (instead of any points) for a main ingredient an earlier meal today already used.
  */
-function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>, likes: string[] = []): number {
-  let s = likes.length && d.cuisine && likes.includes(d.cuisine) ? 1.5 : 0; // a favourite cuisine
+function score(d: Dish, have: Map<string, PantryItem>, today: string, usedToday: Set<string>, likes: string[] = [], mood?: Mood): number {
+  let s = (likes.length && d.cuisine && likes.includes(d.cuisine) ? 1.5 : 0) + moodBonus(mood, d); // a favourite cuisine; the mood
   for (const k of d.ingredients) {
     if (usedToday.has(k) && !BASICS.has(k)) {
       s -= 1; // one block of tofu can't feed breakfast and dinner
@@ -351,6 +369,7 @@ export function mockMeals(
   lang: Lang,
   slots: Slot[] = ["breakfast", "lunch", "dinner"],
   today: string = todayISO(),
+  mood?: Mood,
 ): Meal[] {
   const have = pantryMap(pantry, today);
   const usedToday = new Set<string>();
@@ -364,15 +383,15 @@ export function mockMeals(
     );
     if (options.length === 0) return [];
     const likes = profile.cuisines ?? [];
-    const best = options.reduce((a, b) => (score(b, have, today, usedToday, likes) > score(a, have, today, usedToday, likes) ? b : a));
+    const best = options.reduce((a, b) => (score(b, have, today, usedToday, likes, mood) > score(a, have, today, usedToday, likes, mood) ? b : a));
     best.ingredients.forEach((k) => usedToday.add(k));
     return [toMeal(best, pantry, lang, today)];
   });
 }
 
 /** A whole MealPlan from the mock dishes. */
-export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO()): MealPlan {
-  return { date: today, meals: mockMeals(pantry, profile, lang, undefined, today), removed: [], source: "mock" };
+export function mockPlan(pantry: PantryItem[], profile: Profile, lang: Lang, today: string = todayISO(), mood?: Mood): MealPlan {
+  return { date: today, meals: mockMeals(pantry, profile, lang, undefined, today, mood), removed: [], source: "mock" };
 }
 
 /**
@@ -389,6 +408,7 @@ export function mockAlternative(
   exclude: string[] = [],
   avoid: string[] = [],
   today: string = todayISO(),
+  mood?: Mood,
 ): Meal | null {
   const have = pantryMap(pantry, today);
   const used = new Set(avoid.map((a) => foodKey(a))); // names arrive in the screen language
@@ -400,7 +420,7 @@ export function mockAlternative(
   );
   if (safe.length === 0) return null;
   const ranked = safe
-    .map((d, i) => ({ d, s: score(d, have, today, used, profile.cuisines ?? []), i }))
+    .map((d, i) => ({ d, s: score(d, have, today, used, profile.cuisines ?? [], mood), i }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.d);
   const last = exclude[exclude.length - 1]?.trim().toLowerCase();

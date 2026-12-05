@@ -5,10 +5,12 @@
 // In a component:   const t = useT();   t("pantry.title")   t("pantry.inDays", { n: 3 })
 // A key missing in "ms" or "zh" falls back to English, so a half-translated screen never breaks.
 
+import { account } from "./account";
 import { common } from "./common";
 import { meals } from "./meals";
 import { pantry } from "./pantry";
 import { profile } from "./profile";
+import { week } from "./week";
 
 export type Lang = "en" | "ms" | "zh";
 export type Dict = Record<string, string>;
@@ -23,7 +25,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 export const LANG_KEY = "lettuce.lang";
 export const DEFAULT_LANG: Lang = "en";
 
-const SECTIONS: Record<string, Strings> = { common, pantry, profile, meals };
+const SECTIONS: Record<string, Strings> = { common, pantry, profile, meals, account, week };
 
 // Flatten { pantry: { en: { title } } } into { en: { "pantry.title": ... } } once, at load time.
 const DICT: Record<Lang, Dict> = { en: {}, ms: {}, zh: {} };

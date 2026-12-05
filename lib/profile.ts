@@ -1,4 +1,5 @@
 // Member 2 (Profile): the user's allergies, diet and goal, saved in the browser (localStorage).
+import { signalSaved } from "./syncSignal";
 
 // TODO(day 1): when Member 4 adds lib/types.ts, delete these two types and use:
 //   import type { Diet, Profile } from "./types";
@@ -60,11 +61,14 @@ export function loadProfile(): Profile {
   }
 }
 
-/** Save the profile. Returns false if the browser refused. */
-export function saveProfile(p: Profile): boolean {
+/** Save the profile. Returns false if the browser refused. `quiet`: see savePantry in lib/storage.ts. */
+export function saveProfile(p: Profile, quiet = false): boolean {
   if (!inBrowser()) return false;
   try {
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(cleanProfile(p)));
+    const next = JSON.stringify(cleanProfile(p));
+    const same = window.localStorage.getItem(PROFILE_KEY) === next;
+    window.localStorage.setItem(PROFILE_KEY, next);
+    if (!quiet && !same) signalSaved();
     return true;
   } catch {
     return false;
