@@ -31,6 +31,7 @@
 | Proof: real-user screenshots, test runs, ILMU checks | [docs/evidence/](docs/evidence/) |
 | Session hand-off notes | [docs/progress/](docs/progress/) |
 | Commands and facts for agents | [docs/agents/project-profile.md](docs/agents/project-profile.md) |
+| Which docs to update before a push | [docs/agents/docs-sync.md](docs/agents/docs-sync.md) |
 | Rules for AI agents | [AGENTS.md](AGENTS.md) |
 
 ---
