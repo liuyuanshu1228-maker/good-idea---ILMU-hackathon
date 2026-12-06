@@ -31,6 +31,12 @@ Consequence of the two choices above: Google Places needs a location to list nea
 - **R-13** In 30-day mode the same three numbers (meals eaten, average kcal on days with an estimate, use-soon food cooked) cover 30 days, from the existing `weekSummary(log, today, n)` in `lib/mealLog.ts`. The chart shows 30 thin bars; only every 7th day and today get a date label; tapping a bar shows that day, as now. The table view lists all 30 days.
 - **R-14** The log already keeps the newest 400 entries (about 3 months), so no storage change. Still browser-only, like P2.
 
+## Meal calendar 📅 (added 6 Dec, Isaac asked in the project chat; status: **proposed** R-17 to R-20)
+- **R-17** Under the chart on the Week tab, a month calendar (Monday first) with ‹ › arrows. Days with food logged are green and show that day's kcal estimate. Arrows go back to the first month with a log and forward to this month; future days can't be tapped.
+- **R-18** Tapping a day shows what was eaten at breakfast, lunch and dinner (emoji, name, kcal and protein per food) and the day's totals in the same nutrition grid as "Eaten today". Foods with no estimate are listed and counted, with the same "some have no estimate" warning.
+- **R-19** Reads the same browser-only log (`lettuce.mealLog`, newest 400); no storage, contract or API change. Code: `lib/mealCalendar.ts`, `components/week/MealCalendar.tsx`.
+- **R-20** Text in en, ms, zh (`lib/i18n/week.ts`, `cal*` keys). Tests in `lib/calendar.test.mjs`.
+
 ## Rules that apply to all of P3
 - **R-15** All new text in `en`, `ms` and `zh` via `useT()` (in `lib/i18n/meals.ts` and `lib/i18n/week.ts`). No change to `lib/types.ts` (the video answer type lives in `lib/video.ts`), no change to `lib/allergy.ts`, no new npm dependency.
 - **R-16** Tests in `lib/p3.test.mjs`: the Maps and YouTube link builders (encoding, diet words per language, no allergy in any link), `/api/video` input cleaning and every failure path answering `{ videoId: null }` (with a fake `fetch`, no real call), and the 30-day summary. `npm run check` passes before the PR. One real YouTube call only with the owner's go-ahead and key.
@@ -39,7 +45,7 @@ Consequence of the two choices above: Google Places needs a location to list nea
 - Reading the phone's location; an in-app list or map of shops or restaurants; Google Places.
 - Checking whether a restaurant dish is safe for an allergy.
 - Price comparison or online grocery ordering.
-- Calendar months with prev/next arrows; cloud sync of the log.
+- Cloud sync of the log. (Calendar months with arrows were out of scope on 5 Dec; added on 6 Dec as R-17 to R-20.)
 
 ## Open (not decided by this file)
 - Who creates the YouTube key (Google Cloud project → YouTube Data API v3 → API key, restricted to that API) and adds it to Vercel. Without it, R-02 links still work on the live link.

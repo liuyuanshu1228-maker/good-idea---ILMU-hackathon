@@ -89,6 +89,7 @@ Decisions: `docs/intent/2026-12-05-p3-outside-world.md` (confirmed R-01 to R-16)
 - **Recipe video:** `components/meals/VideoBox.tsx`, under a dish's steps. `app/page.tsx` passes `videoKey` (true when the server has `YOUTUBE_API_KEY`; the key itself stays on the server). No key: the button is a YouTube search link. With a key: `GET /api/video?q=<dish>&lang=` (`app/api/video/route.ts`, logic in `lib/video.ts`) answers `{ videoId, title, channel }` or `{ videoId: null }`, always 200; one YouTube `search.list` per dish and language, kept in server memory (200) and in the browser (`lettuce.videos`, 50). Player: `youtube-nocookie.com`. Only the dish name goes to YouTube.
 - **Where to buy / dine-out:** `lib/outside.ts` builds Google Maps search links ("near me"); no key and no server call. The app never reads the phone's location. The shopping-list button sends no item names; the dine-out card (`components/meals/DineOut.tsx`) sends only the diet word, never allergies.
 - **30 days:** `lib/weekRange.ts` + a switch on `/week` (`lettuce.weekRange`); the numbers come from `weekSummary(log, today, 30)` in `lib/mealLog.ts`.
+- **Meal calendar:** `components/week/MealCalendar.tsx` on `/week`, from `lib/mealCalendar.ts` (`monthGrid`, `dayDetail`); same `lettuce.mealLog`, nothing new stored.
 
 ## P4 (branch `p4`): say what I ate, workouts, sleep reminders
 

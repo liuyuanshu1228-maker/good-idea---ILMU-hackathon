@@ -11,6 +11,7 @@ import { loadLog, weekSummary, type DaySummary, type MealLog } from "@/lib/mealL
 import { loadRange, saveRange, showDateLabel, type Range } from "@/lib/weekRange";
 import { loadWorkoutLog, movedOn, type WorkoutLog } from "@/lib/workout";
 import type { Lang } from "@/lib/types";
+import MealCalendar from "./MealCalendar";
 import s from "./week.module.css";
 
 const LOCALE: Record<Lang, string> = { en: "en-MY", ms: "ms-MY", zh: "zh-CN" };
@@ -175,6 +176,8 @@ export default function WeekScreen() {
           </section>
         </>
       )}
+
+      <MealCalendar log={log} today={todayISO()} />
 
       <section className={s.card} aria-label={t("week.movedTitle")}>
         <h2 className={s.h2}>{t("week.movedTitle")}</h2>
