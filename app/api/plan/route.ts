@@ -27,6 +27,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // seconds; ILMU can take a while
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
+// Three full recipes in Chinese or Malay can take ILMU over 25 s (the default in lib/ilmu.ts), which made the live
+// site fall back to the built-in recipes. Wait up to 50 s, still inside maxDuration (60 s) so the backup can answer.
+const PLAN_TIMEOUT_MS = 50_000;
 
 function cleanPantry(x: unknown): PantryItem[] {
   if (!Array.isArray(x)) return [];
@@ -60,7 +63,7 @@ async function oneMore(
   };
   if (!hasIlmuKey()) return mock();
   try {
-    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }, mood));
+    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, { slot, exclude }, mood), { timeoutMs: PLAN_TIMEOUT_MS });
     const shown = new Set(exclude.map((n) => n.toLowerCase()));
     const { safe, removed } = filterUnsafe(reconcileMeals(parseMeals(extractJson(reply)), pantry, lang).filter(hasTutorial), profile);
     const pick = safe.find((m) => !shown.has(m.name.toLowerCase()));
@@ -83,7 +86,7 @@ async function translate(
   let source: MealPlan["source"] = "mock";
   if (needAi.length && hasIlmuKey()) {
     try {
-      const reply = await askIlmuJson(buildTranslateMessages(needAi.map((i) => meals[i]), lang));
+      const reply = await askIlmuJson(buildTranslateMessages(needAi.map((i) => meals[i]), lang), { timeoutMs: PLAN_TIMEOUT_MS });
       const list = (extractJson(reply) as { meals?: unknown[] }).meals;
       if (Array.isArray(list) && list.length === needAi.length) {
         list.forEach((x, j) => {
@@ -129,7 +132,7 @@ export async function POST(req: Request) {
   if (!hasIlmuKey()) return NextResponse.json(mockPlan(pantry, profile, lang, today, mood));
 
   try {
-    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, undefined, mood));
+    const reply = await askIlmuJson(buildMessages(pantry, profile, lang, today, undefined, mood), { timeoutMs: PLAN_TIMEOUT_MS });
     const aiMeals = reconcileMeals(parseMeals(extractJson(reply)), pantry, lang).filter(hasTutorial);
     const { safe, removed } = filterUnsafe(aiMeals, profile);
 
