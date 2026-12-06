@@ -34,7 +34,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 ## Environment
 - `ILMU_API_KEY`, `ILMU_MODEL` (default `ilmu-mini-v3.3`) (source: .env.example)
 - P1 (PR #6): optional `SCAN_BASE_URL`, `SCAN_API_KEY`, `SCAN_MODEL` (server-only); optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (source: .env.example)
-- P3 (PR #9): optional `YOUTUBE_API_KEY` (server-only; read at build time by `app/page.tsx`, so redeploy after setting it) (source: .env.example)
+- P3 (PR #9): optional `YOUTUBE_API_KEY`; 6 Dec addendum: optional `TAVILY_API_KEY` (both server-only, read by `/api/video` at request time) (source: .env.example)
 - Phone testing over Wi-Fi allowed by `allowedDevOrigins` (source: next.config.ts)
 
 ## Unknowns

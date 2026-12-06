@@ -69,7 +69,7 @@ We considered five funny English names:
 
 | Feature | What it adds |
 |---|---|
-| **Recipe videos** 🎥 | Under each dish's steps: a YouTube search link; the top video embedded when the server has a YouTube Data API key |
+| **Recipe videos and sources** 🎥📖 | Under each dish's steps: a similar real recipe page and one direct step-by-step video (YouTube plays in the app; Bilibili, Vimeo, Dailymotion open in a new tab), found by our server, never a search page (6 Dec addendum) |
 | **Where to buy** 🛍️ | A Google Maps "grocery shop near me" link on the shopping list (no Google Places, the app never reads location) |
 | **Dine-out mode** 🍽️ | A Google Maps link to healthy places near me, matching the diet (halal, vegetarian, vegan); allergies are never sent |
 | **30-day view** 📅 | Same dashboard, a 7 / 30 days switch on the Week tab |

@@ -84,7 +84,7 @@ async function callPlan(
 }
 
 /** `onGo` is for the single-page preview, which has no router. The real app uses links. */
-export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: string) => void; videoKey?: boolean } = {}) {
+export default function PlanScreen({ onGo }: { onGo?: (href: string) => void } = {}) {
   const lang = useLang();
   const t = useT();
   const [plan, setPlan] = useState<Saved | null>(null);
@@ -434,7 +434,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
                           </li>
                         ))}
                       </ol>
-                      <VideoBox dish={m.name} lang={lang} hasKey={videoKey} />
+                      <VideoBox dish={m.name} lang={lang} />
                     </>
                   )}
                 </article>

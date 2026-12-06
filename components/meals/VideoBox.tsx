@@ -1,64 +1,78 @@
 "use client";
-// P3 (Yunxi Kang): "🎥 Watch how to cook it" on a dish card. Decisions: docs/intent/2026-12-05-p3-outside-world.md (R-01 to R-06).
-// No YouTube key on the server (`hasKey` false): the button is a plain link to a YouTube search, no server call.
-// With a key: nothing loads until the tap; then GET /api/video, cached in this browser (lib/video.ts), and a
-// youtube-nocookie player. Any miss falls back to the search link.
-import { useState } from "react";
+// P3: real recipe and video under a dish's steps. Decisions: docs/intent/2026-12-05-p3-outside-world.md (R-01, R-03 to R-06)
+// and docs/intent/2026-12-06-p3-recipe-sources.md (R-17 to R-24).
+// Shown only once the steps are opened (a tap), so nothing loads with the page. Then GET /api/video, cached in this
+// browser (lib/video.ts). It shows what our server really found, never a search page:
+//   📖 a similar recipe on a real website (labelled as similar: the AI wrote the dish, so it has no source)
+//   🎥 a YouTube video that plays here, or a direct link to one video on another free site
+// Nothing found: one short line says so.
+import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/useLang";
 import type { Lang } from "@/lib/types";
-import { cacheKey, cleanVideo, embedUrl, loadVideoCache, remember, saveVideoCache, youtubeSearchUrl, type VideoAnswer } from "@/lib/video";
+import { cacheKey, cleanVideo, embedUrl, found, loadVideoCache, remember, saveVideoCache, type VideoAnswer } from "@/lib/video";
 import s from "./meals.module.css";
 
-type State = { status: "closed" } | { status: "loading" } | { status: "done"; video: VideoAnswer };
+type State = { status: "loading" } | { status: "done"; video: VideoAnswer };
 
-export default function VideoBox({ dish, lang, hasKey }: { dish: string; lang: Lang; hasKey: boolean }) {
+export default function VideoBox({ dish, lang }: { dish: string; lang: Lang }) {
   const t = useT();
-  const [state, setState] = useState<State>({ status: "closed" });
-  const search = youtubeSearchUrl(dish, lang);
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [playing, setPlaying] = useState(false);
 
-  if (!hasKey) {
-    return (
-      <a className={`${s.ghost} ${s.videoLink}`} href={search} target="_blank" rel="noopener noreferrer">
-        {t("meals.videoBtn")} ↗
-      </a>
-    );
-  }
-
-  async function open() {
-    if (state.status !== "closed") {
-      setState({ status: "closed" });
-      return;
-    }
+  useEffect(() => {
+    let live = true;
     const key = cacheKey(dish, lang);
     const cached = loadVideoCache()[key];
-    if (cached?.videoId) {
+    if (cached && found(cached)) {
       setState({ status: "done", video: cached });
       return;
     }
     setState({ status: "loading" });
-    let video: VideoAnswer = { videoId: null };
-    try {
-      const res = await fetch(`/api/video?${new URLSearchParams({ q: dish, lang })}`);
-      if (res.ok) video = cleanVideo(await res.json());
-    } catch {
-      // offline or server down: show the search link
-    }
-    if (video.videoId) saveVideoCache(remember(loadVideoCache(), key, video));
-    setState({ status: "done", video });
-  }
+    (async () => {
+      let video: VideoAnswer = { videoId: null };
+      try {
+        const res = await fetch(`/api/video?${new URLSearchParams({ q: dish, lang })}`);
+        if (res.ok) video = cleanVideo(await res.json());
+      } catch {
+        // offline or server down: show "nothing found"
+      }
+      if (found(video)) saveVideoCache(remember(loadVideoCache(), key, video));
+      if (live) setState({ status: "done", video });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [dish, lang]);
+
+  if (state.status === "loading") return <p className={`${s.meta} ${s.videoBox}`}>{t("meals.videoLoading")}</p>;
+
+  const v = state.video;
+  if (!found(v)) return <p className={`${s.meta} ${s.videoBox}`}>{t("meals.noneFound")}</p>;
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   return (
     <div className={s.videoBox}>
-      <button className={s.ghost} onClick={open} aria-expanded={state.status !== "closed"} disabled={state.status === "loading"}>
-        {state.status === "loading" ? t("meals.videoLoading") : state.status === "done" ? t("meals.videoHide") : t("meals.videoBtn")}
-      </button>
-      {state.status === "done" && (
-        <div className={s.videoPanel}>
-          {state.video.videoId && (
-            <>
+      {v.source && (
+        <p className={s.sourceLine}>
+          {t("meals.sourceLabel")}{" "}
+          <a className={s.linkBtn} href={v.source.url} {...ext}>
+            {v.source.title} ({v.source.site}) ↗
+          </a>
+          <br />
+          <span className={s.meta}>{t("meals.sourceNote")}</span>
+        </p>
+      )}
+
+      {v.videoId ? (
+        <>
+          <button className={s.ghost} onClick={() => setPlaying((p) => !p)} aria-expanded={playing}>
+            {playing ? t("meals.videoHide") : t("meals.videoBtn")}
+          </button>
+          {playing && (
+            <div className={s.videoPanel}>
               <div className={s.videoFrame}>
                 <iframe
-                  src={embedUrl(state.video.videoId)}
+                  src={embedUrl(v.videoId)}
                   title={t("meals.videoFrame", { dish })}
                   loading="lazy"
                   allow="encrypted-media; picture-in-picture; fullscreen"
@@ -66,19 +80,30 @@ export default function VideoBox({ dish, lang, hasKey }: { dish: string; lang: L
                   allowFullScreen
                 />
               </div>
-              {state.video.title && (
+              {v.title && (
                 <p className={s.videoTitle}>
-                  {state.video.title}
-                  {state.video.channel && <span className={s.meta}> · {state.video.channel}</span>}
+                  {v.title}
+                  {v.channel && <span className={s.meta}> · {v.channel}</span>}
                 </p>
               )}
               <p className={s.nutriNote}>⚠️ {t("meals.videoNote")}</p>
-            </>
+              {/* the direct page of this same video, in case the site does not allow it to play here */}
+              <a className={s.linkBtn} href={`https://www.youtube.com/watch?v=${v.videoId}`} {...ext}>
+                {t("meals.videoOpen", { site: "youtube.com" })}
+              </a>
+            </div>
           )}
-          <a className={s.linkBtn} href={search} target="_blank" rel="noopener noreferrer">
-            {state.video.videoId ? t("meals.videoMore") : `${t("meals.videoBtn")} ↗`}
+        </>
+      ) : v.link ? (
+        <>
+          <a className={`${s.ghost} ${s.videoLink}`} href={v.link.url} {...ext}>
+            {t("meals.videoOn", { site: v.link.site })}
           </a>
-        </div>
+          {v.link.title && <p className={s.videoTitle}>{v.link.title}</p>}
+          <p className={s.nutriNote}>⚠️ {t("meals.videoNote")}</p>
+        </>
+      ) : (
+        <p className={s.meta}>{t("meals.noVideo")}</p>
       )}
     </div>
   );
