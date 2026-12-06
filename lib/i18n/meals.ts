@@ -98,6 +98,8 @@ export const meals: Strings = {
     photoErr_nothing_found: "No food found in that photo. Try a clearer one, or type what you ate.",
     loggedHere: "Logged (photo or typed)",
     moveTo: "Move to",
+    dragHint: "Hold ⠿ and drag a food to another meal, or use Move to.",
+    dropHere: "Drop here",
     skipped: "You took this meal off the plan. Ate out? Log it with 📸 in “Log something else” above.",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 Watch how to cook it",
@@ -205,6 +207,8 @@ export const meals: Strings = {
     photoErr_nothing_found: "Tiada makanan dalam gambar itu. Cuba gambar yang lebih jelas, atau taip apa yang anda makan.",
     loggedHere: "Dicatat (gambar atau taip)",
     moveTo: "Pindah ke",
+    dragHint: "Tekan ⠿ dan seret makanan ke waktu makan lain, atau guna Pindah ke.",
+    dropHere: "Lepas di sini",
     skipped: "Anda telah buang waktu makan ini daripada pelan. Makan di luar? Catat dengan 📸 dalam “Catat makanan lain” di atas.",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 Tonton cara memasak",
@@ -312,6 +316,8 @@ export const meals: Strings = {
     photoErr_nothing_found: "照片里没找到食物。换一张清楚点的，或者直接输入你吃了什么。",
     loggedHere: "已记录（拍照或输入）",
     moveTo: "移到",
+    dragHint: "按住 ⠿ 把食物拖到另一餐，或者用“移到”。",
+    dropHere: "拖到这里",
     skipped: "你已经把这一餐从餐单删掉了。在外面吃？用上面“记录其他吃的”里的 📸 记录。",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 看视频学做",

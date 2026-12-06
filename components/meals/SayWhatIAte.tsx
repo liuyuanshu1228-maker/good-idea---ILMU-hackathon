@@ -8,6 +8,7 @@ import { todayISO } from "@/lib/expiry";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { makeSaidEntry, type MealLog } from "@/lib/mealLog";
 import { loadProfile } from "@/lib/profile";
+import { loadMemo, photoKey, recall, remember, saveMemo } from "@/lib/photoMemo";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { newId } from "@/lib/storage";
 import type { LogTextResult, SaidFood } from "@/lib/textLog";
@@ -84,6 +85,15 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
         setMsg(t("meals.photoErr_bad_image"));
         return;
       }
+      // Same photo (and note) as before: show the same answer, so calories don't jump around
+      const key = await photoKey(image, lang, text).catch(() => null);
+      const seen = key ? recall(loadMemo(), key) : null;
+      if (seen?.length) {
+        setBackup(false);
+        setFromPhoto(true);
+        setRows(seen.map((f) => ({ ...f, keep: true, note: note(f.name) })));
+        return;
+      }
       const res = await fetch("/api/log-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,6 +104,7 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
         setMsg(t(`meals.photoErr_${data.error ?? "ai_failed"}`));
         return;
       }
+      if (key && data.source === "ilmu") saveMemo(remember(loadMemo(), key, data.items));
       setBackup(false);
       setFromPhoto(true);
       setRows(data.items.map((f) => ({ ...f, keep: true, note: note(f.name) })));

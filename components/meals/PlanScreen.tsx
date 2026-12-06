@@ -338,7 +338,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
       )}
       {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0 && !plan.skipped?.includes(sl)) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
 
-      <EatenToday entries={eatenToday} onRemove={removeFromLog} />
+      <EatenToday entries={eatenToday} onRemove={removeFromLog} onMove={moveLogged} />
       <SayWhatIAte onAdd={addSaid} />
       {plan && eatenToday.length === 0 && <p className={s.note}>{t("meals.eatenHint")}</p>}
 

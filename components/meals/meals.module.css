@@ -101,6 +101,14 @@
 .logged .shopName { flex: 1 1 140px; min-width: 0; }
 .logged select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .loggedTitle { font-size: 0.85em; color: var(--muted, #7a6a55); }
+.eatenGroup { border-radius: 10px; padding: 2px 6px; margin: 0 -6px; transition: background 0.15s; }
+.dropOver { background: #e4f1d8; outline: 2px dashed var(--accent); }
+.dropHint { margin: 2px 0 6px; font-size: 0.8em; color: var(--muted, #7a6a55); }
+.handle { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; padding: 6px 4px; font-size: 1.2em; color: var(--muted, #7a6a55); }
+.dragging { opacity: 0.4; }
+.ghostChip { position: fixed; transform: translate(-50%, -120%); pointer-events: none; z-index: 50; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); white-space: nowrap; }
+.eatenSlot { margin: 8px 0 2px; font-size: 0.85em; font-weight: 600; color: var(--muted, #7a6a55); }
+.moveTo select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .eatenList li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
 
 /* P3: recipe video, grocery shop link, dine-out card */
