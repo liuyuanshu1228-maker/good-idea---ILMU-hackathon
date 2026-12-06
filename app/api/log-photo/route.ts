@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const reply = await askIlmuJson(buildLogPhotoMessages(body.image as string, lang, slot, note), {
       ...scanTarget(),
       maxTokens: 1500,
-      temperature: 0.2,
+      temperature: 0, // same photo → as close to the same answer as the model allows
       timeoutMs: 45_000,
     });
     const items = parseLogText(extractJson(reply), slot);

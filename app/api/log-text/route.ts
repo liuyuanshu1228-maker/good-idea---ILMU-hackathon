@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const backup = (): NextResponse => NextResponse.json({ items: fallbackFoods(text, slot), source: "mock" } satisfies LogTextResult);
   if (!hasIlmuKey()) return backup();
   try {
-    const reply = await askIlmuJson(buildLogTextMessages(text, lang, slot), { maxTokens: 1500, temperature: 0.2, timeoutMs: 20_000 });
+    const reply = await askIlmuJson(buildLogTextMessages(text, lang, slot), { maxTokens: 1500, temperature: 0, timeoutMs: 20_000 });
     const items = parseLogText(extractJson(reply), slot);
     if (items.length === 0) return backup(); // the AI found nothing: keep their words anyway
     return NextResponse.json({ items, source: "ilmu" } satisfies LogTextResult);
