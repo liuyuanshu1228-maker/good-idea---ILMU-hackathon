@@ -3,13 +3,15 @@
 // is components/week/MealCalendar.tsx. Reads the same browser-only log as the rest of the Week tab (lib/mealLog.ts).
 import { entriesFor, totalOf, type MealLog } from "./mealLog";
 import type { Slot } from "./types";
+import type { WorkoutLog } from "./workout";
 
 export type Month = { y: number; m: number }; // m is 1 to 12
-export type CalendarCell = { date: string; meals: number; kcal: number } | null; // null = blank before day 1 / after the last day
+export type CalendarCell = { date: string; meals: number; kcal: number; moved: number } | null; // moved = workout minutes // null = blank before day 1 / after the last day
 export type DayDetail = {
   date: string;
   bySlot: Record<Slot, MealLog[]>;
   total: ReturnType<typeof totalOf>; // count = foods with an estimate, meals = foods in all
+  workouts: WorkoutLog[]; // "I did it" workouts from the Health tab, that day
 };
 
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner"];
@@ -34,7 +36,7 @@ export const compareMonth = (a: Month, b: Month) => a.y * 12 + a.m - (b.y * 12 +
  * The month as calendar rows of 7, weeks starting on Monday (as Malaysian calendars usually do).
  * Each day has how many foods were logged and the kcal from those with an estimate.
  */
-export function monthGrid(log: MealLog[], month: Month): CalendarCell[][] {
+export function monthGrid(log: MealLog[], month: Month, workouts: WorkoutLog[] = []): CalendarCell[][] {
   const first = new Date(Date.UTC(month.y, month.m - 1, 1)).getUTCDay(); // 0 = Sunday
   const lead = (first + 6) % 7; // blanks before day 1 when Monday is the first column
   const n = daysInMonth(month);
@@ -47,11 +49,13 @@ export function monthGrid(log: MealLog[], month: Month): CalendarCell[][] {
     d.kcal += e.nutrition?.kcal ?? 0;
     perDay.set(e.date, d);
   }
+  const movedPerDay = new Map<string, number>();
+  for (const w of workouts) if (w.date.startsWith(prefix)) movedPerDay.set(w.date, (movedPerDay.get(w.date) ?? 0) + w.minutes);
   const cells: CalendarCell[] = Array.from({ length: lead }, () => null);
   for (let d = 1; d <= n; d++) {
     const date = iso(month.y, month.m, d);
     const v = perDay.get(date);
-    cells.push({ date, meals: v?.meals ?? 0, kcal: Math.round(v?.kcal ?? 0) });
+    cells.push({ date, meals: v?.meals ?? 0, kcal: Math.round(v?.kcal ?? 0), moved: movedPerDay.get(date) ?? 0 });
   }
   while (cells.length % 7) cells.push(null);
   const rows: CalendarCell[][] = [];
@@ -60,17 +64,17 @@ export function monthGrid(log: MealLog[], month: Month): CalendarCell[][] {
 }
 
 /** One day: the foods per meal (in the order they were logged) and that day's totals. */
-export function dayDetail(log: MealLog[], date: string): DayDetail {
+export function dayDetail(log: MealLog[], date: string, workouts: WorkoutLog[] = []): DayDetail {
   const es = entriesFor(log, date);
   const bySlot = { breakfast: [], lunch: [], dinner: [] } as Record<Slot, MealLog[]>;
   for (const e of es) bySlot[e.slot].push(e);
-  return { date, bySlot, total: totalOf(es) };
+  return { date, bySlot, total: totalOf(es), workouts: workouts.filter((w) => w.date === date) };
 }
 
-/** The earliest month with anything logged, so the ‹ arrow stops there. Null when the log is empty. */
-export function firstLoggedMonth(log: MealLog[]): Month | null {
+/** The earliest month with a meal or workout logged, so the ‹ arrow stops there. Null when both logs are empty. */
+export function firstLoggedMonth(log: MealLog[], workouts: WorkoutLog[] = []): Month | null {
   let min: string | null = null;
-  for (const e of log) if (min === null || e.date < min) min = e.date;
+  for (const e of [...log, ...workouts]) if (min === null || e.date < min) min = e.date;
   return min ? monthOf(min) : null;
 }
 
