@@ -11,6 +11,19 @@ import { useT } from "@/lib/i18n/useLang";
 import styles from "@/components/pantry/pantry.module.css";
 
 type Mode = "signIn" | "signUp";
+
+/**
+ * Android Chrome: ask the phone's password manager to save the login right away (Credential Management API).
+ * iPhone Safari has no such API; it offers to save on its own when the form is submitted and disappears.
+ */
+async function rememberLogin(id: string, password: string) {
+  try {
+    const w = window as unknown as { PasswordCredential?: new (d: { id: string; password: string }) => Credential };
+    if (w.PasswordCredential && navigator.credentials?.store) await navigator.credentials.store(new w.PasswordCredential({ id, password }));
+  } catch {
+    // user said no, or the browser doesn't support it: nothing to do
+  }
+}
 type Busy = "idle" | "busy";
 
 export default function AccountScreen() {
@@ -29,7 +42,10 @@ export default function AccountScreen() {
     setResult(null);
     const r = mode === "signUp" ? await signUp(email, password) : await signInWithPassword(email, password);
     setBusy("idle");
-    if (r === "ok") setPassword("");
+    if (r === "ok") {
+      await rememberLogin(email.trim(), password);
+      setPassword("");
+    }
     setResult(r === "ok" ? null : r);
   }
 
@@ -65,7 +81,9 @@ export default function AccountScreen() {
       {!cloudEnabled && <p className={`${styles.card} ${styles.meta}`}>{t("account.off")}</p>}
 
       {cloudEnabled && status.state === "signedOut" && (
-        <form className={`${styles.card} ${styles.form}`} onSubmit={submit}>
+        // A real <form> with name / autocomplete on both fields, so iCloud Keychain and Google Password Manager
+        // offer to save the login and later fill it behind Face ID / Touch ID / fingerprint.
+        <form className={`${styles.card} ${styles.form}`} onSubmit={submit} method="post" action="/account" id="login-form" name="login">
           <div role="tablist" style={{ display: "flex", gap: 8 }}>
             <button type="button" role="tab" aria-selected={mode === "signIn"} className={mode === "signIn" ? styles.btn : styles.btnGhost} onClick={() => switchMode("signIn")}>
               {t("account.tabSignIn")}
@@ -78,9 +96,15 @@ export default function AccountScreen() {
             <span>{t("account.email")}</span>
             <input
               className={styles.input}
+              id="email"
+              name="email"
               type="email"
               inputMode="email"
-              autoComplete="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
               value={email}
               placeholder={t("account.emailHint")}
               onChange={(e) => setEmail(e.target.value)}
@@ -90,6 +114,9 @@ export default function AccountScreen() {
             <span>{t("account.password")}</span>
             <input
               className={styles.input}
+              id={mode === "signUp" ? "new-password" : "current-password"}
+              name="password"
+              required
               type={show ? "text" : "password"}
               autoComplete={mode === "signUp" ? "new-password" : "current-password"}
               value={password}
