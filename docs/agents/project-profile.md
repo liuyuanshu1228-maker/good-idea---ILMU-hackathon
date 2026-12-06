@@ -27,7 +27,8 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 - `components/<area>/`: UI per owner area: pantry, profile, meals, week, health (P4), account, sync, ui, i18n (source: components/)
 - `lib/`: logic and tests (`*.test.mjs`); `lib/types.ts` is the data contract (source: lib/types.ts)
 - `lib/i18n/`: UI text in en, ms, zh (source: lib/i18n/index.ts)
-- `scripts/`: one-off tools and checks (source: scripts/check-ilmu.ts, scripts/check-docs.mjs, scripts/check-live.mjs)
+- `scripts/`: one-off tools and checks (source: scripts/check-ilmu.ts, scripts/check-docs.mjs, scripts/check-live.mjs); `scripts/app-icon.py` regenerates the app icon PNGs (needs `pip install cairosvg`)
+- `public/icons/`: home-screen / manifest icons; `app/icon.svg`, `app/apple-icon.png`, `app/favicon.ico`, `app/manifest.ts` are Next.js icon files
 - `.github/workflows/`: GitHub Actions, no secrets: `check.yml` (`npm run check` on every PR and push to `main`), `pr-docs-line.yml` (PR description needs the `Docs:` line), `live.yml` (`check:live --strict` after each Vercel production deploy, or by hand) (source: .github/workflows/)
 - `docs/`: intent, product, architecture, plans, evidence, progress, agents (source: README.md "Where things live")
 
