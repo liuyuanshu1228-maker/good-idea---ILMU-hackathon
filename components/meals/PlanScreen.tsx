@@ -41,6 +41,7 @@ type Saved = {
   bought?: Record<string, string | null>; // shopping item → id of the pantry row it made (null = merged into an existing row)
   mood?: Mood; // P2: the mood this plan was made for
   eaten?: Record<Slot, (string | null)[]>; // P2: per dish (same order as bySlot), the id of its entry in the meal log
+  skipped?: Slot[]; // meals the user emptied with ✕ (e.g. ate out), so "no safe dish" isn't shown for them
 };
 
 const emptySlots = <T,>(f: () => T): Record<Slot, T> => ({ breakfast: f(), lunch: f(), dinner: f() });
@@ -192,6 +193,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
         bySlot: { ...plan.bySlot, [slot]: list },
         other: undefined,
         seen: { ...plan.seen, [slot]: [...plan.seen[slot], meal.name] },
+        skipped: plan.skipped?.filter((sl) => sl !== slot),
         // a swapped-in dish is a new dish: it has not been eaten
         eaten: index === null ? plan.eaten : withEaten(plan.eaten, slot, (r) => r.map((x, i) => (i === index ? null : x))),
       });
@@ -205,10 +207,13 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
   function removeDish(slot: Slot, index: number) {
     if (!plan) return;
     setOpen(null);
+    setOpenNutri(null);
+    const list = plan.bySlot[slot].filter((_, i) => i !== index);
     update({
       ...plan,
       other: undefined,
-      bySlot: { ...plan.bySlot, [slot]: plan.bySlot[slot].filter((_, i) => i !== index) },
+      bySlot: { ...plan.bySlot, [slot]: list },
+      skipped: list.length === 0 ? [...new Set([...(plan.skipped ?? []), slot])] : plan.skipped,
       eaten: withEaten(plan.eaten, slot, (r) => r.filter((_, i) => i !== index)),
     });
   }
@@ -321,7 +326,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
               : `🧰 ${t("meals.sourceMock")}`}
         </p>
       )}
-      {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
+      {plan && SLOTS.some((sl) => plan.bySlot[sl].length === 0 && !plan.skipped?.includes(sl)) && <p className={s.warn}>{t("meals.noSafeDish")}</p>}
 
       <EatenToday entries={eatenToday} onRemove={removeFromLog} />
       <SayWhatIAte onAdd={addSaid} />
@@ -378,11 +383,10 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
                         {t("meals.nutrition")}
                       </button>
                     )}
-                    {plan.bySlot[slot].length > 1 && (
-                      <button className={s.ghost} onClick={() => removeDish(slot, i)} disabled={busy !== null}>
-                        ✕ {t("meals.remove")}
-                      </button>
-                    )}
+                    {/* Any dish can go, even the only one: they may have eaten out instead (then 📸 log it above) */}
+                    <button className={s.ghost} onClick={() => removeDish(slot, i)} disabled={busy !== null || translating}>
+                      ✕ {t("meals.remove")}
+                    </button>
                   </div>
                   {openNutri === id && m.nutrition && <NutritionTable n={m.nutrition} note={t("meals.perServing")} />}
                   {open === id && (
@@ -400,6 +404,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
                 </article>
               );
             })}
+            {plan.bySlot[slot].length === 0 && plan.skipped?.includes(slot) && <p className={s.note}>{t("meals.skipped")}</p>}
             <button className={`${s.ghost} ${s.addBtn}`} onClick={() => oneMore(slot, null)} disabled={busy !== null || translating}>
               {busy === `${slot}:add` ? "…" : t("meals.add")}
             </button>

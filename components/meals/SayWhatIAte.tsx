@@ -1,12 +1,14 @@
 "use client";
 // P4 (Yuanshu): 🗣️ "Log something else": type (or dictate with the keyboard's 🎤) what you ate,
 // ILMU splits it into foods with an estimate, you check the list, then it goes into the P2 meal log.
-import { useState, type FormEvent } from "react";
+// 📸 Ate out? A photo of the meal goes to /api/log-photo (what's typed in the box is sent as a note), same review list.
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { whyUnsafe } from "@/lib/allergy";
 import { todayISO } from "@/lib/expiry";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { makeSaidEntry, type MealLog } from "@/lib/mealLog";
 import { loadProfile } from "@/lib/profile";
+import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { newId } from "@/lib/storage";
 import type { LogTextResult, SaidFood } from "@/lib/textLog";
 import type { Slot } from "@/lib/types";
@@ -23,6 +25,9 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
   const [rows, setRows] = useState<Row[] | null>(null);
   const [backup, setBackup] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [fromPhoto, setFromPhoto] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   /** Already eaten, so never blocked: just a gentle note in the user's own words for the allergy or diet. */
   function note(name: string): string | null {
@@ -53,6 +58,7 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
         return;
       }
       setBackup(data.source !== "ilmu");
+      setFromPhoto(false);
       setRows(data.items.map((f) => ({ ...f, keep: true, note: note(f.name) })));
     } catch {
       // Offline: keep what they typed, no estimate
@@ -60,6 +66,41 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
       setRows([{ name: text.trim().slice(0, 60), emoji: "🍽️", slot: "lunch", keep: true, note: note(text) }]);
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** 📸 A photo of the meal. Shrunk in the browser first; the photo itself is never saved. */
+  async function photo(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // the same photo can be picked again
+    if (!file) return;
+    setMsg(null);
+    setPhotoBusy(true);
+    try {
+      let image: string;
+      try {
+        image = await shrinkPhoto(file);
+      } catch {
+        setMsg(t("meals.photoErr_bad_image"));
+        return;
+      }
+      const res = await fetch("/api/log-photo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image, lang, hour: new Date().getHours(), note: text }),
+      });
+      const data = (await res.json()) as LogTextResult;
+      if (!data.items?.length) {
+        setMsg(t(`meals.photoErr_${data.error ?? "ai_failed"}`));
+        return;
+      }
+      setBackup(false);
+      setFromPhoto(true);
+      setRows(data.items.map((f) => ({ ...f, keep: true, note: note(f.name) })));
+    } catch {
+      setMsg(t("meals.photoErr_ai_failed"));
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -94,14 +135,21 @@ export default function SayWhatIAte({ onAdd }: { onAdd: (entries: MealLog[]) => 
             onChange={(e) => setText(e.target.value)}
             aria-label={t("meals.sayTitle")}
           />
-          <button className={s.ghost} type="submit" disabled={busy}>
-            {busy ? t("meals.sayBusy") : t("meals.sayButton")}
-          </button>
+          <div className={s.sayButtons}>
+            <button className={s.ghost} type="submit" disabled={busy || photoBusy}>
+              {busy ? t("meals.sayBusy") : t("meals.sayButton")}
+            </button>
+            <button className={s.ghost} type="button" onClick={() => photoInput.current?.click()} disabled={busy || photoBusy}>
+              {photoBusy ? t("meals.photoBusy") : t("meals.photoButton")}
+            </button>
+          </div>
+          {/* No `capture`: phones then offer both "Take photo" and "Choose from gallery" */}
+          <input ref={photoInput} type="file" accept="image/*" hidden onChange={photo} />
         </form>
       )}
       {rows && (
         <>
-          <p className={s.meta}>{t("meals.sayReview")}</p>
+          <p className={s.meta}>{t(fromPhoto ? "meals.photoReview" : "meals.sayReview")}</p>
           {backup && <p className={s.warn}>{t("meals.sayBackup")}</p>}
           <ul className={s.sayList}>
             {rows.map((r, i) => (
