@@ -97,6 +97,9 @@ export function makeSaidEntry(
 }
 
 export const addEntry = (log: MealLog[], e: MealLog): MealLog[] => [...log, e].slice(-MAX_LOG);
+/** Move a logged food to another meal (breakfast / lunch / dinner). Unknown id: unchanged. */
+export const moveEntry = (log: MealLog[], id: string, slot: Slot): MealLog[] =>
+  SLOTS.includes(slot) ? log.map((e) => (e.id === id ? { ...e, slot } : e)) : log;
 export const removeEntry = (log: MealLog[], id: string): MealLog[] => log.filter((e) => e.id !== id);
 export const entriesFor = (log: MealLog[], date: string): MealLog[] =>
   log.filter((e) => e.date === date).sort((a, b) => a.loggedAt.localeCompare(b.loggedAt));

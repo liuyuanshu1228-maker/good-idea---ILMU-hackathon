@@ -96,6 +96,8 @@ export const meals: Strings = {
     photoErr_too_big: "That photo is too big. Try another one, or type what you ate.",
     photoErr_ai_failed: "ILMU couldn't read the photo right now. Try again, or type what you ate.",
     photoErr_nothing_found: "No food found in that photo. Try a clearer one, or type what you ate.",
+    loggedHere: "Logged (photo or typed)",
+    moveTo: "Move to",
     skipped: "You took this meal off the plan. Ate out? Log it with 📸 in “Log something else” above.",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 Watch how to cook it",
@@ -201,6 +203,8 @@ export const meals: Strings = {
     photoErr_too_big: "Gambar itu terlalu besar. Cuba gambar lain, atau taip apa yang anda makan.",
     photoErr_ai_failed: "ILMU tak dapat membaca gambar sekarang. Cuba lagi, atau taip apa yang anda makan.",
     photoErr_nothing_found: "Tiada makanan dalam gambar itu. Cuba gambar yang lebih jelas, atau taip apa yang anda makan.",
+    loggedHere: "Dicatat (gambar atau taip)",
+    moveTo: "Pindah ke",
     skipped: "Anda telah buang waktu makan ini daripada pelan. Makan di luar? Catat dengan 📸 dalam “Catat makanan lain” di atas.",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 Tonton cara memasak",
@@ -306,6 +310,8 @@ export const meals: Strings = {
     photoErr_too_big: "照片太大了。换一张，或者直接输入你吃了什么。",
     photoErr_ai_failed: "ILMU 暂时看不懂这张照片。再试一次，或者直接输入你吃了什么。",
     photoErr_nothing_found: "照片里没找到食物。换一张清楚点的，或者直接输入你吃了什么。",
+    loggedHere: "已记录（拍照或输入）",
+    moveTo: "移到",
     skipped: "你已经把这一餐从餐单删掉了。在外面吃？用上面“记录其他吃的”里的 📸 记录。",
     // P3: recipe videos, where to buy, dine-out
     videoBtn: "🎥 看视频学做",

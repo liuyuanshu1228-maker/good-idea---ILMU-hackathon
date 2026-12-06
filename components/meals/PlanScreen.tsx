@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { todayISO } from "@/lib/expiry";
 import { addToPantry } from "@/lib/foods";
-import { addEntry, entriesFor, loadLog, makeEntry, removeEntry, saveLog, type MealLog } from "@/lib/mealLog";
+import { addEntry, entriesFor, loadLog, makeEntry, moveEntry, removeEntry, saveLog, type MealLog } from "@/lib/mealLog";
 import { loadMood, saveMood } from "@/lib/mood";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { hasProfile, loadProfile } from "@/lib/profile";
@@ -243,6 +243,13 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
     saveLog(next);
   }
 
+  /** A logged food (photo or typed) moved to another meal with "Move to". */
+  function moveLogged(id: string, slot: Slot) {
+    const next = moveEntry(log, id, slot);
+    setLog(next);
+    saveLog(next);
+  }
+
   /** P4: foods typed or said ("nasi lemak for lunch"), already checked by the user. */
   function addSaid(entries: MealLog[]) {
     const next = entries.reduce(addEntry, log);
@@ -291,6 +298,9 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
     const id = plan?.eaten?.[slot]?.[i];
     return Boolean(id && log.some((e) => e.id === id));
   };
+  // Logged foods that have no dish card of their own (photo / typed, or a plan dish later removed): shown inside their meal
+  const cardIds = new Set(plan ? SLOTS.flatMap((sl) => plan.eaten?.[sl] ?? []).filter((x): x is string => Boolean(x)) : []);
+  const loggedIn = (slot: Slot) => eatenToday.filter((e) => e.slot === slot && !cardIds.has(e.id));
   const removedNames = plan ? [...new Map(plan.removed.map((r) => [r.name, r])).values()] : [];
 
   return (
@@ -336,6 +346,32 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
         SLOTS.map((slot) => (
           <section key={slot} className={s.slot}>
             <h2 className={s.slotTitle}>{t(`meals.${slot}`)}</h2>
+            {loggedIn(slot).length > 0 && (
+              <ul className={s.logged} aria-label={`${t(`meals.${slot}`)}: ${t("meals.loggedHere")}`}>
+                <li className={s.loggedTitle}>📝 {t("meals.loggedHere")}</li>
+                {loggedIn(slot).map((e) => (
+                  <li key={e.id}>
+                    <span className={s.shopName}>
+                      {e.emoji} {e.name}
+                      {e.nutrition && <span className={s.meta}> · {e.nutrition.kcal} {t("meals.kcal")}</span>}
+                    </span>
+                    <label className={s.meta}>
+                      {t("meals.moveTo")}{" "}
+                      <select value={e.slot} onChange={(ev) => moveLogged(e.id, ev.target.value as Slot)}>
+                        {SLOTS.map((sl) => (
+                          <option key={sl} value={sl}>
+                            {t(`meals.${sl}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button className={s.mini} onClick={() => removeFromLog(e.id)} aria-label={`${t("meals.eatenRemove")}: ${e.name}`}>
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {plan.bySlot[slot].map((m, i) => {
               const id = `${slot}:${i}`;
               const rolling = busy === id;
@@ -404,7 +440,7 @@ export default function PlanScreen({ onGo, videoKey = false }: { onGo?: (href: s
                 </article>
               );
             })}
-            {plan.bySlot[slot].length === 0 && plan.skipped?.includes(slot) && <p className={s.note}>{t("meals.skipped")}</p>}
+            {plan.bySlot[slot].length === 0 && plan.skipped?.includes(slot) && loggedIn(slot).length === 0 && <p className={s.note}>{t("meals.skipped")}</p>}
             <button className={`${s.ghost} ${s.addBtn}`} onClick={() => oneMore(slot, null)} disabled={busy !== null || translating}>
               {busy === `${slot}:add` ? "…" : t("meals.add")}
             </button>
