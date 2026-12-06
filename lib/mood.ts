@@ -1,6 +1,7 @@
 // P2: mood tabs (😴 lazy / 🌿 light / 🔥 craving). The user picks one on the Meals screen; it goes to POST /api/plan
 // as `mood`, into the AI prompt (lib/prompt.ts) and into the backup planner's ranking (lib/mockPlan.ts).
 // A mood only changes WHICH safe dish is picked. It never relaxes the allergy / diet filter.
+import { signalSaved } from "./syncSignal";
 import type { Mood } from "./types";
 
 export const MOODS: Mood[] = ["lazy", "light", "craving"];
@@ -50,6 +51,7 @@ export function saveMood(mood: Mood | undefined): void {
   try {
     if (mood) window.localStorage.setItem(MOOD_KEY, mood);
     else window.localStorage.removeItem(MOOD_KEY);
+    signalSaved();
   } catch {
     // storage blocked: the mood still works until the page closes
   }

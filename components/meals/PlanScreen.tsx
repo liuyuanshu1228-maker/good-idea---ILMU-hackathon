@@ -5,6 +5,7 @@
 // P2: mood tabs (sent to the API), "I ate this" on each dish (adds to the log in lib/mealLog.ts), and today's eaten total.
 // P3: 🎥 video under the steps (VideoBox), 🛍️ grocery shop link on the shopping list, 🍽️ dine-out card (DineOut).
 
+import { signalSaved } from "@/lib/syncSignal";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { todayISO } from "@/lib/expiry";
@@ -64,6 +65,7 @@ function load(): Saved | null {
 function save(x: Saved) {
   try {
     window.localStorage.setItem(PLAN_KEY, JSON.stringify(x));
+    signalSaved();
   } catch {
     // storage full or blocked: the plan still works until the page closes
   }

@@ -2,6 +2,7 @@
 // A website can't ring an alarm when it's closed (docs/product/risks-and-decisions.md), so we hand the times to the
 // calendar app: an .ics file made in the browser (nothing uploaded), or Google Calendar's own "new event" page.
 // Times are "floating" (no time zone): the phone shows them at the same clock time wherever it is.
+import { signalSaved } from "./syncSignal";
 
 export type SleepDays = "daily" | "weekdays";
 export type SleepPrefs = { bed: string; wake: string; days: SleepDays };
@@ -109,6 +110,7 @@ export function loadSleep(): SleepPrefs {
 export function saveSleep(p: SleepPrefs): void {
   try {
     window.localStorage.setItem(SLEEP_KEY, JSON.stringify(cleanSleep(p)));
+    signalSaved();
   } catch {
     // storage blocked: the reminders still work, the times just aren't remembered
   }

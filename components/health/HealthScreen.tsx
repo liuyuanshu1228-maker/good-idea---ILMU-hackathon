@@ -1,6 +1,7 @@
 "use client";
 // P4 (Yuanshu): the 💪 Health tab. Today's workout for the profile goal, optional body weight, sleep reminders.
 // Requirements: docs/intent/2026-12-05-p4-body-and-routine.md (R-07 to R-16, R-20). Everything is kept in this browser.
+import { signalSaved } from "@/lib/syncSignal";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { todayISO } from "@/lib/expiry";
@@ -44,6 +45,7 @@ function saveToday(t: Today | null) {
   try {
     if (t) window.localStorage.setItem(TODAY_KEY, JSON.stringify(t));
     else window.localStorage.removeItem(TODAY_KEY);
+    signalSaved();
   } catch {
     // storage blocked: works for this visit only
   }

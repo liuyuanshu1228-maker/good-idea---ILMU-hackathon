@@ -4,8 +4,39 @@ import { addToPantry } from "./foods";
 import { cleanProfile } from "./profile";
 import type { PantryItem, Profile } from "./types";
 
-export type CloudState = { pantry: PantryItem[]; profile: Profile | null; updatedAt: string };
-export type LocalState = { pantry: PantryItem[]; profile: Profile | null }; // profile null = never set on this device
+/**
+ * Everything else a user saves (meal log, today's plan, mood, workouts, sleep times, Week tab range), kept as the raw
+ * localStorage strings. Each module cleans its own value when it reads it, so a bad value can't break a screen.
+ * Not synced on purpose: the language (it belongs to the device) and caches (photo answers, videos).
+ */
+export const EXTRA_KEYS = [
+  "lettuce.mealLog",
+  "lettuce.plan",
+  "lettuce.mood",
+  "lettuce.workoutPrefs",
+  "lettuce.workoutLog",
+  "lettuce.workoutToday",
+  "lettuce.body",
+  "lettuce.sleep",
+  "lettuce.weekRange",
+] as const;
+export type Extras = Partial<Record<(typeof EXTRA_KEYS)[number], string>>;
+const MAX_EXTRA = 200_000; // characters per key; a year of meal logs is far below this
+
+/** Keep only known keys with string values of a sane size. */
+export function cleanExtras(x: unknown): Extras {
+  const out: Extras = {};
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return out;
+  const o = x as Record<string, unknown>;
+  for (const k of EXTRA_KEYS) {
+    const v = o[k];
+    if (typeof v === "string" && v.length <= MAX_EXTRA) out[k] = v;
+  }
+  return out;
+}
+
+export type CloudState = { pantry: PantryItem[]; profile: Profile | null; extras: Extras; updatedAt: string };
+export type LocalState = { pantry: PantryItem[]; profile: Profile | null; extras: Extras }; // profile null = never set on this device
 
 function isItem(x: unknown): x is PantryItem {
   if (typeof x !== "object" || x === null) return false;
@@ -22,6 +53,7 @@ export function cleanCloud(row: unknown): CloudState | null {
   return {
     pantry: Array.isArray(o.pantry) ? o.pantry.filter(isItem).slice(0, 300) : [],
     profile: o.profile && typeof o.profile === "object" ? cleanProfile(o.profile) : null,
+    extras: cleanExtras(o.extras),
     updatedAt: o.updated_at,
   };
 }
@@ -29,16 +61,17 @@ export function cleanCloud(row: unknown): CloudState | null {
 /**
  * First sign-in on this device. Nothing is thrown away:
  * - pantry: everything in the cloud, plus local items the cloud doesn't have (same food + same date merges);
- * - profile: the cloud's if it has one (it was set up on purpose), otherwise this device's.
+ * - profile: the cloud's if it has one (it was set up on purpose), otherwise this device's;
+ * - everything else (meal log, plan, workouts...): per item, the cloud's if it has one, otherwise this device's.
  * `sameUserAsBefore = false` means someone ELSE was signed in on this device last time:
  * then this device's data is theirs, so we take only the cloud copy.
  */
 export function mergeFirstSignIn(local: LocalState, cloud: CloudState | null, sameUserAsBefore: boolean): LocalState {
-  if (!sameUserAsBefore) return { pantry: cloud?.pantry ?? [], profile: cloud?.profile ?? null };
+  if (!sameUserAsBefore) return { pantry: cloud?.pantry ?? [], profile: cloud?.profile ?? null, extras: cloud?.extras ?? {} };
   if (!cloud) return local;
   const ids = new Set(cloud.pantry.map((p) => p.id));
   const pantry = local.pantry.filter((p) => !ids.has(p.id)).reduce(addToPantry, cloud.pantry);
-  return { pantry, profile: cloud.profile ?? local.profile };
+  return { pantry, profile: cloud.profile ?? local.profile, extras: { ...local.extras, ...cloud.extras } };
 }
 
 /**

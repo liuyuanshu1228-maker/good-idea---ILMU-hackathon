@@ -2,6 +2,7 @@
 // Safety is in code, not only in the prompt (docs/intent/2026-12-05-p4-body-and-routine.md R-09, R-10):
 // every workout gets a warm-up and a cool-down, the time is cut to what the user picked,
 // and calories burned are computed here from effort × body weight, never taken from the AI.
+import { signalSaved } from "./syncSignal";
 import type { ChatMessage } from "./ilmu";
 import type { Lang } from "./types";
 
@@ -233,6 +234,7 @@ function save(key: string, value: unknown) {
   try {
     if (value === null) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, JSON.stringify(value));
+    signalSaved();
   } catch {
     // storage blocked: works for this visit only
   }

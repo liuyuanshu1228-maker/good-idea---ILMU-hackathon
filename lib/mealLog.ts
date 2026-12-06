@@ -1,5 +1,6 @@
 // P2: the "I ate this" log. Plain functions (easy to test) + load/save for localStorage.
-// Kept in this browser only (key `lettuce.mealLog`); cloud sync of the log is not built yet (see docs/intent/2026-12-04-p2-habits.md).
+// Kept in this browser (key `lettuce.mealLog`); when the user signs in, lib/cloud.ts copies it to their account (`user_state.extras`).
+import { signalSaved } from "./syncSignal";
 import { daysLeft } from "./expiry";
 import { foodKey } from "./foods";
 import { parseNutrition, sumNutrition } from "./nutrition";
@@ -160,6 +161,7 @@ export function saveLog(log: MealLog[]): boolean {
   if (!inBrowser()) return false;
   try {
     window.localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    signalSaved();
     return true;
   } catch {
     return false;
