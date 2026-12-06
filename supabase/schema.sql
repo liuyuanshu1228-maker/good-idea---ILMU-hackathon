@@ -1,13 +1,18 @@
 -- P1 (Member 2): Lettuce Eat cloud sync. Run once in Supabase → SQL Editor → New query → Run.
--- Safe to run again. One row per user: their pantry and profile as JSON, the same shape the app keeps in localStorage.
+-- Safe to run again. One row per user: their pantry, profile and everything else they save (meal log, plan, workouts...)
+-- as JSON, the same shape the app keeps in localStorage.
 -- Row Level Security: each signed-in user can only read and write their own row.
 
 create table if not exists public.user_state (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   pantry     jsonb not null default '[]'::jsonb,
   profile    jsonb,
+  extras     jsonb not null default '{}'::jsonb, -- 6 Dec: meal log, plan, mood, workouts, sleep (lib/syncMerge.ts EXTRA_KEYS)
   updated_at timestamptz not null default now()
 );
+
+-- For a table made before 6 Dec
+alter table public.user_state add column if not exists extras jsonb not null default '{}'::jsonb;
 
 -- The server sets the time, so two phones with different clocks can't confuse "which copy is newer".
 create or replace function public.touch_user_state() returns trigger

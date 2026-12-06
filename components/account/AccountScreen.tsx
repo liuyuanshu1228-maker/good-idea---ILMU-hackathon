@@ -1,25 +1,60 @@
 "use client";
-// P1 (Member 2): email login (magic link, no password to remember) and sync status.
+// P1 (Member 2): accounts with email + password (6 Dec), and sync status.
+// Each person who uses the app makes their own account; their pantry, profile, meal log and plan follow them.
+// Without Supabase set up (or without signing in) the app works as a guest, saved in this browser only.
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { cloudEnabled, getServerStatus, getStatus, sendLoginLink, signOut, subscribeStatus, syncNow } from "@/lib/cloud";
+import type { AuthResult } from "@/lib/authErrors";
+import { MIN_PASSWORD } from "@/lib/authErrors";
+import { cloudEnabled, getServerStatus, getStatus, sendLoginLink, signInWithPassword, signOut, signUp, subscribeStatus, syncNow } from "@/lib/cloud";
 import { useT } from "@/lib/i18n/useLang";
 import styles from "@/components/pantry/pantry.module.css";
+
+type Mode = "signIn" | "signUp";
+type Busy = "idle" | "busy";
 
 export default function AccountScreen() {
   const t = useT();
   const status = useSyncExternalStore(subscribeStatus, getStatus, getServerStatus);
+  const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
-  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "error" | "bad">("idle");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState<Busy>("idle");
+  const [result, setResult] = useState<AuthResult | "linkSent" | "linkFailed" | "notSaved" | null>(null);
 
-  async function send(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    setBusy("busy");
+    setResult(null);
+    const r = mode === "signUp" ? await signUp(email, password) : await signInWithPassword(email, password);
+    setBusy("idle");
+    if (r === "ok") setPassword("");
+    setResult(r === "ok" ? null : r);
+  }
+
+  async function forgot() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setSendState("bad");
+      setResult("badEmail");
       return;
     }
-    setSendState("sending");
-    setSendState(await sendLoginLink(email));
+    setBusy("busy");
+    const r = await sendLoginLink(email);
+    setBusy("idle");
+    setResult(r === "sent" ? "linkSent" : "linkFailed");
   }
+
+  async function out() {
+    setBusy("busy");
+    const r = await signOut();
+    setBusy("idle");
+    if (r === "notSaved") setResult("notSaved");
+  }
+
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setResult(null);
+  };
+  const okMessage = result === "checkEmail" || result === "linkSent";
 
   return (
     <main className={styles.wrap}>
@@ -29,7 +64,15 @@ export default function AccountScreen() {
       {!cloudEnabled && <p className={`${styles.card} ${styles.meta}`}>{t("account.off")}</p>}
 
       {cloudEnabled && status.state === "signedOut" && (
-        <form className={`${styles.card} ${styles.form}`} onSubmit={send}>
+        <form className={`${styles.card} ${styles.form}`} onSubmit={submit}>
+          <div role="tablist" style={{ display: "flex", gap: 8 }}>
+            <button type="button" role="tab" aria-selected={mode === "signIn"} className={mode === "signIn" ? styles.btn : styles.btnGhost} onClick={() => switchMode("signIn")}>
+              {t("account.tabSignIn")}
+            </button>
+            <button type="button" role="tab" aria-selected={mode === "signUp"} className={mode === "signUp" ? styles.btn : styles.btnGhost} onClick={() => switchMode("signUp")}>
+              {t("account.tabSignUp")}
+            </button>
+          </div>
           <label className={styles.label}>
             <span>{t("account.email")}</span>
             <input
@@ -39,18 +82,34 @@ export default function AccountScreen() {
               autoComplete="email"
               value={email}
               placeholder={t("account.emailHint")}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (sendState !== "sending") setSendState("idle");
-              }}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </label>
-          <button className={styles.btn} type="submit" disabled={sendState === "sending"}>
-            {sendState === "sending" ? t("account.sending") : t("account.send")}
+          <label className={styles.label}>
+            <span>{t("account.password")}</span>
+            <input
+              className={styles.input}
+              type={show ? "text" : "password"}
+              autoComplete={mode === "signUp" ? "new-password" : "current-password"}
+              value={password}
+              minLength={mode === "signUp" ? MIN_PASSWORD : undefined}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <label className={styles.meta} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+            {t("account.showPassword")}
+          </label>
+          {mode === "signUp" && <p className={styles.meta}>{t("account.passwordRule", { n: String(MIN_PASSWORD) })}</p>}
+          <button className={styles.btn} type="submit" disabled={busy === "busy"}>
+            {busy === "busy" ? t("account.working") : mode === "signUp" ? t("account.createBtn") : t("account.signInBtn")}
           </button>
-          {sendState === "sent" && <p className={styles.ok}>{t("account.sent")}</p>}
-          {sendState === "error" && <p className={styles.error}>{t("account.sendFailed")}</p>}
-          {sendState === "bad" && <p className={styles.error}>{t("account.badEmail")}</p>}
+          {result && <p className={okMessage ? styles.ok : styles.error}>{t(`account.r.${result}`)}</p>}
+          {mode === "signIn" && (
+            <button type="button" className={styles.btnGhost} onClick={() => void forgot()} disabled={busy === "busy"}>
+              {t("account.forgot")}
+            </button>
+          )}
           <p className={styles.meta}>{t("account.noLogin")}</p>
         </form>
       )}
@@ -65,9 +124,10 @@ export default function AccountScreen() {
           <button className={styles.btnGhost} type="button" onClick={() => void syncNow()} disabled={status.state === "syncing"}>
             {t("account.syncNow")}
           </button>
-          <button className={styles.btnGhost} type="button" onClick={() => void signOut()}>
-            {t("account.signOut")}
+          <button className={styles.btnGhost} type="button" onClick={() => void out()} disabled={busy === "busy"}>
+            {busy === "busy" ? t("account.working") : t("account.signOut")}
           </button>
+          {result === "notSaved" && <p className={styles.error}>{t("account.r.notSaved")}</p>}
           <p className={styles.meta}>{t("account.signOutNote")}</p>
         </section>
       )}
