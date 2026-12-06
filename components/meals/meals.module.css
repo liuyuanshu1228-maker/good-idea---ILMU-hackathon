@@ -84,6 +84,7 @@
 .mood:disabled { opacity: 0.5; cursor: wait; }
 .moodOn { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
 @media (max-width: 360px) { .mood { font-size: 0.8rem; padding: 10px 2px; } }
+.moodBanner { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #e6d5b5; color: var(--ink); font-size: 0.85rem; line-height: 1.45; }
 
 /* P2: "I ate this" */
 .eat {

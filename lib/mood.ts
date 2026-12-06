@@ -13,9 +13,9 @@ export function cleanMood(x: unknown): Mood | undefined {
 
 /** What each mood means to the AI. English, because the prompt is English. */
 export const MOOD_PROMPT: Record<Mood, string> = {
-  lazy: "LAZY. I'm tired and want the least effort. Every dish: 15 minutes or less in total, one pan or pot, little chopping, no marinating, no deep frying. Still write the usual 5 to 8 short steps.",
+  lazy: "LAZY. I'm tired and want the least effort. Every dish: 15 minutes or less in total, one pan or pot, little chopping, no marinating, no deep frying. Prefer quick ingredients such as eggs, tofu, instant oats, bread, canned fish or ready-washed greens; a no-cook dish is fine. Still write the usual 5 to 8 short steps.",
   light:
-    "LIGHT. I want something light and fresh. Lots of vegetables, little oil, steamed, boiled, soup or salad style, light does NOT mean tiny: each meal is still a proper portion of 300 to 500 kcal, never below 250 kcal. Nothing heavy, creamy or deep-fried.",
+    "LIGHT. I want something light and fresh. Lots of vegetables, little oil, steamed, boiled, soup or salad style, light does NOT mean tiny: each meal is still a proper portion of 300 to 500 kcal, never below 250 kcal. Less oil, less salt (go easy on soy sauce and stock cubes), not spicy (no chilli or sambal). Nothing heavy, creamy or deep-fried.",
   craving:
     "CRAVING. I want something satisfying and full of flavour, like comfort food (savoury, a bit spicy, rich, a hearty rice or noodle dish). Make it as healthy as you can for my goal, but it should feel like a treat.",
 };

@@ -1,5 +1,6 @@
 "use client";
 // P2 (Jingyu): 😴 Lazy / 🌿 Light / 🔥 Craving. Tap one to pick it, tap it again to clear it.
+// The banner under the buttons says what the picked mood means for the food (same idea as MOOD_PROMPT in lib/mood.ts).
 import { MOODS } from "@/lib/mood";
 import { useT } from "@/lib/i18n/useLang";
 import type { Mood } from "@/lib/types";
@@ -23,7 +24,13 @@ export default function MoodTabs({ value, onChange, disabled }: { value?: Mood; 
           </button>
         ))}
       </div>
-      <p className={s.nutriNote}>{t("meals.moodHint")}</p>
+      {value ? (
+        <p className={s.moodBanner} role="status">
+          {t(`meals.moodBanner_${value}`)}
+        </p>
+      ) : (
+        <p className={s.nutriNote}>{t("meals.moodHint")}</p>
+      )}
     </div>
   );
 }
