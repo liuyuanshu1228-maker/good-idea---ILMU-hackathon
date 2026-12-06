@@ -107,6 +107,16 @@ export function loadSleep(): SleepPrefs {
   }
 }
 
+/** The saved times, or null when the user never set them (the Summary tab says "not set" instead of showing defaults). */
+export function loadSavedSleep(): SleepPrefs | null {
+  try {
+    const raw = typeof window !== "undefined" ? window.localStorage.getItem(SLEEP_KEY) : null;
+    return raw ? cleanSleep(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function saveSleep(p: SleepPrefs): void {
   try {
     window.localStorage.setItem(SLEEP_KEY, JSON.stringify(cleanSleep(p)));

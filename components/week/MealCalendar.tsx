@@ -1,12 +1,14 @@
 "use client";
 // Meal history calendar (Isaac, 6 Dec): a month grid on the Week tab. Days with food logged get a dot and their kcal;
 // tap a day to see what was eaten at breakfast / lunch / dinner and that day's nutrition totals.
+// Summary tab (6 Dec): days with a workout done in Health get 💪, and the day view lists those workouts.
 // Months go back to the first one with a log (the log keeps about 3 months, lib/mealLog.ts MAX_LOG). Browser-only.
 import { useState } from "react";
 import { useLang, useT } from "@/lib/i18n/useLang";
 import { CALENDAR_SLOTS, compareMonth, dayDetail, firstLoggedMonth, monthGrid, monthOf, shiftMonth, type Month } from "@/lib/mealCalendar";
 import type { MealLog } from "@/lib/mealLog";
 import type { Lang } from "@/lib/types";
+import type { WorkoutLog } from "@/lib/workout";
 import { NutritionTable } from "@/components/meals/NutritionPanel";
 import s from "./week.module.css";
 
@@ -16,20 +18,20 @@ const MONDAYS = ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04", "2024-0
 const fmt = (iso: string, lang: Lang, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
-export default function MealCalendar({ log, today }: { log: MealLog[]; today: string }) {
+export default function MealCalendar({ log, today, workouts = [] }: { log: MealLog[]; today: string; workouts?: WorkoutLog[] }) {
   const t = useT();
   const lang = useLang();
   const thisMonth = monthOf(today);
   const [month, setMonth] = useState<Month>(thisMonth);
   const [sel, setSel] = useState<string>(today);
 
-  const first = firstLoggedMonth(log) ?? thisMonth;
+  const first = firstLoggedMonth(log, workouts) ?? thisMonth;
   const canBack = compareMonth(month, first) > 0;
   const canNext = compareMonth(month, thisMonth) < 0;
-  const rows = monthGrid(log, month);
+  const rows = monthGrid(log, month, workouts);
   const monthLabel = fmt(`${month.y}-${String(month.m).padStart(2, "0")}-01`, lang, { year: "numeric", month: "long" });
   const showDay = sel.startsWith(`${month.y}-${String(month.m).padStart(2, "0")}-`);
-  const day = showDay ? dayDetail(log, sel) : null;
+  const day = showDay ? dayDetail(log, sel, workouts) : null;
   const missing = day ? day.total.meals - day.total.count : 0;
 
   const go = (n: number) => setMonth((m) => shiftMonth(m, n));
@@ -68,10 +70,10 @@ export default function MealCalendar({ log, today }: { log: MealLog[]; today: st
                 if (!c) return <td key={j} />;
                 const future = c.date > today;
                 const on = c.date === sel;
+                const dayName = fmt(c.date, lang, { day: "numeric", month: "long" });
                 const label =
-                  c.meals === 0
-                    ? t("week.dayNone", { day: fmt(c.date, lang, { day: "numeric", month: "long" }) })
-                    : t("week.calDayLabel", { day: fmt(c.date, lang, { day: "numeric", month: "long" }), n: c.meals, kcal: c.kcal });
+                  (c.meals === 0 ? t("week.dayNone", { day: dayName }) : t("week.calDayLabel", { day: dayName, n: c.meals, kcal: c.kcal })) +
+                  (c.moved > 0 ? t("week.calDayLabelMoved") : "");
                 return (
                   <td key={j}>
                     <button
@@ -83,7 +85,10 @@ export default function MealCalendar({ log, today }: { log: MealLog[]; today: st
                       onClick={() => setSel(c.date)}
                     >
                       <span className={s.calNum}>{Number(c.date.slice(8))}</span>
-                      {c.meals > 0 ? <span className={s.calKcal}>{c.kcal > 0 ? c.kcal : "•"}</span> : <span className={s.calKcal} />}
+                      <span className={s.calKcal}>
+                        {c.meals > 0 ? (c.kcal > 0 ? c.kcal : "•") : ""}
+                        {c.moved > 0 ? "💪" : ""}
+                      </span>
                     </button>
                   </td>
                 );
@@ -99,9 +104,9 @@ export default function MealCalendar({ log, today }: { log: MealLog[]; today: st
       ) : (
         <div className={s.calDetail} aria-live="polite">
           <h3 className={s.h3}>{fmt(day.date, lang, { weekday: "long", day: "numeric", month: "long" })}</h3>
-          {day.total.meals === 0 ? (
+          {day.total.meals === 0 && day.workouts.length === 0 ? (
             <p className={s.line}>{t("week.calEmptyDay")}</p>
-          ) : (
+          ) : day.total.meals === 0 ? null : (
             <>
               <p className={s.line}>{t("week.calDaySum", { n: day.total.meals, kcal: day.total.kcal })}</p>
               {CALENDAR_SLOTS.map((slot) => {
@@ -126,6 +131,21 @@ export default function MealCalendar({ log, today }: { log: MealLog[]; today: st
               {day.total.count > 0 && <NutritionTable n={day.total} note={t("week.calTotalNote")} />}
               {missing > 0 && <p className={s.warn}>{t("meals.eatenPartial", { m: missing, n: day.total.meals })}</p>}
             </>
+          )}
+          {day.workouts.length > 0 && (
+            <div className={s.calSlot}>
+              <p className={s.calSlotName}>{t("week.calMoved")}</p>
+              <ul className={s.calList}>
+                {day.workouts.map((w) => (
+                  <li key={w.id}>
+                    <span>
+                      {t("week.calMovedLine", { name: w.name || "💪", min: w.minutes })}
+                      {w.kcal !== undefined ? t("week.calMovedKcal", { kcal: w.kcal }) : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

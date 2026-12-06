@@ -36,6 +36,9 @@ Consequence of the two choices above: Google Places needs a location to list nea
 - **R-18** Tapping a day shows what was eaten at breakfast, lunch and dinner (emoji, name, kcal and protein per food) and the day's totals in the same nutrition grid as "Eaten today". Foods with no estimate are listed and counted, with the same "some have no estimate" warning.
 - **R-19** Reads the same browser-only log (`lettuce.mealLog`, newest 400); no storage, contract or API change. Code: `lib/mealCalendar.ts`, `components/week/MealCalendar.tsx`.
 - **R-20** Text in en, ms, zh (`lib/i18n/week.ts`, `cal*` keys). Tests in `lib/calendar.test.mjs`.
+- **R-21** (Isaac, 6 Dec) The Week tab becomes **Summary** (EN), **Ringkasan** (BM), **总结** (中文), 📊, and moves to the last tab, after Health. Path stays `/week`. Titles say "Summary · last 7 days / 30 days".
+- **R-22** The calendar also shows workouts done in Health (`lettuce.workoutLog`): 💪 on the day, and the day view lists each workout with minutes and kcal burned when known.
+- **R-23** A 😴 Sleep card shows the planned bedtime, wake time and hours from Health (`lettuce.sleep`), or "not set" with a link. It says plainly these are planned times: nothing records when the user actually slept.
 
 ## Rules that apply to all of P3
 - **R-15** All new text in `en`, `ms` and `zh` via `useT()` (in `lib/i18n/meals.ts` and `lib/i18n/week.ts`). No change to `lib/types.ts` (the video answer type lives in `lib/video.ts`), no change to `lib/allergy.ts`, no new npm dependency.

@@ -10,13 +10,14 @@ import { useT } from "@/lib/i18n/useLang";
 import { useSignedIn } from "@/components/auth/AuthGate";
 import s from "./ui.module.css";
 
-// The order follows the flow: tell us about you → what's in your kitchen → today's meals → how your week went
+// The order follows the flow: tell us about you → what's in your kitchen → today's meals → moving and sleep → a summary of it all
 export const TABS = [
   { href: "/profile", emoji: "🙋", key: "common.tabProfile" },
   { href: "/pantry", emoji: "🧺", key: "common.tabPantry" },
   { href: "/", emoji: "🍳", key: "common.tabPlan" },
-  { href: "/week", emoji: "📈", key: "common.tabWeek" }, // P2
   { href: "/health", emoji: "💪", key: "common.tabHealth" }, // P4
+  // Last: the summary of food, exercise and sleep (Isaac, 6 Dec). Path stays /week so old links keep working.
+  { href: "/week", emoji: "📊", key: "common.tabWeek" }, // P2
 ] as const;
 
 export function HeaderView({ active, onTab }: { active: string; onTab?: (href: string) => void }) {

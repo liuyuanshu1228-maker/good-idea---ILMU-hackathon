@@ -1,5 +1,5 @@
 "use client";
-// P2 (Jingyu): weekly dashboard. Reads the "I ate this" log (lib/mealLog.ts) and shows the last 7 days:
+// P2 (Jingyu): weekly dashboard, now the last tab "Summary" (Isaac, 6 Dec): food, workouts and the sleep plan. Reads the "I ate this" log (lib/mealLog.ts) and shows the last 7 days:
 // calories per day as columns, plus three numbers. No chart library: plain HTML/CSS, so no new dependency.
 // P3 (Yunxi Kang): a "7 days / 30 days" switch (docs/intent/2026-12-05-p3-outside-world.md, R-12 to R-14). Same numbers,
 // same chart; in 30-day mode only today and every 7th day before it get a date label.
@@ -10,6 +10,7 @@ import { useLang, useT } from "@/lib/i18n/useLang";
 import { loadLog, weekSummary, type DaySummary, type MealLog } from "@/lib/mealLog";
 import { loadRange, saveRange, showDateLabel, type Range } from "@/lib/weekRange";
 import { loadWorkoutLog, movedOn, type WorkoutLog } from "@/lib/workout";
+import { loadSavedSleep, sleepHours, tooShort, type SleepPrefs } from "@/lib/sleep";
 import type { Lang } from "@/lib/types";
 import MealCalendar from "./MealCalendar";
 import s from "./week.module.css";
@@ -29,6 +30,7 @@ export default function WeekScreen() {
   const [range, setRange] = useState<Range>(7);
   const [sel, setSel] = useState<number>(6); // today is the last column
   const [moves, setMoves] = useState<WorkoutLog[]>([]); // P4: "I did it" workouts
+  const [sleep, setSleep] = useState<SleepPrefs | null>(null); // planned bed / wake times from Health
 
   useEffect(() => {
     const r = loadRange();
@@ -36,6 +38,7 @@ export default function WeekScreen() {
     setSel(r - 1);
     setLog(loadLog());
     setMoves(loadWorkoutLog());
+    setSleep(loadSavedSleep());
   }, []);
 
   function pickRange(r: Range) {
@@ -177,7 +180,7 @@ export default function WeekScreen() {
         </>
       )}
 
-      <MealCalendar log={log} today={todayISO()} />
+      <MealCalendar log={log} today={todayISO()} workouts={moves} />
 
       <section className={s.card} aria-label={t("week.movedTitle")}>
         <h2 className={s.h2}>{t("week.movedTitle")}</h2>
@@ -192,6 +195,26 @@ export default function WeekScreen() {
           <>
             <p className={s.line}>{t("week.movedLine", { min: moved.minutes, n: workouts })}</p>
             {moved.withKcal > 0 && <p className={s.note}>{t("week.movedKcal", { kcal: moved.kcal })}</p>}
+          </>
+        )}
+      </section>
+      {/* Summary (6 Dec): the sleep plan from Health. Planned times only: nothing records when the user really slept. */}
+      <section className={s.card} aria-label={t("week.sleepTitle")}>
+        <h2 className={s.h2}>{t("week.sleepTitle")}</h2>
+        {sleep === null ? (
+          <p className={s.line}>
+            {t("week.sleepNone")}{" "}
+            <Link href="/health" className={s.linkBtn}>
+              {t("week.sleepGo")}
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className={s.line}>
+              {t("week.sleepLine", { bed: sleep.bed, wake: sleep.wake, h: sleepHours(sleep.bed, sleep.wake) })} · {t(`week.sleepDays_${sleep.days}`)}
+            </p>
+            {tooShort(sleep) && <p className={s.warn}>{t("week.sleepShort")}</p>}
+            <p className={s.note}>{t("week.sleepNote")}</p>
           </>
         )}
       </section>
