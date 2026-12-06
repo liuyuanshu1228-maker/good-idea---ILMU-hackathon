@@ -1,7 +1,8 @@
 "use client";
 // P1 (Member 2): accounts with email + password (6 Dec), and sync status.
 // Each person who uses the app makes their own account; their pantry, profile, meal log and plan follow them.
-// Without Supabase set up (or without signing in) the app works as a guest, saved in this browser only.
+// With Supabase set up, components/auth/AuthGate.tsx shows this screen instead of any page until someone signs in.
+// Without Supabase (local dev) there is no login and everything stays in this browser.
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import type { AuthResult } from "@/lib/authErrors";
 import { MIN_PASSWORD } from "@/lib/authErrors";

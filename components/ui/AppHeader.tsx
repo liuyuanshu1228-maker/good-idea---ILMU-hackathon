@@ -7,6 +7,7 @@ import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { cloudEnabled, getServerStatus, getStatus, subscribeStatus } from "@/lib/cloud";
 import { useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/useLang";
+import { useSignedIn } from "@/components/auth/AuthGate";
 import s from "./ui.module.css";
 
 // The order follows the flow: tell us about you → what's in your kitchen → today's meals → how your week went
@@ -20,6 +21,8 @@ export const TABS = [
 
 export function HeaderView({ active, onTab }: { active: string; onTab?: (href: string) => void }) {
   const t = useT();
+  const gate = useSignedIn();
+  const locked = gate === "out" || gate === "wait"; // login required: no tabs until signed in
   return (
     <header className={s.header}>
       <div className={s.brandRow}>
@@ -29,7 +32,7 @@ export function HeaderView({ active, onTab }: { active: string; onTab?: (href: s
           {cloudEnabled && <AccountLink onTab={onTab} active={active === "/account"} />}
         </div>
       </div>
-      <nav className={s.tabs} aria-label={t("common.tabsLabel")}>
+      {!locked && <nav className={s.tabs} aria-label={t("common.tabsLabel")}>
         {TABS.map((tab) => {
           const on = active === tab.href;
           const body = (
@@ -48,7 +51,7 @@ export function HeaderView({ active, onTab }: { active: string; onTab?: (href: s
             </Link>
           );
         })}
-      </nav>
+      </nav>}
     </header>
   );
 }

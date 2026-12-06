@@ -1,5 +1,6 @@
 // Member 4: the app shell. Header (name, language, tabs) on top, each screen below.
 import type { Metadata, Viewport } from "next";
+import AuthGate from "@/components/auth/AuthGate";
 import SyncAgent from "@/components/sync/SyncAgent";
 import AppHeader from "@/components/ui/AppHeader";
 import "./globals.css";
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SyncAgent />
         <AppHeader />
-        {children}
+        <AuthGate>{children}</AuthGate>
       </body>
     </html>
   );
