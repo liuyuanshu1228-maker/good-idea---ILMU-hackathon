@@ -14,6 +14,7 @@ export default function SyncAgent() {
     const { data } = sb.auth.onAuthStateChange((event, session) => {
       // Don't call Supabase inside this callback (it can deadlock); do it right after
       if (event === "INITIAL_SESSION" || event === "SIGNED_IN") setTimeout(() => void syncNow(session), 0);
+      if (event === "SIGNED_OUT") setTimeout(() => void syncNow(null), 0); // session ended (here or expired): back to the login screen
     });
     const onSaved = () => pushSoon();
     const onBack = () => {

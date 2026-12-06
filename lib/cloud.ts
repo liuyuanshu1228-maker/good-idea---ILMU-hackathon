@@ -3,6 +3,7 @@
 // Each account has its own pantry, profile, meal log, plan, workouts and sleep times (one row per user, RLS-protected).
 // Turned on by NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see .env.example and README).
 // Without them the app works exactly like P0: everything stays in this browser, no login button.
+// With them, login is REQUIRED (components/auth/AuthGate.tsx): no screen opens until someone signs in.
 // The anon key is MEANT to be public; Row Level Security in supabase/schema.sql keeps each user's row private.
 
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
@@ -32,14 +33,15 @@ export function cloud(): SupabaseClient | null {
 // ---------- status, for the account screen and the header ----------
 
 export type SyncStatus = {
-  state: "off" | "signedOut" | "syncing" | "synced" | "error";
+  state: "off" | "checking" | "signedOut" | "syncing" | "synced" | "error"; // checking = session not read yet
   email: string | null;
   at: string | null; // last successful sync
 };
-let status: SyncStatus = { state: cloudEnabled ? "signedOut" : "off", email: null, at: null };
+let status: SyncStatus = { state: cloudEnabled ? "checking" : "off", email: null, at: null };
 const listeners = new Set<() => void>();
 export const getStatus = () => status;
-export const getServerStatus = (): SyncStatus => ({ state: "off", email: null, at: null });
+const SERVER_STATUS: SyncStatus = { state: cloudEnabled ? "checking" : "off", email: null, at: null };
+export const getServerStatus = (): SyncStatus => SERVER_STATUS; // the server never knows who is signed in
 export function subscribeStatus(fn: () => void) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -66,6 +68,14 @@ const set = (k: string, v: string | null) => {
     // storage blocked
   }
 };
+
+/** Every key that holds one person's records. */
+const USER_KEYS = [PANTRY_KEY, PROFILE_KEY, ...EXTRA_KEYS];
+
+/** Take every record off this device (not the language). */
+function clearDevice() {
+  for (const k of USER_KEYS) set(k, null);
+}
 
 function loadExtras(): Extras {
   const out: Extras = {};
@@ -113,6 +123,7 @@ async function push(sb: SupabaseClient, userId: string, state?: Pick<CloudState,
 function applyLocally(state: Pick<CloudState, "pantry" | "profile" | "extras">, updatedAt: string | null) {
   savePantry(state.pantry, true);
   if (state.profile) saveProfile(state.profile, true);
+  else set(PROFILE_KEY, null); // never keep a profile the account doesn't have
   const extrasChanged = applyExtras(state.extras);
   if (updatedAt) set(SYNCED_AT, updatedAt);
   window.dispatchEvent(new Event(REMOTE_EVENT)); // pantry and profile screens reload themselves
@@ -139,15 +150,15 @@ export function syncNow(session?: Session | null): Promise<void> {
       const remote = await fetchCloud(sb, userId);
       const lastUser = get(LAST_USER);
       if (lastUser !== userId) {
-        // First sign-in on this device (for this user): merge, keep everything
-        const merged = mergeFirstSignIn(
-          { pantry: loadPantry(), profile: hasProfile() ? loadProfile() : null, extras: loadExtras() },
-          remote,
-          lastUser === null, // nobody signed in here before (or the last one signed out cleanly): guest data is this user's
-        );
+        // First sign-in of this account on this device. Login is required (6 Dec), so anything already on the
+        // device was never this account's: take ONLY the account's own records, never merge the device's in.
+        const own = mergeFirstSignIn({ pantry: [], profile: null, extras: {} }, remote, false);
+        clearDevice();
+        set(DIRTY_KEY, null);
+        set(SYNCED_AT, remote?.updatedAt ?? null);
         set(LAST_USER, userId);
-        await push(sb, userId, merged); // upload first, so a page reload in applyLocally can't lose the merge
-        applyLocally(merged, null);
+        if (!remote) await push(sb, userId, own); // brand-new account: create its row
+        applyLocally(own, null);
       } else {
         const dir = syncDirection(get(DIRTY_KEY) === "1", get(SYNCED_AT), remote);
         if (dir === "push") await push(sb, userId);
@@ -211,7 +222,6 @@ export async function signInWithPassword(email: string, password: string): Promi
   return authErrorCode(error);
 }
 
-const USER_KEYS = [PANTRY_KEY, PROFILE_KEY, ...EXTRA_KEYS];
 
 /**
  * Sign out. Several people can share one phone, so after the last edits are safely uploaded this account's data
@@ -224,8 +234,9 @@ export async function signOut(): Promise<"ok" | "notSaved"> {
   await syncNow().catch(() => {});
   if (status.state === "error" || get(DIRTY_KEY) === "1") return "notSaved";
   await sb.auth.signOut();
-  for (const k of [...USER_KEYS, SYNCED_AT, LAST_USER, DIRTY_KEY]) set(k, null);
+  clearDevice();
+  for (const k of [SYNCED_AT, LAST_USER, DIRTY_KEY]) set(k, null);
   setStatus({ state: "signedOut", email: null, at: null });
-  window.location.reload(); // every screen starts again as a fresh guest
+  window.location.reload(); // back to the login screen, nothing of this account left on the device
   return "ok";
 }
