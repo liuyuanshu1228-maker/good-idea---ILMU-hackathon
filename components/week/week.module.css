@@ -62,3 +62,32 @@
 .long .bar { border-radius: 2px 2px 0 0; }
 .long .xlabel { display: flex; justify-content: center; overflow: visible; text-overflow: clip; }
 .long .xlabel.today { justify-content: flex-end; }
+
+/* Meal history calendar (6 Dec): month grid + the picked day's meals and totals */
+.h3 { font-size: 0.98rem; margin: 0 0 4px; }
+.calHead { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+.calMonth { font-size: 1rem; }
+.calNav { font: inherit; font-size: 1.3rem; line-height: 1; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+.calNav:disabled { opacity: 0.35; cursor: default; }
+.calNav:focus-visible, .calDay:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cal { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.cal th { font-size: 0.72rem; font-weight: 400; color: var(--ink-2); padding-bottom: 2px; }
+.cal td { padding: 0; }
+.calDay {
+  width: 100%; min-height: 46px; padding: 4px 0; border: 1px solid transparent; border-radius: 10px; background: transparent;
+  font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.calDay:disabled { color: var(--ink-2); opacity: 0.45; cursor: default; }
+.calHas { background: #eef6e8; border-color: #cfe3bf; }
+.calToday .calNum { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.calOn { background: var(--series); border-color: var(--series); color: #fff; }
+.calOn .calKcal { color: #fff; }
+.calNum { font-size: 0.9rem; line-height: 1.2; }
+.calKcal { font-size: 0.64rem; color: #2f6b1f; min-height: 0.8rem; font-variant-numeric: tabular-nums; }
+.calDetail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.calSlot { margin: 8px 0; }
+.calSlotName { font-size: 0.8rem; color: var(--ink-2); margin: 0 0 2px; font-weight: 600; }
+.calList { list-style: none; margin: 0; padding: 0; }
+.calList li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 0.92rem; }
+.calMeta { color: var(--ink-2); font-size: 0.8rem; white-space: nowrap; }
+@media (max-width: 360px) { .calKcal { font-size: 0.58rem; } .calList li { flex-direction: column; gap: 0; } }
