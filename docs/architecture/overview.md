@@ -11,7 +11,7 @@ Owner of: tech stack, how the pieces connect, languages and storage rules. The d
 | Database + auth + photos | **Supabase** (Postgres, Auth, Storage), from P1. P0 uses browser `localStorage` | Free tier, login in minutes |
 | AI | **ILMU API** (meal planning, cute steps, chat) + vision model if needed | Malaysia's own AI, fits "AI Untuk Rakyat". OpenAI-compatible: `POST https://api.ilmu.ai/v1/chat/completions`, header `Authorization: Bearer sk-...`, model `ilmu-mini-v3.3` (pay-as-you-go, supports images and JSON mode). [Docs](https://docs.ilmu.ai/docs/getting-started/overview) |
 | Recipes / nutrition | TheMealDB / Spoonacular / Edamam (after checking terms) | Legal, structured data |
-| Stretch APIs | YouTube Data API v3 (optional key); Google Maps links, no key, no Places (P3) | Videos, dine-out, shops |
+| Stretch APIs | TheMealDB (no key), YouTube Data API v3 and Tavily search (optional keys); Google Maps links, no key, no Places (P3) | Recipe sources, videos, dine-out, shops |
 
 ---
 
@@ -86,7 +86,7 @@ Decisions: `docs/intent/2026-12-04-p2-habits.md`.
 
 Decisions: `docs/intent/2026-12-05-p3-outside-world.md` (confirmed R-01 to R-16). No contract change, no new dependency.
 
-- **Recipe video:** `components/meals/VideoBox.tsx`, under a dish's steps. `app/page.tsx` passes `videoKey` (true when the server has `YOUTUBE_API_KEY`; the key itself stays on the server). No key: the button is a YouTube search link. With a key: `GET /api/video?q=<dish>&lang=` (`app/api/video/route.ts`, logic in `lib/video.ts`) answers `{ videoId, title, channel }` or `{ videoId: null }`, always 200; one YouTube `search.list` per dish and language, kept in server memory (200) and in the browser (`lettuce.videos`, 50). Player: `youtube-nocookie.com`. Only the dish name goes to YouTube.
+- **Recipe video and source (6 Dec addendum, `docs/intent/2026-12-06-p3-recipe-sources.md`):** `components/meals/VideoBox.tsx`, under a dish's steps, loads when the steps open: `GET /api/video?q=<dish>&lang=` (`app/api/video/route.ts`, logic in `lib/recipeSource.ts` and `lib/video.ts`) answers `{ videoId, title?, channel?, link?, source? }` (`VideoAnswer` in `lib/video.ts`, not in `lib/types.ts`), always 200. Lookup: TheMealDB (no key) → YouTube Data API (`YOUTUBE_API_KEY`) → Tavily (`TAVILY_API_KEY`), each only for what is missing. `videoId` plays in a `youtube-nocookie.com` player; `link` is one video page on Bilibili, Vimeo or Dailymotion; `source` is a similar real recipe page. No search-page links. Cached in server memory (200) and the browser (`lettuce.videos`, 50). Only the dish name leaves the server.
 - **Where to buy / dine-out:** `lib/outside.ts` builds Google Maps search links ("near me"); no key and no server call. The app never reads the phone's location. The shopping-list button sends no item names; the dine-out card (`components/meals/DineOut.tsx`) sends only the diet word, never allergies.
 - **30 days:** `lib/weekRange.ts` + a switch on `/week` (`lettuce.weekRange`); the numbers come from `weekSummary(log, today, 30)` in `lib/mealLog.ts`.
 - **Meal calendar:** `components/week/MealCalendar.tsx` on `/week`, from `lib/mealCalendar.ts` (`monthGrid`, `dayDetail`); same `lettuce.mealLog`, nothing new stored.
