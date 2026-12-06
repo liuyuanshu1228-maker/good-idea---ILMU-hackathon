@@ -1,12 +1,15 @@
 // P3 (Yunxi Kang): recipe videos. Decisions: docs/intent/2026-12-05-p3-outside-world.md (R-01 to R-06).
-// No key: the 🎥 button opens a YouTube search (youtubeSearchUrl). With YOUTUBE_API_KEY on the server,
-// GET /api/video asks YouTube Data API v3 for one embeddable video (findVideo). findVideo never throws:
-// every failure is { videoId: null }, and the card falls back to the search link.
+// 6 Dec addendum (docs/intent/2026-12-06-p3-recipe-sources.md): GET /api/video also answers a real recipe page
+// (`source`) and a direct video on another free site (`link`), found by lib/recipeSource.ts. No search-page links.
+// With YOUTUBE_API_KEY on the server, findVideo asks YouTube Data API v3 for one embeddable video. findVideo
+// never throws: every failure is { videoId: null }.
 // Only the dish name goes to YouTube: never the pantry, profile, allergies or diet.
 import type { Lang } from "./types";
+import { cleanSource, cleanUrl, siteOf, type RecipeSource, type VideoLink } from "./recipeSource";
 
-/** What GET /api/video answers. Not part of lib/types.ts: only the video card uses it. */
-export type VideoAnswer = { videoId: string | null; title?: string; channel?: string };
+/** What GET /api/video answers. Not part of lib/types.ts: only the video card uses it.
+ *  videoId: a YouTube video that plays in the app. link: one video page, opened in a new tab. source: a similar real recipe. */
+export type VideoAnswer = { videoId: string | null; title?: string; channel?: string; link?: VideoLink; source?: RecipeSource };
 
 export const NO_VIDEO: VideoAnswer = { videoId: null };
 export const MAX_QUERY = 80;
@@ -28,10 +31,6 @@ export function cleanQuery(x: unknown): string {
 
 export const searchTerms = (dish: string, lang: Lang): string => `${cleanQuery(dish)} ${RECIPE_WORD[lang]}`.trim();
 
-/** R-02: works with no key and no server. */
-export const youtubeSearchUrl = (dish: string, lang: Lang): string =>
-  `https://www.youtube.com/results?search_query=${encodeURIComponent(searchTerms(dish, lang))}`;
-
 /** R-03: privacy-enhanced player (no tracking cookies until the video plays). */
 export const embedUrl = (videoId: string): string => `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
 
@@ -46,14 +45,31 @@ export function unescapeHtml(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
-/** Keep only a well-formed answer: an 11-character video id plus short title and channel. */
+const text = (v: unknown) => (typeof v === "string" ? unescapeHtml(v).trim().slice(0, 120) : "");
+
+/** A video link we are willing to show: https, with its site taken from the URL itself. */
+export function cleanLink(x: unknown): VideoLink | undefined {
+  if (typeof x !== "object" || x === null) return undefined;
+  const o = x as Record<string, unknown>;
+  const url = cleanUrl(o.url);
+  return url ? { url, site: siteOf(url), title: text(o.title) } : undefined;
+}
+
+/** Keep only a well-formed answer: an 11-character video id plus short title and channel, a checked link and source. */
 export function cleanVideo(x: unknown): VideoAnswer {
   if (typeof x !== "object" || x === null) return NO_VIDEO;
   const o = x as Record<string, unknown>;
-  if (typeof o.videoId !== "string" || !VIDEO_ID.test(o.videoId)) return NO_VIDEO;
-  const text = (v: unknown) => (typeof v === "string" ? unescapeHtml(v).trim().slice(0, 120) : "");
-  return { videoId: o.videoId, title: text(o.title), channel: text(o.channel) };
+  const out: VideoAnswer =
+    typeof o.videoId === "string" && VIDEO_ID.test(o.videoId) ? { videoId: o.videoId, title: text(o.title), channel: text(o.channel) } : { videoId: null };
+  const link = cleanLink(o.link);
+  if (link) out.link = link;
+  const source = cleanSource(o.source);
+  if (source) out.source = source;
+  return out;
 }
+
+/** True when an answer has anything to show (worth caching). */
+export const found = (v: VideoAnswer): boolean => Boolean(v.videoId || v.link || v.source);
 
 /** The first usable video in a YouTube search.list answer. */
 export function pickVideo(body: unknown): VideoAnswer {
@@ -100,7 +116,7 @@ export async function findVideo(dish: string, lang: Lang, opts: FindOptions = {}
 /** Cache key: the same dish in the same language costs one search, however often it is tapped. */
 export const cacheKey = (dish: string, lang: Lang): string => `${lang}:${cleanQuery(dish).toLowerCase()}`;
 
-/** R-04: browser cache, newest MAX_CACHED dishes. Only answers with a video are kept (a miss may work later). */
+/** R-04: browser cache, newest MAX_CACHED dishes. Only answers that found something are kept (a miss may work later). */
 export type VideoCache = Record<string, VideoAnswer>;
 
 export function cleanCache(x: unknown): VideoCache {
@@ -108,13 +124,13 @@ export function cleanCache(x: unknown): VideoCache {
   const out: VideoCache = {};
   for (const [k, v] of Object.entries(x).slice(-MAX_CACHED)) {
     const c = cleanVideo(v);
-    if (c.videoId && k.length <= MAX_QUERY + 4) out[k] = c;
+    if (found(c) && k.length <= MAX_QUERY + 4) out[k] = c;
   }
   return out;
 }
 
 export function remember(cache: VideoCache, key: string, v: VideoAnswer): VideoCache {
-  if (!v.videoId) return cache;
+  if (!found(v)) return cache;
   const next = { ...cache };
   delete next[key]; // re-insert so it counts as the newest
   next[key] = v;
