@@ -1,6 +1,6 @@
 "use client";
 // P3: real recipe and video under a dish's steps. Decisions: docs/intent/2026-12-05-p3-outside-world.md (R-01, R-03 to R-06)
-// and docs/intent/2026-12-06-p3-recipe-sources.md (R-17 to R-24).
+// and docs/intent/2026-12-06-p3-recipe-sources.md (S-01 to S-08).
 // Shown only once the steps are opened (a tap), so nothing loads with the page. Then GET /api/video, cached in this
 // browser (lib/video.ts). It shows what our server really found, never a search page:
 //   📖 a similar recipe on a real website (labelled as similar: the AI wrote the dish, so it has no source)

@@ -1,5 +1,5 @@
 // P3 addendum (Isaac, 6 Dec): a real recipe source and a step-by-step video for each dish, from any website.
-// Decisions: docs/intent/2026-12-06-p3-recipe-sources.md (R-17 to R-24).
+// Decisions: docs/intent/2026-12-06-p3-recipe-sources.md (S-01 to S-08).
 // The dish itself is written by ILMU, so it has no source of its own. What we show is a *similar* recipe that
 // really exists online, found by a lookup on our server. ILMU is never asked for links: a model invents URLs.
 //   1. TheMealDB (free, no key): a recipe with a matching name gives its source page and its YouTube video.
