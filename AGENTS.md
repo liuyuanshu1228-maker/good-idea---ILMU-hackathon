@@ -97,7 +97,7 @@ only the references the current task needs.
 | Adding a dependency, API or environment variable | `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
 | Look, colours or layout of a screen | `app/globals.css` (shared colours), `components/ui/` | Screens that look like different apps; a layout that breaks on a phone |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
-| Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
+| Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
 | Writing a file under `docs/` | that folder's `README.md` | Notes in the wrong place or format, so the next session misses them |
 
 ## Checks

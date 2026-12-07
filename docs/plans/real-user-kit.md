@@ -50,7 +50,7 @@ Ask whether we may show their first name and quote in the demo and README. If no
 
 - Screenshots: `docs/evidence/2026-12-0X-real-user/` (date of the day they were taken). Crop out notifications, names of other people and anything private.
 - Their answers: `docs/evidence/2026-12-0X-real-user/README.md`, with the date and who asked.
-- Then fill the real-user section in `docs/product/product-plan.md` and the demo's last scene (`docs/plans/submission-and-demo.md`).
+- Then fill the real-user section in `docs/product/product-plan.md`.
 - Problems they hit: write them in `docs/progress/`; the tier owner fixes the top ones (P0 owner Isaac for the core loop).
 
 ## Proof
