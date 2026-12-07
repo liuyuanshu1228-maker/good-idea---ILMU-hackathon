@@ -6,7 +6,7 @@
 
 **🌐 Live app: https://good-idea-ilmu-hackathon.vercel.app** (new link from 5 Dec; the old lettuce-eat-eta link is no longer used)
 
-**🎬 [Watch the 2-minute P0–P4 demo](./lettuce-eat-demo.mp4)** · English narration and captions
+**🎬 [Watch the 2-minute P0–P4 demo on YouTube](https://youtu.be/D27jOzPRzGc)** · English narration and captions
 
 ### Status
 
