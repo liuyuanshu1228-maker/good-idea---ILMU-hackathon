@@ -22,6 +22,4 @@ Reported by Isaac and written down on 7 Dec 2026. On 4 Dec the typed pantry, all
 
 `scan-photo-button.png` shows the scan feature Wei Kian asked for (the "📷 Scan a photo of your fridge" button on the Pantry tab). It is a screenshot of the feature, **not** a screenshot from the mall test.
 
-## Still to collect
 
-- Photos from the mall test, or a message from either user (stronger proof than our written summary).
