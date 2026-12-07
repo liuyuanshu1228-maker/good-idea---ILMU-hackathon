@@ -55,9 +55,9 @@ Ask whether we may show their first name and quote in the demo and README. If no
 
 ## Proof
 
-*(Placeholders. Fill only with what really happened.)*
+Filled 7 Dec 2026 by Isaac.
 
-- Who: `[first name or "a Monash student"]`, `[how we know them]`
-- Days used: `[ ]`
-- Quote: `"[their words]"`
-- Screenshots: `[folder]`
+- Who: Wei Kian, 21, a university student in Subang
+- Quote: "I didn't know how to cook with leftovers. Now, with the AI's suggestions, it's never a problem."
+- Written up: `docs/evidence/2026-12-07-real-user/README.md`
+- Still missing: a photo of him using the app on his phone, or a message from him.
