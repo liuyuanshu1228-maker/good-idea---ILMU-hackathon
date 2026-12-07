@@ -1,59 +1,42 @@
-# Generates the Lettuce Eat app icon (SVG + PNG sizes). Run: pip install cairosvg && python3 scripts/app-icon.py
-# then copy icon.svg -> app/icon.svg, apple-icon.png -> app/apple-icon.png, icon-*.png + icon*.svg -> public/icons/.
-import math, cairosvg, sys
-def scallop(cx,cy,r,amp,n,phase=0,squash=1.0):
-    pts=[]
-    for i in range(361):
-        t=math.radians(i)
-        rr=r+amp*abs(math.sin(n*t/2+phase))
-        pts.append((cx+rr*math.cos(t), cy+rr*math.sin(t)*squash))
-    return "M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)+"Z"
-def svg(pad=0, bg=True):
-    # pad: scale factor for content (maskable safe zone)
-    s=1-pad
-    head=f'''
-  <g transform="translate(256 256) scale({s}) translate(-256 -256)">
-    <g>
-      <ellipse cx="256" cy="430" rx="150" ry="18" fill="#3b2f22" opacity=".10"/>
-      <path d="{scallop(256,268,168,14,14,0,0.96)}" fill="#3f7a2e"/>
-      <path d="{scallop(256,262,140,13,12,0.6,0.96)}" fill="#5c9e42"/>
-      <path d="{scallop(256,256,108,11,10,1.1,0.97)}" fill="#7cbf58"/>
-      <path d="{scallop(256,250,72,9,8,0.3)}" fill="#a9dc7f"/>
-      <g stroke="#e9f7d6" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75">
-        <path d="M256 250 Q256 200 256 150"/>
-        <path d="M256 245 Q214 228 184 196"/>
-        <path d="M256 245 Q298 228 328 196"/>
-        <path d="M256 210 Q232 196 216 170"/>
-        <path d="M256 210 Q280 196 296 170"/>
-      </g>
-      <circle cx="214" cy="282" r="13" fill="#3b2f22"/>
-      <circle cx="298" cy="282" r="13" fill="#3b2f22"/>
-      <circle cx="218" cy="277" r="4.5" fill="#fff"/>
-      <circle cx="302" cy="277" r="4.5" fill="#fff"/>
-      <ellipse cx="192" cy="312" rx="16" ry="9" fill="#f2a08a" opacity=".8"/>
-      <ellipse cx="320" cy="312" rx="16" ry="9" fill="#f2a08a" opacity=".8"/>
-      <path d="M232 312 Q256 340 280 312" stroke="#3b2f22" stroke-width="9" stroke-linecap="round" fill="none"/>
-    </g>
-  </g>'''
-    bites="".join(f'<circle cx="{256+(x-256)*s:.1f}" cy="{256+(y-256)*s:.1f}" r="{r*s:.1f}" fill="url(#bg)"/>' for x,y,r in [(374,138,40),(410,190,36),(326,100,34)])
-    bgrect='<rect width="512" height="512" fill="url(#bg)"/>' if bg else ''
-    # bite = cream circles off the top-right edge, in content coords
+# Generates the Lettuce Eat app icon: the 🥬 leafy-green emoji (as in the app header) on the cream background.
+# Emoji art: Twemoji 1f96c by Twitter, Inc. and other contributors, CC-BY 4.0
+# (https://github.com/jdecked/twemoji, https://creativecommons.org/licenses/by/4.0/). Not modified apart from placement.
+# Run from the repo root: pip install cairosvg && python3 scripts/app-icon.py
+import re, cairosvg
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+leaf = (root / "scripts/assets/twemoji-1f96c.svg").read_text()
+paths = re.search(r"<svg[^>]*>(.*)</svg>", leaf, re.S).group(1)  # 36x36 viewBox
+
+def svg(scale):
+    # scale = leaf width as a share of the 512 icon; maskable icons need the art inside the middle 80% circle.
+    size = 512 * scale
+    off = (512 - size) / 2
+    k = size / 36
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Leaf: Twemoji 1f96c, CC-BY 4.0, Twitter, Inc. and other contributors -->
   <defs>
     <radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="256" cy="205" r="384">
       <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6e7cc"/>
     </radialGradient>
-    <mask id="bite" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
-      <rect width="512" height="512" fill="#fff"/>
-      <circle cx="374" cy="138" r="40" fill="#000"/>
-      <circle cx="410" cy="190" r="36" fill="#000"/>
-      <circle cx="326" cy="100" r="34" fill="#000"/>
-    </mask>
   </defs>
-  {bgrect}{head}
-  {bites}
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate({off:.1f} {off:.1f}) scale({k:.4f})">{paths}</g>
 </svg>'''
-open("icon.svg","w").write(svg())
-open("icon-maskable.svg","w").write(svg(pad=0.2))
-for name,src,size in [("apple-icon.png","icon.svg",180),("icon-192.png","icon.svg",192),("icon-512.png","icon.svg",512),("icon-maskable-512.png","icon-maskable.svg",512),("icon-32.png","icon.svg",32),("preview.png","icon.svg",512)]:
-    cairosvg.svg2png(url=src, write_to=name, output_width=size, output_height=size)
+
+icon, mask = svg(0.66), svg(0.5)
+(root / "app/icon.svg").write_text(icon)
+icons = root / "public/icons"
+(icons / "icon.svg").write_text(icon)
+(icons / "icon-maskable.svg").write_text(mask)
+for out, src, px in [
+    ("app/apple-icon.png", icon, 180),
+    ("public/icons/icon-192.png", icon, 192),
+    ("public/icons/icon-512.png", icon, 512),
+    ("public/icons/icon-maskable-512.png", mask, 512),
+]:
+    cairosvg.svg2png(bytestring=src.encode(), write_to=str(root / out), output_width=px, output_height=px)
+for px in (16, 32, 48):
+    cairosvg.svg2png(bytestring=icon.encode(), write_to=f"/tmp/fav{px}.png", output_width=px, output_height=px)
+print("done; build favicon with: convert /tmp/fav16.png /tmp/fav32.png /tmp/fav48.png app/favicon.ico")
