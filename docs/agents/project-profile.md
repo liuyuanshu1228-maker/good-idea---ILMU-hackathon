@@ -6,7 +6,7 @@ Facts only, each with its source. Rules live in `AGENTS.md`. If the repo disagre
 
 ## What it is
 - Lettuce Eat: pantry → allergy-safe breakfast, lunch and dinner plan from ILMU AI, in English, Bahasa Melayu and 中文 (source: README.md)
-- Live link: https://good-idea-ilmu-hackathon.vercel.app (from 5 Dec; the old https://lettuce-eat-eta.vercel.app is no longer used), deployed by Vercel on every push to `main` (source: README.md, docs/plans/2026-12-03-week-plan.md)
+- Live link: https://good-idea-ilmu-hackathon.vercel.app (from 5 Dec; the old https://lettuce-eat-eta.vercel.app is no longer used), deployed by Vercel on every push to `main` (source: README.md)
 
 ## Stack
 - Next.js 16 App Router, React 19, TypeScript strict (source: package.json, tsconfig.json)

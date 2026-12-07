@@ -1,5 +1,5 @@
 // P4 (Yuanshu): 😴 sleep and wake reminders through the phone's own calendar.
-// A website can't ring an alarm when it's closed (docs/product/risks-and-decisions.md), so we hand the times to the
+// A website can't ring an alarm when it's closed, so we hand the times to the
 // calendar app: an .ics file made in the browser (nothing uploaded), or Google Calendar's own "new event" page.
 // Times are "floating" (no time zone): the phone shows them at the same clock time wherever it is.
 import { signalSaved } from "./syncSignal";

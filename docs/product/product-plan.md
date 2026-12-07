@@ -88,7 +88,7 @@ Chosen 5 Dec (intent `docs/intent/2026-12-05-p4-body-and-routine.md`):
 - 🗣️ **Say or type what I ate** in Malay / English / Chinese via ILMU ("I ate nasi lemak for lunch"); voice through the phone keyboard's dictation.
 - 🏋️ **Workout for the profile goal** (10 / 20 / 30 min, home or gym) on a new 💪 Health tab, plus minutes moved and calories burned in the Week tab.
 - 😴 **Sleep and wake reminders** through the phone's calendar (`.ics` / Google Calendar), since a website can't ring an alarm.
-- Dropped: 🏃 body-shape camera (`docs/product/risks-and-decisions.md`).
+- Dropped: 🏃 body-shape camera (unreliable and privacy-sensitive).
 
 ### What the product looks like at each cutoff
 

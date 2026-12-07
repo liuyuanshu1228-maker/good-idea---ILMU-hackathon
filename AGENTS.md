@@ -11,7 +11,7 @@ disagrees with the repo, trust the repo and report the drift.
 Owners: `docs/product/` owns scope (tiers P0–P4) and risks; confirmed R-numbers
 in `docs/intent/` own a feature's requirements (proposed items are not
 requirements); `docs/architecture/overview.md` owns the stack and data flow;
-`lib/types.ts` owns the data contract; `docs/plans/` owns the timeline and
+`lib/types.ts` owns the data contract; the README Team section owns the
 owners; the README Status table owns what is live; the latest
 `docs/progress/` note owns the current state, and its "Next" list is a
 suggestion, not permission. `docs/agents/project-profile.md` lists facts and
@@ -35,7 +35,7 @@ permission to repeat them.
   go-ahead covers only the action it names, not later ones.
 - Before every push, run the docs check in `docs/agents/docs-sync.md` and tell
   the developer the result in one line.
-- Each tier has one owner (`docs/plans/2026-12-03-week-plan.md`) and one
+- Each tier has one owner (README Team section) and one
   branch (`p1` or `p1-<topic>`); other work uses a task branch. A tier may
   touch any file it needs. Reach `main` through a PR someone else reviews;
   merge `origin/main` into shared branches, never rebase them.
@@ -85,7 +85,7 @@ only the references the current task needs.
 
 | Task trigger | Required reference | Contract / omission risk |
 |---|---|---|
-| Choosing what to build next, scope or priority | `docs/product/product-plan.md`, `docs/plans/2026-12-03-week-plan.md`, README Status table | Building a stretch tier while an earlier tier is unstable breaks "the live link is always a complete product" |
+| Choosing what to build next, scope or priority | `docs/product/product-plan.md`, README Status table | Building a stretch tier while an earlier tier is unstable breaks "the live link is always a complete product" |
 | Changing a data shape, request body or API response | `lib/types.ts`, `docs/architecture/overview.md` | Other members' screens break silently against a changed contract |
 | Allergies, diet (halal, vegetarian, vegan) or blocked ingredients | `lib/allergy.ts`, `lib/allergy.test.mjs`, `lib/foods.ts`, `lib/foods.test.mjs` | An unsafe dish reaches a user; this is the one bug that can hurt someone |
 | Prompts, ILMU calls, parsing AI output | `lib/ilmu.ts`, `lib/prompt.ts`, `lib/parsePlan.ts`, `lib/reconcile.ts`, header of `app/api/plan/route.ts` | Broken JSON, wrong `uses`/`missing` lists, cut-off replies or a crash instead of the backup plan |
@@ -93,11 +93,11 @@ only the references the current task needs.
 | Any user-facing text or language switching | header of `lib/i18n/index.ts`, the owner's `lib/i18n/*.ts` | Untranslated screens; a plan lost on language switch |
 | Pantry, expiry colours or saved data | `lib/storage.ts`, `lib/profile.ts`, `lib/expiry.ts`, `lib/expiry.test.mjs` | Users lose their pantry or profile on refresh; wrong 🔴/🟡/🟢 colours |
 | Starting a new tier or big feature | `docs/intent/README.md`, that tier in `docs/product/product-plan.md` | Code built on a guess the owner never confirmed |
-| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
-| Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
+| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
+| Adding a dependency, API or environment variable | `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
 | Look, colours or layout of a screen | `app/globals.css` (shared colours), `components/ui/` | Screens that look like different apps; a layout that breaks on a phone |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
-| Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
+| Deploy, demo or submission | README Status table | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |
 | Writing a file under `docs/` | that folder's `README.md` | Notes in the wrong place or format, so the next session misses them |
 
 ## Checks

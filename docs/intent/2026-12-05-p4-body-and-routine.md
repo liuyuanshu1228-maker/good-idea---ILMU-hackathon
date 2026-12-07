@@ -2,7 +2,7 @@
 
 Status: **confirmed** R-01 to R-20 by the owner (Yuanshu), 5 Dec 2026 ("全部都要": all of it, with the defaults for D-1 and D-2).
 
-Chosen by the owner on 5 Dec 2026: 🗣️ voice / text meal logging, 🏋️ workouts from the goal, 😴 sleep and wake reminders. **Not in P4:** the body-shape camera (`docs/product/risks-and-decisions.md`: unreliable, privacy-sensitive).
+Chosen by the owner on 5 Dec 2026: 🗣️ voice / text meal logging, 🏋️ workouts from the goal, 😴 sleep and wake reminders. **Not in P4:** the body-shape camera (unreliable, privacy-sensitive).
 
 Build order (smallest and safest first, so something is always mergeable): A → C → B. Last commit day is Sun 7 Dec (MYT).
 
@@ -33,7 +33,7 @@ Build order (smallest and safest first, so something is always mergeable): A →
 - **R-13** The Health tab has a sleep card: bedtime and wake-up time (defaults 23:30 and 07:30), every day or weekdays only. Shows the hours of sleep; below 7 h it says "Adults usually need 7–9 hours". Saved in `lettuce.sleep`.
 - **R-14** **📅 Add to my calendar** makes an `.ics` file in the browser (no server, nothing uploaded) with two repeating events, "😴 Time to wind down" at bedtime and "☀️ Wake up" at wake time, each with a reminder at that time. iPhone opens "Add to Calendar"; Android gets the file to open with its calendar app.
 - **R-15** A second button **Add to Google Calendar** opens Google Calendar's own "new event" page with the time and a daily repeat filled in (one tap per event). Only the times go to Google; nothing else.
-- **R-16** The card says plainly that the calendar app does the reminding: the website cannot ring an alarm when it is closed (`docs/product/risks-and-decisions.md`).
+- **R-16** The card says plainly that the calendar app does the reminding: the website cannot ring an alarm when it is closed.
 
 ## Week tab and the rest
 - **R-17** The Week tab adds, per day and in the totals: minutes moved and (if weight is saved) calories burned. Eaten and burned are shown side by side; **no "net calories", deficit targets or weight goals**, to keep the app away from unhealthy dieting.
