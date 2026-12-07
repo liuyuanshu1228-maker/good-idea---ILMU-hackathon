@@ -25,7 +25,3 @@ Reported by Isaac and written down on 7 Dec 2026. On 4 Dec the typed pantry, all
 ![The app's monthly Calendar](monthly-calendar.png)
 
 `monthly-calendar.png` shows the monthly Calendar (tap a day to see what you ate, its nutrition and workouts), built on 6 Dec (PR #21) after Encik Shah asked for a monthly record. It is a screenshot of the feature, **not** a screenshot from the mall test: 4 Dec is just the selected day, and no food was logged in it.
-
-## Still to collect
-
-- Photos from the mall test, or a message from either user (stronger proof than our written summary).

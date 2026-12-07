@@ -27,5 +27,4 @@ The three moods do give clearly different days (time, kcal, kind of dish). All 3
 - **Light mood too small:** the mood text now says each meal is still 300 to 500 kcal, never below 250.
 - **1-step recipes were not constant:** a third run of `craving` (en, 6.5 s, 3 safe, 0 removed; 100 min, 1020 kcal) gave 5, 8 and 7 steps and no buy-list problems. Cause still unknown (the raw `steps` were never captured while it happened). Safety net added in `app/api/plan/route.ts`: an AI recipe with fewer than 3 steps (after re-cutting) is replaced by a backup recipe for that slot, also for 🎲 and ➕. Tested against a fake ILMU server (`lib/p2guard.test.mjs`).
 
-## Not checked
-`en` from `check:ilmu`; the real cause of the 1-step recipes (if it comes back, `check:mood` now prints the raw `steps`).
+
