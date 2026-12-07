@@ -93,8 +93,8 @@ only the references the current task needs.
 | Any user-facing text or language switching | header of `lib/i18n/index.ts`, the owner's `lib/i18n/*.ts` | Untranslated screens; a plan lost on language switch |
 | Pantry, expiry colours or saved data | `lib/storage.ts`, `lib/profile.ts`, `lib/expiry.ts`, `lib/expiry.test.mjs` | Users lose their pantry or profile on refresh; wrong 🔴/🟡/🟢 colours |
 | Starting a new tier or big feature | `docs/intent/README.md`, that tier in `docs/product/product-plan.md` | Code built on a guess the owner never confirmed |
-| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
-| Adding a dependency, API or environment variable | `docs/product/risks-and-decisions.md`, `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
+| Fridge scan, Supabase, login, photos (P1+) | `docs/product/product-plan.md` (P1), `docs/architecture/overview.md` | Photos or keys exposed; database work that breaks the working `localStorage` path |
+| Adding a dependency, API or environment variable | `docs/architecture/overview.md`, `.env.example` | Paid or unlicensed services, scraping a site whose terms forbid it, keys in the browser, a build that fails on Vercel |
 | Look, colours or layout of a screen | `app/globals.css` (shared colours), `components/ui/` | Screens that look like different apps; a layout that breaks on a phone |
 | Testing on a phone over Wi-Fi | `next.config.ts` (`allowedDevOrigins`) | Blank pages on the phone |
 | Deploy, demo or submission | `docs/plans/2026-12-03-week-plan.md`, `docs/plans/submission-and-demo.md` | Missing the 8 Dec 12:00 MYT deadline or demoing features that are not live |

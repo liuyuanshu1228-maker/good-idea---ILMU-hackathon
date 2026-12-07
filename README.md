@@ -39,7 +39,6 @@ Every screen works in English, Bahasa Melayu and 中文; switching language keep
 | What | Where |
 |---|---|
 | Name, real user, features P0–P4 | [docs/product/product-plan.md](docs/product/product-plan.md) |
-| Risks and the decision for each | [docs/product/risks-and-decisions.md](docs/product/risks-and-decisions.md) |
 | Tech stack, architecture, languages, storage | [docs/architecture/overview.md](docs/architecture/overview.md) |
 | Data contract | [lib/types.ts](lib/types.ts) (the only copy) |
 | Timeline and who owns which files | [docs/plans/2026-12-03-week-plan.md](docs/plans/2026-12-03-week-plan.md) |
