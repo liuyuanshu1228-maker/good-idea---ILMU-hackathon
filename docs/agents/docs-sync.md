@@ -31,8 +31,8 @@ page); copy that into README Status.
 | A dependency, environment variable, npm script, command or folder layout | `docs/agents/project-profile.md`; `.env.example` for new variables |
 | Scope, priority, a feature added or dropped | `docs/product/product-plan.md` |
 | A new risk, external API or decision with trade-offs | `docs/product/product-plan.md` |
-| Owners, dates or the timeline | `docs/plans/2026-12-03-week-plan.md` |
-| Demo or submission steps | `docs/plans/2026-12-03-week-plan.md` |
+| Owners, dates or the timeline | README Team section |
+| Demo or submission steps | README Status table |
 | Behaviour that differs from a confirmed R-number | That `docs/intent/` file; the owner confirms the change |
 | A test run, ILMU check or real-user proof worth keeping | `docs/evidence/` |
 | A rule in `AGENTS.md` moved or a doc was renamed | Every place that points to it |

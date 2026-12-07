@@ -41,7 +41,6 @@ Every screen works in English, Bahasa Melayu and 中文; switching language keep
 | Name, real user, features P0–P4 | [docs/product/product-plan.md](docs/product/product-plan.md) |
 | Tech stack, architecture, languages, storage | [docs/architecture/overview.md](docs/architecture/overview.md) |
 | Data contract | [lib/types.ts](lib/types.ts) (the only copy) |
-| Timeline and who owns which files | [docs/plans/2026-12-03-week-plan.md](docs/plans/2026-12-03-week-plan.md) |
 | Confirmed requirements for new features | [docs/intent/](docs/intent/) |
 | Proof: real-user screenshots, test runs, ILMU checks | [docs/evidence/](docs/evidence/) |
 | Session hand-off notes | [docs/progress/](docs/progress/) |
@@ -52,8 +51,6 @@ Every screen works in English, Bahasa Melayu and 中文; switching language keep
 ---
 
 ## Team
-
-Who owns what: `docs/plans/2026-12-03-week-plan.md`.
 
 - Isaac Yong (`@isaacgit1234`): Pantry, profile and meal plan (P0)
 - Yuanshu Liu (`@liuyuanshu1228-maker`): Fridge scan, nutrition, shopping list, login (P1); log by voice or text, Health tab (P4)
