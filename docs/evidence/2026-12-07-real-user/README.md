@@ -16,11 +16,15 @@ Reported by Isaac and written down on 7 Dec 2026. On 4 Dec the typed pantry, all
 - **His words:** "I didn't know fried chicken was so unhealthy."
 - **Feedback:** He asked for a way to log meals he eats out, a monthly record, and exercise suggestions. After the test we built photo meal logging and a monthly calendar (6 Dec). Exercise suggestions are future work.
 
-## Screenshot
+## Screenshots
 
 ![The app's "Scan a photo of your fridge" button](scan-photo-button.png)
 
 `scan-photo-button.png` shows the scan feature Wei Kian asked for (the "📷 Scan a photo of your fridge" button on the Pantry tab). It is a screenshot of the feature, **not** a screenshot from the mall test.
+
+![The app's monthly Calendar](monthly-calendar.png)
+
+`monthly-calendar.png` shows the monthly Calendar (tap a day to see what you ate, its nutrition and workouts), built on 6 Dec (PR #21) after Encik Shah asked for a monthly record. It is a screenshot of the feature, **not** a screenshot from the mall test: 4 Dec is just the selected day, and no food was logged in it.
 
 ## Still to collect
 
