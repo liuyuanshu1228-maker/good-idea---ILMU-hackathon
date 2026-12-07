@@ -20,13 +20,12 @@ We considered five funny English names:
 
 ## The real user
 
-> ⚠️ **TO FILL IN (Isaac):** The rules need a real person and proof that they used the app.
-
-- **Who:** `[NAME]`, `[AGE]`, `[e.g. a busy uni student at Monash Malaysia who lives in a rented room / shared house]`
-- **How we know them:** `[e.g. housemate / sibling / course mate]`
-- **Their real problem (in their words):** `"[e.g. I buy vegetables, forget them, and they rot. Then I just order GrabFood.]"`
-- **Allergies / diet:** `[e.g. none / peanuts / halal / vegetarian]`
-- **Proof of use we will collect:** screenshots of their account, a short clip of them scanning their own fridge, and a one-line quote after 3 days.
+- **Who:** Wei Kian, 21, a university student in Subang.
+- **His problem:** He often forgets what he bought at the supermarket, so ingredients go to waste.
+- **What he did:** He typed in his ingredients, and the AI recommended dishes that use the items expiring soonest first.
+- **His words:** "I didn't know how to cook with leftovers. Now, with the AI's suggestions, it's never a problem."
+- **Feedback:** He found typing every item repetitive and confirmed photo scanning (P1, planned on 3 Dec) was the feature he needed most.
+- **Proof:** [`docs/evidence/2026-12-07-real-user/`](../evidence/2026-12-07-real-user/README.md), with a screenshot of the scan feature.
 
 **The problem we solve:** students and young workers buy groceries, forget what they have, let food expire, and then spend money on delivery. They also don't know what healthy meal they can cook from the random things left in the fridge.
 
