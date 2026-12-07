@@ -6,6 +6,8 @@
 
 **🌐 Live app: https://good-idea-ilmu-hackathon.vercel.app** (new link from 5 Dec; the old lettuce-eat-eta link is no longer used)
 
+**🎬 [Watch the 2-minute P0–P4 demo on YouTube](https://youtu.be/D27jOzPRzGc)** · English narration and captions
+
 ### Status
 
 | Tier | State | What works |
@@ -53,8 +55,8 @@ Every screen works in English, Bahasa Melayu and 中文; switching language keep
 ## Team
 
 - Isaac Yong (`@isaacgit1234`): Pantry, profile and meal plan (P0)
-- Yuanshu Liu (`@liuyuanshu1228-maker`): Fridge scan, nutrition, shopping list, login (P1); log by voice or text, Health tab (P4)
-- Jingyu Zhang (`@whale311`): Mood tabs, "I ate this", Week tab (P2); demo video and submission
+- Yuanshu Liu (`@liuyuanshu1228-maker`): Fridge scan, nutrition, shopping list, login (P1); log by voice or text, Health tab (P4); demo video and submission
+- Jingyu Zhang (`@whale311`): Mood tabs, "I ate this", Week tab (P2)
 - Yunxi Kang (`@Arshi117`): Recipe videos, grocery and dine-out links, 7 / 30 days (P3)
 
 ## Credits
