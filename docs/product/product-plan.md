@@ -18,14 +18,21 @@ We considered five funny English names:
 
 ---
 
-## The real user
+## The real users
 
-- **Who:** Wei Kian, 21, a university student in Subang.
+Both came from a mall user test on 4 Dec 2026, as reported by Isaac. On that day the typed pantry, allergy profile and meal plan (P0) were live. Full notes: [`docs/evidence/2026-12-07-real-user/`](../evidence/2026-12-07-real-user/README.md).
+
+**Wei Kian, 21, a university student in Subang**
 - **His problem:** He often forgets what he bought at the supermarket, so ingredients go to waste.
 - **What he did:** He typed in his ingredients, and the AI recommended dishes that use the items expiring soonest first.
 - **His words:** "I didn't know how to cook with leftovers. Now, with the AI's suggestions, it's never a problem."
-- **Feedback:** He found typing every item repetitive and confirmed photo scanning (P1, planned on 3 Dec) was the feature he needed most.
-- **Proof:** [`docs/evidence/2026-12-07-real-user/`](../evidence/2026-12-07-real-user/README.md), with a screenshot of the scan feature.
+- **Feedback:** He found typing every item repetitive and wanted to scan instead. Photo scanning (P1, planned on 3 Dec) was shipped after.
+
+**Encik Shah, 48, a father of 4**
+- **His problem:** He is too busy to cook, so he eats at mamak most days and doesn't track what he eats.
+- **What he did:** He tried the meal suggestions.
+- **His words:** "I didn't know fried chicken was so unhealthy."
+- **Feedback:** He asked for a way to log meals he eats out, a monthly record, and exercise suggestions. After the test we built photo meal logging and a monthly calendar (6 Dec). Exercise suggestions are future work.
 
 **The problem we solve:** students and young workers buy groceries, forget what they have, let food expire, and then spend money on delivery. They also don't know what healthy meal they can cook from the random things left in the fridge.
 

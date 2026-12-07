@@ -55,9 +55,9 @@ Ask whether we may show their first name and quote in the demo and README. If no
 
 ## Proof
 
-Filled 7 Dec 2026 by Isaac.
+Filled 7 Dec 2026 by Isaac. Both users came from a mall user test on 4 Dec 2026.
 
-- Who: Wei Kian, 21, a university student in Subang
-- Quote: "I didn't know how to cook with leftovers. Now, with the AI's suggestions, it's never a problem."
+- Who: Wei Kian, 21, a university student in Subang; Encik Shah, 48, a father of 4
+- Quotes: "I didn't know how to cook with leftovers. Now, with the AI's suggestions, it's never a problem." (Wei Kian); "I didn't know fried chicken was so unhealthy." (Encik Shah)
 - Written up: `docs/evidence/2026-12-07-real-user/README.md`
-- Still missing: a photo of him using the app on his phone, or a message from him.
+- Still missing: photos from the mall test, or a message from either user.
