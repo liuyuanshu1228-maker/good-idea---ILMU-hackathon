@@ -45,3 +45,7 @@ Who owns what: `docs/plans/2026-12-03-week-plan.md`.
 - Yuanshu Liu (`@liuyuanshu1228-maker`): Fridge scan, nutrition, shopping list, login (P1); log by voice or text, Health tab (P4)
 - Jingyu Zhang (`@whale311`): Mood tabs, "I ate this", Week tab (P2); demo video and submission
 - Yunxi Kang (`@Arshi117`): Recipe videos, grocery and dine-out links, 7 / 30 days (P3)
+
+## Credits
+
+App icon leaf: [Twemoji](https://github.com/jdecked/twemoji) 1f96c (leafy green) by Twitter, Inc. and other contributors, licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), placed on our own background.
